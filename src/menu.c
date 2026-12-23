@@ -33,7 +33,7 @@ static void p_map(void) {
     gdma(R_MAPS_BANK, R_MAPS+((u16)g.region << 10), 0x8800, 0, 64);
     for (y = 0; y < 8; y++) for (x = 0; x < 8; x++) { i = (y << 3) | x; b = g.seen[g.region][y] & bit8[x]; vq(0x9C00 | ((u16)(y+4) << 5) | (x+1), b ? 128+i : T_BLANK, 0x06); }
     t6(10, 4, "CONSENTS"); num(19, 4, g.consents, 1); t6(10, 5, "VOICES"); num(18, 5, g.voices, 2); t6(10, 6, "SPARKS"); num(18, 6, g.sparks, 2); t6(10, 7, "CELLS"); num(18, 7, g.cells, 2); t6(10, 8, "CORES"); num(18, 8, g.cores, 2);
-    b = 0; for (i = 0; i != 36; i++) if (flag(FL_STAR1+i)) b++; if (b) { t6(10, 9, "STARS"); num(18, 9, b, 2); } if ((b = odds()) != 0) { t6(10, 10, "ODDS"); num(18, 10, b, 2); }      /* nobody says that there are any before the first one turns up */
+    b = 0; for (i = 0; i != 36; i++) if (flag(FL_STAR1+i)) b++; if (b) { t6(10, 9, "STARS"); num(18, 9, b, 2); } if ((b = odds()) != 0) { t6(10, 10, "ODDS"); num(18, 10, b, 2); } if ((b = fishes()) != 0) { t6(10, 11, "FISH"); num(18, 11, b, 2); }      /* nobody says that there are any before the first one turns up */
   }
   txt_pal = 7; for (i = 0; i < N_GOALS; i++) if (!flag(goal_f[i])) break; t6(1, 12, "NEXT:"); txt_pal = 7; para(13, goals[i < N_GOALS ? i : N_GOALS-1], 5);
 }

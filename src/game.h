@@ -170,7 +170,7 @@ extern u8 way_on, way_x, way_y; extern i8 way_cx, way_cy; u8 way_find(void) BANK
 #define MET(n) ((n) < 32 ? g.met[(n) >> 3] & bit8[(n) & 7] : g.more[((n) >> 3)-2] & bit8[(n) & 7])
 /* no.c */
 #define NERVE 24
-extern u8 p_no, no_b, nerve, chain, dim_t; void no_tick(void) BANKED; extern u8 pet_now, yo; extern i16 yo_x, yo_y; void pet_draw(void) BANKED; void yo_tick(void) BANKED; void no_clear(u8 all) BANKED; void no_shot(u8 i) BANKED; u8 no_touch(void) BANKED; u8 no_boss(void) BANKED; void no_kill(u16 x, u16 y, u8 tr) BANKED; void shards(u16 x, u16 y, u8 n, u8 pal) BANKED; void juice(void) BANKED; u8 tr_pick(u8 i) BANKED; void tr_tick(u8 i) BANKED; extern u8 tr_seed; void tr_put(u8 i, u8 k) BANKED; void nerve_add(u8 n) BANKED;
+extern u8 p_no, no_b, nerve, chain, dim_t; void no_tick(void) BANKED; u8 fishes(void) BANKED; void fish(u8 k) BANKED; void fish_draw(void) BANKED; extern u8 pend_fish; extern u8 pet_now, yo; extern i16 yo_x, yo_y; void pet_draw(void) BANKED; void yo_tick(void) BANKED; void no_clear(u8 all) BANKED; void no_shot(u8 i) BANKED; u8 no_touch(void) BANKED; u8 no_boss(void) BANKED; void no_kill(u16 x, u16 y, u8 tr) BANKED; void shards(u16 x, u16 y, u8 n, u8 pal) BANKED; void juice(void) BANKED; u8 tr_pick(u8 i) BANKED; void tr_tick(u8 i) BANKED; extern u8 tr_seed; void tr_put(u8 i, u8 k) BANKED; void nerve_add(u8 n) BANKED;
 /* ents: foe.c, obj.c, boss.c */
 extern __at(0xC0CA) u8 e_tr[MAXE];      /* what an UPDATED machine can do */
 enum { TR_NONE, TR_SWIFT, TR_LAST, TR_HELP, TR_WARD };

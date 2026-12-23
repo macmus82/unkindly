@@ -2,7 +2,7 @@
 #pragma bank 5
 #include "game.h"
 void look(void) BANKED;
-u16 pend_scr; u8 pend_item, pend_val; u16 pend_flag = NOFLAG;
+u16 pend_scr; u8 pend_fish; u8 pend_item, pend_val; u16 pend_flag = NOFLAG;
 u8 pend_tram, pend_shop;
 
 static u8 near_front(u8 r) {      /* close enough and looked at */
@@ -96,6 +96,7 @@ void pending(void) BANKED {
   u16 s; u8 k;
   if (pend_item) { k = pend_item; pend_item = 0; item_get(k, pend_val); if (pend_flag != NOFLAG) { flag_set(pend_flag); pend_flag = NOFLAG; } }
   if (pend_scr) { s = pend_scr; pend_scr = 0; script_run(s); }
+  if (pend_fish) { k = pend_fish-1; pend_fish = 0; fish(k); }
   if (pend_tram) { k = pend_tram-1; pend_tram = 0; g.trams |= bit8[k & 7]; trams_menu(); }
   if (pend_shop) { k = pend_shop-1; pend_shop = 0; shop(k); }
 }

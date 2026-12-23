@@ -105,6 +105,9 @@ void odd_more(void) BANKED {
   if (E.a == 4) { if (E.st && E.st < 4) {      /* when it is off the screen it waits at the edge, on the side one has to run to */
     w = odd_way[E.b][odd_n[E.b]-1]; x = (i16)(((u16)w[0] << 4)+8-camx); y = (i16)(((u16)w[1] << 4)+13-camy)-22; if (x < 6) x = 6; else if (x > 154) x = 154; if (y < 2) y = 2; else if (y > 108) y = 108; spr_w(x-4, y-((tick >> 3) & 1), T_WAY, 0x4A); } return; }
   if (E.a == 8) { if (E.st && E.hp) spr_w(sx-4, sy-31-((tick >> 3) & 3 ? 0 : 1), T_BANG, 0x0E); return; }
+  if (E.a == 9) { extern u8 fi_on; if (fi_on) { fish_draw(); return; }      /* a shadow that goes round and round in there, and now and then breathes out */
+    static const i8 ux[4] = { 0, 0, -1, 1 }, uy[4] = { 1, -1, 0, 0 }; k = E.b >> 4; t = tick >> 2; x = sx+(i16)ux[k]*34+(COS(t & 31) >> 3); y = sy+(i16)uy[k]*32-4+(SIN(t & 31) >> 4); spr_w(x-7, y-8, T_SHADOW, 6); spr_w(x-1, y-8, T_SHADOW, 6);
+    if (!(ticks & 127)) fx(FX_SPLASH, (u16)(x+camx) << 4, (u16)(y+camy) << 4); return; }
   if (E.a != 7) return; n = E.hp;
   if (n > 17) n = 17;
   for (i = 1; i < n; i++) {
@@ -118,6 +121,7 @@ void odd_ai(void) BANKED {
   switch (E.a) {
     case 0: E.fr = NONE; if (!(tick & 31)) fx(FX_SPARK, E.x+(rnd() & 63)-32, E.y-20-(rnd() & 63)); if (dist < 90 && !((u8)ticks)) sfx(SFX_GIGGLE); if (dist < 13) found(); break;
     case 1: bush(); break; case 2: trail(); break; case 3: balloons(); break; case 4: race(); break; case 5: shy(); break; case 6: ask(); break; case 8: box(); break;
+    case 9: E.fr = NONE; if (dist < 13 && p_st == PS_WALK && p_z <= 0) { p_near = cur_e+1; if (p_hold & 1) { p_hold &= 0xFE; pend_fish = E.b+1; } } odd_more(); break;
     default: home();
   }
 }

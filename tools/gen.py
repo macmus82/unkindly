@@ -28,6 +28,7 @@ D('CMAP', ','.join(map(str, fonts.cmap(blank))))
 o = fonts.vfont(); k, p = P.add(o); D('BANK_VFONT', k); D('VFONT', '((const u8 *)0x%X)' % p)
 o = faces.data(); k, p = P.add(o); D('BANK_FACES', k); D('FACES', '((const u8 *)0x%X)' % p)
 o = hats.data(); k, p = P.add(o); D('R_HAT_BANK', k); D('R_HAT', '((const u8 *)0x%X)' % p); D('NPC_DOT', npcs.NID['DOT']); D('HAT_PALS', ','.join(map(str, hats.PAL)))
+o = places.fish.data(); k, p = P.add(o); D('R_FISH_BANK', k); D('R_FISH', '((const u8 *)0x%X)' % p)
 o = pets.data(); k, p = P.add(o); D('R_PET_BANK', k); D('R_PET', '((const u8 *)0x%X)' % p); D('Q_SWAP', scr.QID['SWAP'])
 o = hero.data(); k, p = P.add(o); D('R_HERO_BANK', k); D('R_HERO', '((const u8 *)0x%X)' % p); [D(a, b) for a, b in hero.NAMES.items()]
 c5 = lambda c: (c[0] >> 3) | (c[1] >> 3) << 5 | (c[2] >> 3) << 10
@@ -98,9 +99,9 @@ sid = lambda n: scr.ORDER.index(n)+1
 for n in ('REST',): D('SCR_'+n, sid('rest'))
 for n in ('KEY', 'TIN', 'CELL', 'CELL4', 'CORE', 'BIGKEY', 'TINMAX'): D('SCR_I_'+n, sid('i_'+n.lower()))
 for n, f in (('CHIP0', 'i_chip0'), ('VOICE0', 'i_voice0'), ('GUN0', 'i_gun0'), ('TOOL0', 'i_tool0'), ('CONSENT0', 'i_consent0'), ('RELIC0', 'i_relic0'), ('HAT0', 'i_hat0')): D('SCR_I_'+n, sid(f))
-for n in ('oddshy', 'oddask', 'oddhome', 'post'): D('SCR_'+n.upper(), sid(n))
-D('SCR_ODD1', sid('odd0')); assert [sid('odd%d' % i)-sid('odd0') for i in range(36)] == list(range(36))
-D('FL_MOTH', world.flag('moth')); D('FL_TRAM8', world.flag('tram8'))
+for n in ('oddshy', 'oddask', 'oddhome', 'post', 'fishrod'): D('SCR_'+n.upper(), sid(n))
+D('SCR_FISH0', sid('fish0')); assert sid('fish9')-sid('fish0') == 9; D('SCR_ODD1', sid('odd0')); assert [sid('odd%d' % i)-sid('odd0') for i in range(36)] == list(range(36))
+D('FL_ROD', world.flag('rod')); D('FL_MOTH', world.flag('moth')); D('FL_TRAM8', world.flag('tram8'))
 for n in story.CFLAGS: D('FL_'+n.upper(), world.flag(n))
 for n in story.CSCR: D('SCR_'+n.upper(), sid(n))
 for n, a, b in (('star', 1, 36), ('chalk', 1, 9), ('hat', 1, 10), ('odd', 1, 36), ('ltr', 1, 40)): q = [world.flag('%s%d' % (n, i)) for i in range(a, b+1)]; assert q == list(range(q[0], q[0]+len(q))), n; D('FL_%s1' % n.upper(), q[0])
@@ -113,7 +114,7 @@ put('res.h', '\n'.join(res)+'\n')
 IDX = {n: i for i, n in enumerate(ITEMS)}
 def shop(s): return '{'+','.join('{%d,%d,%d,%d}' % (IDX[k], scr.val(k, v) if k in ('CHIP', 'GUN') else 0, p, NOFLAG if f is None else world.flag(f)) for k, v, p, f in s)+('' if len(s) == 6 else ','+','.join(['{0,0,0,0}']*(6-len(s))))+'}'
 put('tables.c', '#pragma bank 15\n#include "game.h"\nconst map_t maps[] = {\n'+',\n'.join(maprec)+'};\nconst sheet_t sheets[] = {'+','.join('{%d,%d,%d}' % SH[n][1:] for n in allsheets)+'};\nconst tset_t tsets[] = {'+','.join(tsrec)+'};\nconst etype_t etab[] = {\n'+',\n'.join(et)+'};\nconst far_t scripts[] = {'+','.join(scrrec)+'};\nconst far_t quests[] = {'+','.join(qrec)+'};\nconst far_t files[] = {'+','.join(frec)+'};\nconst shop_t shops[][6] = {'+',\n'.join(shop(s) for s in story.SHOPS)+'};\nconst sheet_t pics[] = {'+','.join(prec)+'};\n')
-put('bosspal.h', bosses.header()); put('night.h', places.night.header(mids, SH)); put('way.h', way.header(places.RG)); put('odd.h', places.odds.header()); put('pets.h', pets.header())
+put('bosspal.h', bosses.header()); put('night.h', places.night.header(mids, SH)); put('way.h', way.header(places.RG)); put('odd.h', places.odds.header()); put('pets.h', pets.header()); put('fish.h', places.fish.header())
 put('npctab.c', '#include "game.h"\nconst npc_t npcs[] = {'+','.join('{%d,%d}' % (SH[s][0], p) for s, p in npcs.NPCS.values())+'};\n')
 st = lambda n, l: 'static const char *const %s[] = {%s};\n' % (n, ','.join('"%s"' % s for s in l)); up = lambda l: [s.upper().replace('"', "'") for s in l]
 from fieldmap import NAMES

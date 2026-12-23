@@ -11,4 +11,5 @@ import chalk     # what Dot has drawn
 import odds      # and who is hiding
 import story_hats      # and what everybody says about hats
 import story_swap      # and what everybody wants in return
+import fish      # and what bites
 link()

@@ -81,7 +81,7 @@ def compile1(name, text, maps, mus, sfx):
         elif c == 'save': o.append(17)
         elif c == 'shop': o += bytes((18, int(r[0])))
         elif c == 'pay': o.append(19); w16(int(r[0])); to(L)
-        elif c == 'ifless': o += bytes((20, ['voices', 'sparks', 'cores', 'consents', 'cells', 'level', 'tins', 'keys', 'kite', 'mail1', 'mail2', 'mail3', 'mail4', 'floors', 'again', 'deeper', 'odds'].index(r[0]), int(r[1]))); to(L)
+        elif c == 'ifless': o += bytes((20, ['voices', 'sparks', 'cores', 'consents', 'cells', 'level', 'tins', 'keys', 'kite', 'mail1', 'mail2', 'mail3', 'mail4', 'floors', 'again', 'deeper', 'odds', 'fish'].index(r[0]), int(r[1]))); to(L)
         elif c == 'fade': o += bytes((21, int(r[0])))
         elif c == 'spawn': o += bytes((22, E[r[0]], int(r[1]), int(r[2]), int(r[3]) if len(r) > 3 else 0))
         elif c == 'remove': o += bytes((23, E[r[0]]))
