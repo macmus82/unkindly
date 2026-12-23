@@ -61,11 +61,12 @@ void ents_sleep(void) BANKED { u8 i; for (i = 0; i < MAXE; i++) { if (EN(i)->typ
 void ent_doze(u8 src) BANKED { if (src != NONE) awake[src >> 3] &= ~bit8[src & 7]; }
 
 /* ---------------------------------------------------------------- camera */
-static u16 want_x, want_y; static i16 hold_y;
+static u16 want_x, want_y; static i16 hold_y; u8 cam_up;      /* looks further up for as long as somebody keeps asking: the goal has to be on the screen */
 static void cam_want(void) {
   i16 x = (i16)(p_x >> 4)-80, y = (i16)(p_y >> 4)-(side ? 76 : 70); i16 lo, hi;
   if (FLYING) x = fl_x; else if (side) { i16 q = y+76-(i16)camy; x += p_dir == 3 ? 20 : -20; if (p_gnd || p_st == PS_CLIMB || q < 34 || q > 108) hold_y = y+(p_gnd ? 0 : q < 34 ? 40 : q > 108 ? -30 : 0); y = hold_y; }
   else if (p_fire) { x += COS(p_aim << 2) >> 2; y += SIN(p_aim << 2) >> 2; }
+  if (cam_up) { y -= 36; cam_up--; }
   lo = (i16)R.x << 4; hi = lo+(R.w ? (i16)R.w << 4 : 4096)-160; if (x < lo) x = lo; if (x > hi) x = hi; want_x = x;
   lo = (i16)R.y << 4; hi = lo+((i16)R.h << 4)-128; if (y < lo) y = lo; if (y > hi) y = hi; want_y = y;
 }

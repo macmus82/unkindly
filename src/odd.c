@@ -108,6 +108,7 @@ void odd_more(void) BANKED {
   if (E.a == 9) { extern u8 fi_on; if (fi_on) { fish_draw(); return; }      /* a shadow that goes round and round in there, and now and then breathes out */
     static const i8 ux[4] = { 0, 0, -1, 1 }, uy[4] = { 1, -1, 0, 0 }; k = E.b >> 4; t = tick >> 2; x = sx+(i16)ux[k]*34+(COS(t & 31) >> 3); y = sy+(i16)uy[k]*32-4+(SIN(t & 31) >> 4); spr_w(x-7, y-8, T_SHADOW, 6); spr_w(x-1, y-8, T_SHADOW, 6);
     if (!(ticks & 127)) fx(FX_SPLASH, (u16)(x+camx) << 4, (u16)(y+camy) << 4); return; }
+  if (E.a == 10) { x = (31 << 4)+8-(i16)camx-4; y = (42 << 4)-(i16)camy; spr_w(x-34, y, T_FLOW, 14); spr_w(x+34, y, T_FLOW, 14); return; }      /* from this flower to that one */
   if (E.a != 7) return; n = E.hp;
   if (n > 17) n = 17;
   for (i = 1; i < n; i++) {
@@ -122,6 +123,7 @@ void odd_ai(void) BANKED {
     case 0: E.fr = NONE; if (!(tick & 31)) fx(FX_SPARK, E.x+(rnd() & 63)-32, E.y-20-(rnd() & 63)); if (dist < 90 && !((u8)ticks)) sfx(SFX_GIGGLE); if (dist < 13) found(); break;
     case 1: bush(); break; case 2: trail(); break; case 3: balloons(); break; case 4: race(); break; case 5: shy(); break; case 6: ask(); break; case 8: box(); break;
     case 9: E.fr = NONE; if (dist < 13 && p_st == PS_WALK && p_z <= 0) { p_near = cur_e+1; if (p_hold & 1) { p_hold &= 0xFE; pend_fish = E.b+1; } } odd_more(); break;
+    case 10: ball_ai(); break;
     default: home();
   }
 }
@@ -133,9 +135,9 @@ void moth_sense(void) BANKED {
     u = (i16)(e->x-p_x) >> 4; v = (i16)(e->y-p_y) >> 4; if (u < 0) u = -u; if (v < 0) v = -v; if (u > 150 || v > 130) continue; d = u > v ? (u8)u : (u8)v; if (d < b) { b = d; n = i; } }
   if (n == NONE || b < 14) return; sfx(SFX_HUM); e = EN(n); for (i = 1; i != 4; i++) fx(FX_SPARK, p_x+(COS(d = angle((i8)((i16)(e->x-p_x) >> 5), (i8)((i16)(e->y-p_y) >> 5)))*i << 1), p_y-120+(SIN(d)*i << 1));
 }
-/* where the next one is, seen from Wren: 0 nobody left here, 1 to 8 east and then round by the south, 9 close by */
+/* where the next one is, seen from Wren: 10 not a place for them, 0 nobody left here, 1 to 8 east and then round by the south, 9 close by */
 u8 odd_hint(void) BANKED {
-  u8 i, j, n = NONE, d, b = 255; const u8 *q; if (M.mode != M_FIELD) return 0;
+  u8 i, j, n = NONE, d, b = 255; const u8 *q; if (M.mode != M_FIELD) return 10;
   for (j = 0; j != 4; j++) { i = (g.region << 2)+j; if (i >= N_ODDS || flag(FL_ODD1+i)) continue; q = odd_at[i]; d = (q[0] > HI(p_x) ? q[0]-HI(p_x) : HI(p_x)-q[0])+(q[1] > HI(p_y) ? q[1]-HI(p_y) : HI(p_y)-q[1]); if (d < b) { b = d; n = i; } }
   if (n == NONE) return 0; if (b < 9) return 9; q = odd_at[n]; return 1+((u8)(angle((i8)(q[0]-HI(p_x)), (i8)(q[1]-HI(p_y)))+2 & 31) >> 2);
 }

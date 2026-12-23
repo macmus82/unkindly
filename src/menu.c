@@ -1,6 +1,7 @@
 /* START: map, gear, chips, jobs, system. Also shops and the tram. */
 #pragma bank 9
 #include "game.h"
+extern u16 pend_scr;
 #include "text.h"
 u16 xp_need(void) BANKED;
 u8 page, sel; static u8 top;
@@ -35,7 +36,7 @@ static void p_map(void) {
     t6(10, 4, "CONSENTS"); num(19, 4, g.consents, 1); t6(10, 5, "VOICES"); num(18, 5, g.voices, 2); t6(10, 6, "SPARKS"); num(18, 6, g.sparks, 2); t6(10, 7, "CELLS"); num(18, 7, g.cells, 2); t6(10, 8, "CORES"); num(18, 8, g.cores, 2);
     b = 0; for (i = 0; i != 36; i++) if (flag(FL_STAR1+i)) b++; if (b) { t6(10, 9, "STARS"); num(18, 9, b, 2); } if ((b = odds()) != 0) { t6(10, 10, "ODDS"); num(18, 10, b, 2); } if ((b = fishes()) != 0) { t6(10, 11, "FISH"); num(18, 11, b, 2); }      /* nobody says that there are any before the first one turns up */
   }
-  txt_pal = 7; for (i = 0; i < N_GOALS; i++) if (!flag(goal_f[i])) break; t6(1, 12, "NEXT:"); txt_pal = 7; para(13, goals[i < N_GOALS ? i : N_GOALS-1], 5);
+  txt_pal = 7; for (i = 0; i < N_GOALS; i++) if (!flag(goal_f[i])) break; t6(1, 12, "NEXT:"); if (flag(FL_MOTH)) t7(8, 12, "A: ASK MOTH"); txt_pal = 7; para(13, goals[i < N_GOALS ? i : N_GOALS-1], 5);
 }
 /* the next hat she owns after this one, 0: none (takes it off) */
 static u8 hat_next(u8 n) { for (; n < 10; n++) if (flag(FL_HAT1+n)) return n+1; return 0; }
@@ -89,7 +90,7 @@ void menu(void) BANKED {
     mframe(); if (joyp & (J_START | J_B)) break;
     if (joyp & (J_LEFT | J_RIGHT)) { page = joyp & J_RIGHT ? (page+1) % TABS : (page+TABS-1) % TABS; sel = top = 0; sfx(SFX_MOVE); build(); continue; }
     switch (page) {
-      case 0: if (M.mode == M_DUNGEON && M.dng != NONE) break; if (aim) spr(8+way_x-4, 32+way_y-9-((tick >> 3) & 1), T_WAY, 0x4A); if (tick & 16) { if (M.mode == M_FIELD) { x = HI(p_x); y = HI(p_y); } else { x = g.lastx; y = g.lasty; } spr(8+x-4, 32+y-8, T_DOT, 6); } break;
+      case 0: if ((joyp & J_A) && flag(FL_MOTH) && !boss_max) { pend_scr = SCR_MOTHTALK; goto out; } if (M.mode == M_DUNGEON && M.dng != NONE) break; if (aim) spr(8+way_x-4, 32+way_y-9-((tick >> 3) & 1), T_WAY, 0x4A); if (tick & 16) { if (M.mode == M_FIELD) { x = HI(p_x); y = HI(p_y); } else { x = g.lastx; y = g.lasty; } spr(8+x-4, 32+y-8, T_DOT, 6); } break;
       case 1: if (updown(8)) gear_txt(); cursor(12, 32+(sel << 3)); if (joyp & J_A) { if (sel < 6 && (g.guns & bit8[sel])) { g.gun = sel; sfx(SFX_OK); build(); } else if (sel == 6 && hat_next(0)) { hat_on = hat_next(hat_on); sfx(hat_on ? SFX_OK : SFX_NO); build(); } else if (sel == 7 && g.tins && g.hp < g.hpmax) { g.tins--; pl_heal(CHIP(CH_FEAST) ? 40 : 24); sfx(SFX_HEAL); build(); } else sfx(SFX_NO); } break;
       case 2: if (!n_own) break; if (updown(n_own)) { if (sel < top) top = sel; if (sel > top+8) top = sel-8; p_chips(); txt_pal = 7; para(14, chipd[own[sel]], 3); } cursor(4, 24+((sel-top) << 3)); if (joyp & J_A) { k = own[sel]; if (CHIP(k)) { g.chon[k >> 3] &= ~bit8[k & 7]; sfx(SFX_NO); } else if (used()+chipc[k] <= g.cpmax) { g.chon[k >> 3] |= bit8[k & 7]; sfx(SFX_OK); } else { sfx(SFX_DRY); t6(1, 17, "NOT ENOUGH POINTS"); break; } pl_recalc(); p_chips(); } break;
       case 3: if (!n_job) break; if (updown(n_job)) { if (sel < top) top = sel; if (sel > top+JROWS-1) top = sel-(JROWS-1); p_jobs(); job_txt(); } cursor(12, 16+((sel-top) << 3)); break;

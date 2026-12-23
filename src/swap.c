@@ -6,7 +6,7 @@ u8 pet_now, yo; i16 yo_x, yo_y;
 static i16 px, py; static u16 was;
 void pet_draw(void) BANKED {
   static const u8 hop[8] = { 0, 2, 4, 5, 5, 4, 2, 0 };
-  static u8 k, m, n, a; static i16 x, y, u, v;
+  u8 k, m, n, a; i16 x, y, u, v;
   if (p_hide || p_st == PS_FALL || p_st == PS_DEAD) return; k = g.q[Q_SWAP]; x = (i16)(p_x >> 4); y = (i16)(p_y >> 4);
   if (k != pet_now) { if (anim_dma(R_PET_BANK, R_PET+((u16)(k-1) << 5), 0x8000+((u16)T_BOB << 4), 2)) pet_now = k; return; }
   u = x-px; v = y-py; if (u > 90 || u < -90 || v > 90 || v < -90) { px = x+(p_dir == 3 ? -15 : p_dir == 2 ? 15 : 0); py = y+(p_dir == 0 ? -13 : p_dir == 1 ? 12 : 0); u = v = 0; } m = (u8)((u < 0 ? -u : u)+(v < 0 ? -v : v)); a = 0;
@@ -24,12 +24,12 @@ void pet_draw(void) BANKED {
 static u16 seen; static u8 left, at, yt;
 static u8 off(u8 a, u8 b) { return a > b ? a-b : b-a; }
 static void next(void) {
-  static u8 j, d, b, x, y; at = NONE; yt = 0; b = 110; x = (u8)(yo_x-camx); y = (u8)(yo_y-camy); yo = 3; if (!left) return;
+  u8 j, d, b, x, y; at = NONE; yt = 0; b = 110; x = (u8)(yo_x-camx); y = (u8)(yo_y-camy); yo = 3; if (!left) return;
   for (j = 0; j != MAXE; j++) { if (e_sx[j] == NONE || !EN(j)->type || (EN(j)->fl & (EF_OBJ | EF_ALLY)) || (seen & ((u16)1 << j))) continue; d = (off(e_sx[j], x) >> 1)+(off(e_sy[j], y) >> 1); if (d < b) { b = d; at = j; } }
   if (at != NONE) { yo = 2; left--; }
 }
 void yo_tick(void) BANKED {
-  static i16 u, v; static u8 a; ent_t *e;
+  i16 u, v; u8 a; ent_t *e;
   if (yo == 1) { yo_x = (i16)(p_x >> 4); yo_y = (i16)(p_y >> 4)-14; seen = 0; left = 3; next(); if (yo == 3) { yo = 0; return; } }
   if (yo == 2 && (e_sx[at] == NONE || !EN(at)->type)) next();
   if (yo == 2) { u = (i16)e_sx[at]+camx; v = (i16)e_sy[at]+camy-8; } else { u = (i16)(p_x >> 4); v = (i16)(p_y >> 4)-16; }

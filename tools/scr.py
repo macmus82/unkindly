@@ -98,6 +98,9 @@ def compile1(name, text, maps, mus, sfx):
         elif c == 'close': o.append(34)
         elif c == 'night': o += bytes((35, int(r[0])))
         elif c == 'ifhat': o += bytes((36, ['paper', 'nightcap', 'lamp', 'nurse', 'frog', 'party', 'tophat', 'wig', 'bunny', 'odd'].index(r[0]))); to(L)
+        elif c == 'turn': o.append(38)      # next time something else
+        elif c == 'ifturn': o += bytes((39, int(r[0]), int(r[1]))); to(L)      # ifturn k n > label: this is the k-th time out of n
+        elif c == 'ifway': o += bytes((40, int(r[0]))); to(L)      # where the next Odd is, seen from here
         elif c == 'ifmail': o.append(37); to(L)      # something in the letterbox that nobody has read
         else: raise SystemExit('script %s: %s' % (name, l))
     o.append(0)
