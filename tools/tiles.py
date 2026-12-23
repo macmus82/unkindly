@@ -9,6 +9,7 @@ K = {n[2:]: i for i, n in enumerate(KN)}
 yy16, xx16 = np.mgrid[0:16, 0:16]
 
 class TS:
+    room = 232       # 240-255 belong to the sprites
     def __init__(s, name, pals):
         s.name = name; s.pals = pals; s.t = {}; s.tl = []; s.m = {}; s.ml = []; s.kind = []; s.und = []; s.anim = [np.zeros((4, 8, 8), np.int8) for _ in range(8)]; s.stamps = {}
     def tile(s, a):
@@ -31,8 +32,8 @@ class TS:
         """keeps only tiles and cells that were used by a map: called with the set of used cells"""
         return len(s.tl), len(s.ml)
     def pack(s):
-        assert len(s.ml) <= 256, (s.name, 'cells', len(s.ml)); assert len(s.tl) <= 248, (s.name, 'tiles', len(s.tl))
-        ix = lambda t: 119-t if t < 0 else t if t < 120 else t+8       # -1..-8 -> 120..127
+        assert len(s.ml) <= 256, (s.name, 'cells', len(s.ml)); assert len(s.tl) <= s.room, (s.name, 'tiles', len(s.tl))
+        ix = lambda t: 28-t if t <= -100 else 119-t if t < 0 else t if t < 120 else t+8       # -1..-8 -> 120..127, -100..-163 -> 128..191 (what slides behind a side stage)
         n = max([ix(t) for t in range(len(s.tl))]+[127])+1; n = (n+15)//16*16; b = bytearray(n*16)
         for i, a in enumerate(s.tl): j = ix(i)*16; b[j:j+16] = enc(a)
         for i in range(8): j = (120+i)*16; b[j:j+16] = enc(s.anim[i][0])

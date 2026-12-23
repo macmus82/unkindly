@@ -69,8 +69,12 @@ static void cam_want(void) {
   lo = (i16)R.x << 4; hi = lo+(R.w ? (i16)R.w << 4 : 4096)-160; if (x < lo) x = lo; if (x > hi) x = hi; want_x = x;
   lo = (i16)R.y << 4; hi = lo+((i16)R.h << 4)-128; if (y < lo) y = lo; if (y > hi) y = hi; want_y = y;
 }
+static u8 px_s;
+/* the picture behind a side stage goes half as fast as the ground */
+static void px_ask(void) { u8 s = (u8)(camx >> 1) & 63, k; if (s == px_s) return; px_s = s; k = (8-(s >> 3)) & 7; px_want = px_go = 0; px_bank = R_BACK_BANK+M.region; px_sh = 0x40 | ((s & 7) << 3) | (k >> 1); px_sl = k << 7; px_want = 1; }
 static void cam_to(u16 x, u16 y) {
   u16 t; CAM_SET(x, y)
+  if (side) px_ask();
   t = x >> 3; if (t != c_tx) { strip_col(t > c_tx ? t+20 : t); c_tx = t; }
   t = y >> 3; if (t != c_ty) { strip_row(t > c_ty ? t+16 : t); c_ty = t; }
 }
@@ -137,6 +141,7 @@ void map_enter(u8 id, u8 x, u8 y, u8 dir) BANKED {
   if (M.nr) { room_no = room_find(x, y); if (room_no == NONE) room_no = 0; } else { room_no = NONE; R.x = R.y = 0; R.w = M.w; R.h = M.h; R.cond = R.fl = 0; R.flag = NOFLAG; }
   g.region = M.region; if (M.mode != M_SIDE) { g.map = id; g.x = x; g.y = y; }
   in_x = x; anim_f = 0; anim_dma(T.bank, (const u8 *)T.anim, 0x9780, 8);
+  px_want = 0; if (side) { px_s = 255; cam_want(); CAM_SET(want_x, want_y) px_ask(); px_want = 0; gdma(px_bank, (const u8 *)(((u16)px_sh << 8) | px_sl), 0x8800, 1, 64); }
   cam_snap(); room_in(); bg_lv = dark ? 3 : 8; hud_init(); wy_n = 128;
   music(M.mus); pl_draw(); frame_end(); fade_in();
   if (first || old_r != M.region || M.mode >= M_DUNGEON || (M.mode != old_mode && M.mode != M_FIELD)) name_card();

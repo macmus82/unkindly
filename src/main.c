@@ -6,6 +6,7 @@ save_t g; u8 slot; u8 joy, joyp, tick, rnd_a = 77, quit; static u8 rnd_b = 31, r
 map_t M; room_t R; u8 cur_e, e_sx[MAXE], e_sy[MAXE], n_foes;
 static u8 cb[40], rb[44]; volatile u8 col_on, row_on; static volatile u8 commit, v_pal; static u16 col_a, row_a; static u8 q_n, qb[32*4];
 typedef struct { volatile u8 n; u8 bank, sh, sl, dh, dl, vbk; } gd_t; static gd_t gj[2];
+volatile u8 px_want; u8 px_bank, px_sh, px_sl, px_go, px_n;      /* the picture behind a side stage: 64 tiles in one go, when there is time left */
 u8 *oam_p; u8 oam_n; static u8 oam_pg = 0xC0;
 const u8 bit8[8] = { 1, 2, 4, 8, 16, 32, 64, 128 };
 const i8 sn32[40] = { 0, 12, 24, 36, 45, 53, 59, 63, 64, 63, 59, 53, 45, 36, 24, 12, 0, -12, -24, -36, -45, -53, -59, -63, -64, -63, -59, -53, -45, -36, -24, -12, 0, 12, 24, 36, 45, 53, 59, 63 };
@@ -115,7 +116,7 @@ ISR_VECTOR(0x48, bar_isr)
 static void vbl(void) NONBANKED {
   u8 vb = VBK_REG; gd_t *j;
   LCDC_REG |= LCDCF_OBJON; vbl_n++; VBK_REG = 0;
-  if (commit) { commit = 0; SCX_REG = scx_n; SCY_REG = scy_n;
+  if (commit) { commit = 0; SCX_REG = scx_n; SCY_REG = scy_n; px_go = px_want;
     if (col_on) { put_col(cb, col_a); VBK_REG = 1; put_col(cb+20, col_a); VBK_REG = 0; col_on = 0; }
     if (row_on) { put_row(rb, row_a); VBK_REG = 1; put_row(rb+22, row_a); VBK_REG = 0; row_on = 0; }
   }
@@ -124,6 +125,7 @@ static void vbl(void) NONBANKED {
   rROMB0 = _current_bank;
   put_q();
   if (v_pal) { pal_copy(); v_pal = 0; }
+  if (px_go && (u8)(LY_REG-144) < 5) { rROMB0 = px_bank; VBK_REG = 1; HDMA1_REG = px_sh; HDMA2_REG = px_sl; HDMA3_REG = 0x88; HDMA4_REG = 0; HDMA5_REG = 63; px_go = px_want = 0; px_n++; rROMB0 = _current_bank; }
   VBK_REG = vb;
   snd_isr();
 }
@@ -379,6 +381,7 @@ static void cell_put(u8 x, u8 y, u8 m) NONBANKED {
 }
 void set_cell(u8 x, u8 y, u8 m) NONBANKED {
   u8 cx = HI(cam4x), cy = HI(cam4y);
+  if (side && m < 16) m = ((y & 3) << 2) | (x & 3);      /* the picture behind goes on through the hole */
   *(u8 *)(((u16)row_hi[y & 63] << 8) | (u8)(row_lo[y & 63]+x)) = m;
   if ((u8)(x-cx) < 11 && (u8)(y-cy) < 10) cell_put(x, y, m);
 }

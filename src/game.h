@@ -127,6 +127,7 @@ void txt_far(u8 x, u8 y, u8 bank, const char *s, u8 max) NONBANKED;
 void num(u8 x, u8 y, u16 v, u8 w) NONBANKED;
 void world_frame(void) NONBANKED;        /* draws everything standing still: used while people talk */
 void play_frame(void) NONBANKED;
+extern volatile u8 px_want; extern u8 px_bank, px_sh, px_sl, px_go;
 extern volatile u8 scx_n, scy_n, wy_n; extern u8 txt_pal, quit;
 u8 bcd_div(u16 *v) NONBANKED;
 void new_game(void) NONBANKED;

@@ -6,7 +6,7 @@ from tiles import TS, Field, K, ST, pal6, blob, rtex, DASH, TUFT, liqf, beltf
 from ents import E, I, FOES, BOSSES, OBJS, STAYS, FIRST_STAY, TOOLS, GUNS, CHIPS
 from npcs import NPCS, NID
 from world import flag, Region
-import scr
+import scr, back
 MODE = dict(FIELD=0, SIDE=1, DUNGEON=2, INSIDE=3); NOFLAG = 0xFFFF
 MAPS = {}; SHEETS = []      # sheet names in order of first use
 FOE = {f[0]: f for f in FOES}; BOS = {b[0]: b for b in BOSSES}
@@ -196,23 +196,27 @@ class House(Rooms):
 
 # ================================================================ conduits
 class Side(TS):
+    room = 120
     def __init__(s, n):
         a = ST[n]; hx = lambda h, k: ''.join('%02x' % max(0, min(255, int(int(h[i:i+2], 16)*k))) for i in (0, 2, 4)); g = a['pals']; air = {1: '183848', 2: '181838', 3: '381c20', 4: '386078', 5: '5888c0', 6: '482058', 7: '483020', 8: '283058', 9: '0c1028'}[n]; s.n = n; s.air = air
         body = {1: ('a0d850', '806038', '302018'), 2: ('98a8d8', '485890', '10143c'), 3: ('e8a860', '885038', '200c10'), 4: ('f8f8f8', '88b0c8', '204058'), 5: ('c0e890', '907860', '302838'), 6: ('f8d858', 'c84878', '300c38'), 7: ('f0d8a0', '906038', '201008'), 8: ('f8f0d0', '7880b0', '14183c'), 9: ('70f0e0', '384880', '04081c')}[n]
-        TS.__init__(s, 'side%d' % n, [[hx(air, 1.7), air, hx(air, 1.3), hx(air, .65)], [body[0], air, body[1], body[2]], [g[2][0], air, g[2][2], g[2][3]], ['f8e8b8', air, 'b87840', '381c10'], ['f8f0a0', 'e0a030', '985018', '281008'], ['f8f8f8', air, '98a0b8', '202038']])
+        TS.__init__(s, 'side%d' % n, [list(back.PALS[n]), [body[0], air, body[1], body[2]], [g[2][0], air, g[2][2], g[2][3]], ['f8e8b8', air, 'b87840', '381c10'], ['f8f0a0', 'e0a030', '985018', '281008'], ['f8f8f8', air, '98a0b8', '202038']])
         for f in range(4):
             l = liqf(a['liq'] if a['liq'] in ('lava', 'water', 'ink') else 'water', f)
             for i in range(4): s.anim[i][f] = l[(i >> 1)*8:(i >> 1)*8+8, (i & 1)*8:(i & 1)*8+8]; s.anim[4+i][f] = beltf(f, i)
-        s.plain = s.cell(np.full((16, 16), 1, np.int8), 0); s.lava = a['liq'] == 'lava'
+        for i in range(16): s.raw([s.far(i & 3, i >> 2, q) for q in range(4)], 'FLOOR')      # cells 0-15: the picture behind, by place. A hole in the map is filled the same way (set_cell)
+        s.plain = 0; s.lava = a['liq'] == 'lava'
         s.body = {1: 'dirt', 2: 'tile', 3: 'brick', 4: 'tile', 5: 'rock', 6: 'check', 7: 'book', 8: 'tile', 9: 'wire'}[n]
-    def bg(s, x, y, h):
-        """pipes and girders far behind"""
-        a = np.full((16, 16), 1, np.int8); k = (x*7+(x//5)*3) % 11
-        if k == 0: a[:, 3:12] = 2; a[:, 3] = 3; a[:, 11] = 3; a[:, 5] = 0; 
-        if k == 0 and (y+x) % 4 == 0: a[4:9, 1:14] = 2; a[4, 1:14] = 0; a[8, 1:14] = 3
-        if k in (4, 5) and (y*5+x//11) % 7 == 0: a[5:9] = 2; a[5] = 0; a[8] = 3
-        if k == 8 and (y+x//3) % 5 == 1: a[2:14, 2:14] = 2; a[3:13, 3:13] = 3; a[4:12, 4:12] = 1; a[4:12, 7] = 2; a[7, 4:12] = 2
-        return s.cell(a, 0)
+    @staticmethod
+    def far(cx, cy, q): return -100-((cx*2+(q & 1))*8+cy*2+(q >> 1)), 0
+    def bg(s, x, y, h): return (y & 3) << 2 | (x & 3)
+    def place(s, m, x, y):
+        """the same cell with every empty corner turned into a piece of the picture behind it"""
+        air = s.t.get(np.ones((8, 8), np.int8).tobytes()); q = s.ml[m]
+        if air is None or not any(t == air and (p & 7) != 4 for t, p in q): return m
+        n = [s.far(x & 3, y & 3, i) if t == air and (p & 7) != 4 else (t, p) for i, (t, p) in enumerate(q)]; key = (tuple(n), s.kind[m], s.und[m])
+        if key not in s.m: s.m[key] = len(s.ml); s.ml.append(n); s.kind.append(s.kind[m]); s.und.append(s.und[m])
+        return s.m[key]
     def ground(s, nb):
         m, d = blob(nb, 0, 3); b = np.full((16, 16), 2, np.int8)
         if s.body == 'dirt': b = rtex(5, 7, (3, 3), 2, shapes=TUFT)
@@ -291,4 +295,6 @@ def conduit(cid, n, rows, dk=0, lvl=0, tools=None, mus='CONDUIT', title='', ches
     for x in (0, W-1):
         for y in range(H-1):
             if rows[y][x] != '#' and rows[y+1][x] == '#': m[y, x] = ts.spec('door'); m[y-1, x] = ts.spec('door'); M.ends = getattr(M, 'ends', [])+[(x, y)]; break
+    for y in range(H):
+        for x in range(W): m[y, x] = ts.place(m[y, x], x, y)
     assert len(M.ends) == 2, cid; CONDS[cid] = (rows, TOOLS_AT[n] if tools is None else tools, dk, M.ends); return M

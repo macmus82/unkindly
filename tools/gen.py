@@ -7,7 +7,7 @@ import fonts, hero, things, foes, npcs, faces, ents, scr, bosses, pics, gen_musi
 from px import rgb, enc, carr
 from pack import Pack, OUT
 from look import OB
-import story, places          # the words, then the world
+import story, places, back    # the words, then the world
 from build import MAPS, NOFLAG
 from ents import *
 gen_music.write(); P = Pack(); H = []; tab = []; T0 = time.time()
@@ -46,6 +46,10 @@ for M in MAPS.values():
         slots[i] = SH[s][0]; i += nn
     assert i <= 11, (M.name, 'too many sprite sheets', M.sheets); assert len(M.ents) <= 255 and len(M.rooms) <= 64 and len(M.exits) < 60, (M.name, len(M.ents), len(M.rooms))
     maprec.append('{%d,%d,%d,%d,%s,%d,%d, %d,%d,%d,%d,%d, %d,%d,%d,%d, %d,%d,%d,%d,%d,{%s},"%s"}' % (M.mode, w & 255, h, tsid[M.ts.name], gen_music.MID(M.mus), M.dk, k, p, p1, p2, p3, p4, len(M.ents), len(M.rooms), len(M.exits), len(M.patches), M.region-1, M.dng, M.cond, M.lvl, (scr.ORDER.index(M.script)+1 if M.script else 0), ','.join(map(str, slots)), M.title))
+# ---- what slides behind the side stages: a bank each
+for r in range(1, 10):
+    k, p = P.add(back.data(r), 'back%d' % r, bank=48+r); assert p == 0x4000
+D('R_BACK_BANK', 49)
 # ---- region maps for the menu: 64 tiles each, land in three greys
 o = bytearray()
 for r in range(1, 10):
