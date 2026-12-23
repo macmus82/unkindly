@@ -2,7 +2,7 @@
 #pragma bank 4
 #include "game.h"
 u8 s_t[MAXS], s_k[MAXS]; u16 s_x[MAXS], s_y[MAXS]; i8 s_vx[MAXS], s_vy[MAXS]; u16 boss_hp, boss_max; u8 boss_i, alert_t, lv_up, hush /* the way out stays shut until the beaten one has spoken */; static u8 start;
-static u16 tx, ty; u8 e_tr[MAXE];
+static u16 tx, ty; __at(0xC0CA) u8 e_tr[MAXE];
 /* shot kinds */
 enum { S_ROUND, S_NEEDLE, S_GAS, S_LOB, S_FLAME, S_NOTE };
 

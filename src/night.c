@@ -5,7 +5,7 @@
 #include "night.h"
 #define CAST 6      /* three light ones, three heavy ones */
 #define BIG 8
-u8 nk[N_NK], nw /* rounds behind Wren */, nq; static u8 st, t, fl, lap, left, kind, most, gap, calm, seen, fr[2]; static u16 k0, won; static u8 old;
+__at(0xC0BC) u8 nk[N_NK]; u8 nw /* rounds behind Wren */, nq; static u8 st, t, fl, lap, left, kind, most, gap, calm, seen, fr[2]; static u16 k0, won; static u8 old;
 static u8 mx[3], my[3], mt[3], mk[3];      /* where somebody is about to come in */
 enum { N_CALL, N_COME, N_HAND, N_REST };
 static const char *const kname[] = { "", "RUSH HOUR", "UPDATED", "A BIG ONE", "LIGHTS OUT" };

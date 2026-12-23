@@ -1,7 +1,7 @@
 """Turns the letter plans of regions.py into maps: cells, doors, gates and where everything stands."""
 import random, sys
 import numpy as np
-from tiles import Field, K, ST
+from tiles import Field, K, ST, skypic
 import regions, faces
 FBASE = 16
 def v1():
@@ -110,6 +110,18 @@ class Region:
                 s.outs[side] = o
                 for a, b in o: m[b, a] = s.warpcell(m[b, a])
         for (a, b) in s.houses: s.occ[b+1, a] = True
+        # shadows of walls and houses, and small things nobody needs. Pictures only: a floor stays a floor
+        fl = {f.floor(v) for v in range(4)}; tall = np.array([[T[y][x] == '#' for x in range(64)] for y in range(64)]); D = random.Random(n*13)
+        for y in range(32):
+            for x in range(32):
+                if g[y][x] == 'H': tall[y*2:y*2+3, x*2:x*2+4] = True
+                elif g[y][x] == 'G': tall[y*2:y*2+4, x*2:x*2+6] = True
+        for y in range(1, 64):
+            for x in range(1, 64):
+                if m[y, x] not in fl: continue
+                u, l, dg = tall[y-1, x], tall[y, x-1], tall[y-1, x-1]
+                if u or l or dg: m[y, x] = f.shade(u, l, dg)
+                elif D.random() < (.16 if C[y][x] == ',' else .07): m[y, x] = f.deco(D.random() < .45)
     def warpcell(s, v):
         f = s.f; q = f.ml[v]; key = (tuple(q), 'WARP', None)
         if key not in f.m: f.m[key] = len(f.ml); f.ml.append(q); f.kind.append(K['WARP']); f.und.append(f.m[key])
@@ -137,7 +149,7 @@ def picture(ts, m, fn=None, z=1):
             if v not in cache:
                 b = np.zeros((16, 16, 3), np.uint8)
                 for i, (t, at) in enumerate(ts.ml[v]):
-                    a = ts.anim[-1-t][0] if t < 0 else ts.tl[t]
+                    a = skypic(ts.sky)[(-200-t & 3)*8:(-200-t & 3)*8+8, (-200-t >> 2)*8:(-200-t >> 2)*8+8] if t <= -200 else ts.anim[-1-t][0] if t < 0 else ts.tl[t]
                     if at & 0x20: a = a[:, ::-1]
                     if at & 0x40: a = a[::-1]
                     b[(i >> 1)*8:(i >> 1)*8+8, (i & 1)*8:(i & 1)*8+8] = np.array(pal[at & 7], np.uint8)[a]

@@ -5,6 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 import fonts, hero, things, foes, npcs, faces, ents, scr, bosses, pics, gen_music, world
 from px import rgb, enc, carr
+from tiles import skydata
 from pack import Pack, OUT
 from look import OB
 import story, places, back, sky    # the words, then the world
@@ -36,7 +37,7 @@ for M in MAPS.values():
     if M.ts.name not in tsid: tsid[M.ts.name] = len(tsl); tsl.append(M.ts)
 tsrec = []; stat = []
 for t in tsl:
-    tl, nt, mt, kinds, und, pal, an = t.pack(); body = tl+mt+an+kinds+und+pal; k, p = P.add(body, t.name); q = p+len(tl); tsrec.append('{%d,%d,%d,%d,%d,%d,%d,%d}' % (k, p, nt, q, q+2048+512, q+2048+512+256, q+2048+512+512, q+2048)); stat.append((t.name, len(t.tl), len(t.ml)))
+    tl, nt, mt, kinds, und, pal, an = t.pack(); body = tl+mt+an+kinds+und+pal; k, p = P.add(body, t.name); q = p+len(tl); tsrec.append('{%d,%d,%d,%d,%d,%d,%d,%d,%d}' % (k, p, nt, q, q+2048+512, q+2048+512+256, q+2048+512+512, q+2048, {None: 0, 'cloud': 58, 'void': 60}[t.sky])); stat.append((t.name, len(t.tl), len(t.ml)))
 maprec = []; w16 = lambda v: bytes([v & 255, v >> 8])
 for M in MAPS.values():
     h, w = M.m.shape; cells = bytes(int(v) for v in M.m.ravel()); en = b''.join(bytes((e[0], e[1], e[2], e[3]))+w16(e[4])+w16(e[5])+w16(e[6]) for e in M.ents); ro = b''.join(bytes(r[:6])+w16(r[6]) for r in M.rooms)
@@ -52,6 +53,8 @@ for M in MAPS.values():
 for r in range(1, 10):
     k, p = P.add(back.data(r), 'back%d' % r, bank=48+r); assert p == 0x4000
 D('R_BACK_BANK', 49)
+for st, b in (('cloud', 58), ('void', 60)):      # and what lies under the last two regions: two banks each
+    for i, v in enumerate(skydata(st)): k, p = P.add(v, st+str(i), bank=b+i); assert p == 0x4000
 # ---- region maps for the menu: 64 tiles each, land in three greys
 o = bytearray()
 for r in range(1, 10):

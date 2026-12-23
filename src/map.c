@@ -69,12 +69,18 @@ static void cam_want(void) {
   lo = (i16)R.x << 4; hi = lo+(R.w ? (i16)R.w << 4 : 4096)-160; if (x < lo) x = lo; if (x > hi) x = hi; want_x = x;
   lo = (i16)R.y << 4; hi = lo+((i16)R.h << 4)-128; if (y < lo) y = lo; if (y > hi) y = hi; want_y = y;
 }
-static u8 px_s;
+static u8 px_s, px_t;
 /* the picture behind a side stage goes half as fast as the ground */
+static void sky_ask(void) {      /* open sky under the ground: half as fast as Wren both ways, and it drifts */
+  u8 x = ((u8)(camx >> 1)+(u8)(ticks >> 4)) & 31, y = (u8)(camy >> 1) & 31, i; u16 b;
+  if (x == px_s && y == px_t) return; px_s = x; px_t = y; px_want = px_go = 0; px_bank = T.sky+((y & 4) >> 2);
+  b = (u8)(((y & 3) << 3) | (x & 7)); b = 0x4000+(b << 9)-(b << 6)+((u16)(y >> 3) << 4); x >>= 3;
+  for (i = 0; i < 4; i++) { px_src[i] = b+(u16)x*112; x = (x+1) & 3; } px_want = 1;
+}
 static void px_ask(void) { u8 s = (u8)((camx+fl_bg) >> 1) & 63, k; if (s == px_s) return; px_s = s; k = (8-(s >> 3)) & 7; px_want = px_go = 0; px_bank = R_BACK_BANK+M.region; px_sh = 0x40 | ((s & 7) << 3) | (k >> 1); px_sl = k << 7; px_want = 1; }
 static void cam_to(u16 x, u16 y) {
   u16 t; CAM_SET(x, y)
-  if (side) px_ask();
+  if (side) px_ask(); else if (T.sky) sky_ask();
   t = x >> 3; if (t != c_tx) { strip_col(t > c_tx ? t+20 : t); c_tx = t; }
   t = y >> 3; if (t != c_ty) { strip_row(t > c_ty ? t+16 : t); c_ty = t; }
 }
@@ -141,14 +147,17 @@ void map_enter(u8 id, u8 x, u8 y, u8 dir) BANKED {
   if (M.nr) { room_no = room_find(x, y); if (room_no == NONE) room_no = 0; } else { room_no = NONE; R.x = R.y = 0; R.w = M.w; R.h = M.h; R.cond = R.fl = 0; R.flag = NOFLAG; }
   g.region = M.region; if (M.mode != M_SIDE && !NIGHT) { g.map = id; g.x = x; g.y = y; }
   in_x = x; anim_f = 0; anim_dma(T.bank, (const u8 *)T.anim, 0x9780, 8);
-  px_want = 0; if (side) { px_s = 255; cam_want(); CAM_SET(want_x, want_y) px_ask(); px_want = 0; gdma(px_bank, (const u8 *)(((u16)px_sh << 8) | px_sl), 0x8800, 1, 64); }
-  M.lvl += g.ngp*6; night_in(); cam_snap(); room_in(); bg_lv = dark ? 3 : 8; hud_init(); wy_n = 128;
+  px_want = 0; if (side) { px_s = 255; cam_want(); CAM_SET(want_x, want_y) px_ask(); px_want = 0; gdma(px_bank, (const u8 *)(((u16)px_sh << 8) | px_sl), 0x8800, 1, 64); } else if (T.sky) { px_s = 255; cam_want(); CAM_SET(want_x, want_y) sky_ask(); px_want = 0; for (i = 0; i < 4; i++) gdma(px_bank, (const u8 *)px_src[i], 0x9680+((u16)i << 6), 1, 4); }
+  px_4 = !side;
+  M.lvl += g.ngp*6; night_in(); air_in(); cam_snap(); room_in(); bg_lv = dark ? 3 : 8; hud_init(); wy_n = 128;
   music(M.mus); pl_draw(); frame_end(); fade_in();
   if (first || old_r != M.region || M.mode >= M_DUNGEON || (M.mode != old_mode && M.mode != M_FIELD)) name_card();
   if (M.script) { m = 0; script_run(M.script); }
 }
 void go_now(void) BANKED { if (go_map != NONE) map_enter(go_map, go_x, go_y, go_d); }
 
+/* the colours of the land as they are in full daylight */
+void pal_day(u16 *p) BANKED { far_copy(T.bank, (const u8 *)T.pals, p, 48); }
 /* ---------------------------------------------------------------- every frame */
 static void exits(u8 cx, u8 cy) {
   u8 i; for (i = 0; i < M.nx; i++) { far_copy(M.bank, FAR(M.exits, i, 8), &ex, 8); if (cx >= ex.x && cy >= ex.y && cx < ex.x+ex.w && cy < ex.y+ex.h) { sfx(SFX_STEP); go(ex.map, ex.tx, ex.ty, ex.dir & 3); if (side && M.cond != NONE && (u8)(cx > in_x ? cx-in_x : in_x-cx) > 20) g.cleared[M.cond >> 4] |= (u16)1 << (M.cond & 15); return; } }

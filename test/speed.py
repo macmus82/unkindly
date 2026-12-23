@@ -1,4 +1,4 @@
-"""How often does the game keep up with the screen? Counts the game's own frames against the console's, on the accurate core.   python speed.py [boss]"""
+"""How often does the game keep up with the screen? Counts the game's own frames against the console's, on the accurate core.   python speed.py [boss | maps r|d|cn]"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sameboy
 from bot import *
@@ -25,7 +25,9 @@ if 'boss' in sys.argv:
         g.svw('hp', 255); print('b%d  %3.0f%% of frames, worst half second %3.0f%%' % ((n,)+tuple(100*v for v in rate(g, 900, walk))))
 else:
     g = G(); g.begin(); g.w('god', 1); r = []
+    only = sys.argv[sys.argv.index('maps')+1] if 'maps' in sys.argv else 'rdcn'
     for m, M in build.MAPS.items():
+        if m[0] not in only: continue
         if m[0] == 'r': at = [(x, y) for y in (12, 32, 50) for x in (12, 32, 50)]
         elif m[0] == 'd': at = [(q[0]+4, q[1]+4) for q in M.rooms if q[4] == 1][:5]
         elif m[0] == 'c': at = [(20, 6), (100, 6)]

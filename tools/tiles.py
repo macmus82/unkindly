@@ -11,7 +11,7 @@ yy16, xx16 = np.mgrid[0:16, 0:16]
 class TS:
     room = 232       # 240-255 belong to the sprites
     def __init__(s, name, pals):
-        s.name = name; s.pals = pals; s.t = {}; s.tl = []; s.m = {}; s.ml = []; s.kind = []; s.und = []; s.anim = [np.zeros((4, 8, 8), np.int8) for _ in range(8)]; s.stamps = {}
+        s.name = name; s.pals = pals; s.t = {}; s.tl = []; s.m = {}; s.ml = []; s.kind = []; s.und = []; s.anim = [np.zeros((4, 8, 8), np.int8) for _ in range(8)]; s.stamps = {}; s.sky = None
     def tile(s, a):
         a = np.clip(a, 0, 3).astype(np.int8)
         for f, b in ((0, a), (0x20, a[:, ::-1]), (0x40, a[::-1]), (0x60, a[::-1, ::-1])):
@@ -32,8 +32,9 @@ class TS:
         """keeps only tiles and cells that were used by a map: called with the set of used cells"""
         return len(s.tl), len(s.ml)
     def pack(s):
-        assert len(s.ml) <= 256, (s.name, 'cells', len(s.ml)); assert len(s.tl) <= s.room, (s.name, 'tiles', len(s.tl))
+        assert len(s.ml) <= 256, (s.name, 'cells', len(s.ml)); assert len(s.tl) <= s.room-(16 if s.sky else 0), (s.name, 'tiles', len(s.tl))
         ix = lambda t: 28-t if t <= -100 else 119-t if t < 0 else t if t < 120 else t+8       # -1..-8 -> 120..127, -100..-163 -> 128..191 (what slides behind a side stage)
+        if s.sky: ix = lambda t: -96-t if t <= -200 else 119-t if t < 0 else t if t < 104 else t+24      # 104-119 are the sky far below
         n = max([ix(t) for t in range(len(s.tl))]+[127])+1; n = (n+15)//16*16; b = bytearray(n*16)
         for i, a in enumerate(s.tl): j = ix(i)*16; b[j:j+16] = enc(a)
         for i in range(8): j = (120+i)*16; b[j:j+16] = enc(s.anim[i][0])
@@ -189,6 +190,43 @@ def liqf(style, f):
         for i, (x, y) in enumerate(((2, 3), (9, 1), (13, 9), (5, 11), (10, 14))): a[y, x] = (0, 2, 3, 2)[(f+i) % 4]
     return a
 
+# what lies far below the last two regions: 32x32, slides at half the speed of the ground. The number is the colour of the empty part
+SKY = {'cloud': 2, 'void': 3}
+def skypic(style):
+    a = np.full((32, 32), SKY[style], np.int8); yy, xx = np.mgrid[0:32, 0:32]; r = random.Random(8)
+    def d(x, y, sy=1.0): return np.hypot((xx-x+16) % 32-16, ((yy-y+16) % 32-16)*sy)
+    if style == 'cloud':
+        for base, puffs in ((13, ((4, 11, 3.2), (9, 8, 4.6), (15, 6, 5.4), (20, 9, 4.2), (24, 12, 2.6))), (27, ((25, 25, 2.6), (29, 23, 3.8), (2, 24, 3.4), (6, 26, 2.2))), (24, ((14, 23, 1.8), (17, 22, 2.4)))):
+            m = np.zeros((32, 32), bool)
+            for x, y, q in puffs: m |= d(x, y) <= q
+            m &= yy <= base; sh = (np.roll(m, 1, 0) | np.roll(m, 2, 0)) & ~m; a[sh] = 3; a[m] = 0      # flat below, round above
+            for x, y, q in puffs[:-1]: t = (np.abs(d(x-1, y+1)-q+.6) < .5) & (yy > y) & (xx > x) & m; a[t] = 2
+    else:      # a city with the lights on, from very high up
+        for y in (3, 12, 21, 27): a[y, ::3] = 2
+        for x in (6, 17, 26): a[::3, x] = 2
+        for _ in range(20): x, y = r.randrange(32), r.randrange(32); a[y, x] = 0 if r.random() < .5 else 2
+        for x, y in ((6, 12), (17, 21), (26, 3)): a[y, x] = 0; a[y, (x+1) % 32] = 0
+    return a
+def skydata(style):
+    """two banks: for every shift of less than a tile four columns of seven tiles, so that four in a row can start anywhere"""
+    p = skypic(style); o = [bytearray(), bytearray()]
+    for ys in range(8):
+        for xs in range(8):
+            q = np.roll(np.roll(p, -ys, 0), -xs, 1)
+            for c in range(4):
+                for t in range(7): o[ys >> 2] += enc(q[(t & 3)*8:(t & 3)*8+8, c*8:c*8+8])
+    return bytes(o[0]), bytes(o[1])
+DECO = {      # palette, then (which quarter, 8x8). A dot is the bare ground
+ 1: [(5, (1, '........ ..0..... .020.... ..0..0.. ..3.020. .....0.. .....3.. ........')), (1, (2, '........ .0....0. .2.0..2. .22.0.2. ..2.2.2. ..2222.. ...22... ........'))],
+ 2: [(5, (0, '........ ..000... .00200.. .33333.. ...0.... ...0.... ..303... ........')), (2, (3, '........ ..2222.. .220022. 22000222 22222222 .222222. ...22... ........'))],
+ 3: [(0, (1, '........ ..333... .32223.. 3222223. 32222233 .3222223 ..33333. ........')), (5, (2, '........ ..333... .30003.. .30303.. .30003.. ..333... ........ ........'))],
+ 4: [(0, (0, '........ .22..... .22..... ........ ....22.. ....22.. ........ ........'), (3, '.22..... .22..... ........ ....22.. ....22.. ........ ........ ........')), (0, (1, '........ ........ ...000.. ..00000. .000000. .222222. ........ ........'))],
+ 5: [(3, (0, '........ ..00.... .0002... .0022.00 ..33.002 .....33. ........ ........')), (1, (3, '........ .....00. ...00... ..0...00 .2..00.. .2.2.... .22..... ........'))],
+ 6: [(5, (0, '........ ..00000. ..02220. ..00000. ........ ........ ........ ........')), (1, (3, '........ .22..... ...2.... ..2..... .2...... ..22.... ....2... ........'))],
+ 7: [(5, (1, '........ .000000. .022220. .000000. .022200. .000000. .333333. ........')), (2, (2, '........ ...33... ..3333.. .333333. ..3333.. .....3.. .3...... ........'))],
+ 8: [(1, (0, '........ ...00... ..0022.. ..022... .022.... .3...... ........ ........')), (0, (3, '3....... .3...... ..33.... ....3... ....33.. ......3. ......3. .......3'))],
+ 9: [(5, (1, '........ ..3333.. .322223. .320023. .320023. .322223. ..3333.. ........')), (0, (2, '...0.... ...0.... ...0.... ...0000. ......0. ......0. ......0. ........'))],
+}
 class Field(TS):
     """draws the land of one region"""
     def __init__(s, reg, st=None):
@@ -199,8 +237,22 @@ class Field(TS):
             for i in range(4): s.anim[i][f] = l[(i >> 1)*8:(i >> 1)*8+8, (i & 1)*8:(i & 1)*8+8]
             c = np.zeros((16, 16), np.int8)
             for i in range(4): s.anim[4+i][f] = beltf(f, i)
-        s.liq0 = liqf(s.st['liq'], 0); s.plain = s.cell(s.g[0], 0)
+        s.liq0 = liqf(s.st['liq'], 0); s.plain = s.cell(s.g[0], 0); s.sky = s.st['liq'] if s.st['liq'] in SKY else None
+        if s.sky: s.liq0 = np.full((16, 16), SKY[s.sky], np.int8)
     def floor(s, v=0): return s.cell(s.g[v], 0)
+    def shade(s, up, left, diag):
+        """floor beside something tall: the light comes from the top left"""
+        a = s.g[0].copy()
+        if up: a[0:4] = 2; a[4, ::2] = 2
+        if left: a[:, 0:3] = 2; a[::2, 3] = 2
+        if diag and not up and not left: a[0:4, 0:3] = 2; a[4, 0:3:2] = 2; a[0:4:2, 3] = 2
+        return s.cell(a, 0)
+    def deco(s, i):
+        """something small on the ground, for looking at"""
+        p, *pts = DECO.get(s.reg, DECO[1])[i]; a = s.g[0].copy(); pal = [[0, 0], [0, 0]]
+        for q, t in pts:
+            y, x = q >> 1, q & 1; b = np.array([[1 if c == '.' else int(c) for c in r] for r in t.split()], np.int8); assert b.shape == (8, 8), (s.reg, i, b.shape); a[y*8:y*8+8, x*8:x*8+8] = b; pal[y][x] = p
+        return s.cell(a, pal)
     def land(s, nb, what, x, y, rnd=0):
         """what: '#' wall, '~' liquid, ':' path, '_' hole. nb: 3x3 same-kind"""
         base = s.g[0]
@@ -214,7 +266,12 @@ class Field(TS):
             an = {i: i for i in range(4) if m[(i >> 1)*8:(i >> 1)*8+8, (i & 1)*8:(i & 1)*8+8].all() and (d[(i >> 1)*8:(i >> 1)*8+8, (i & 1)*8:(i & 1)*8+8] >= 2.6).all() and not (not nb[0][1] and i < 2)}
             haz = s.st['liq'] == 'lava'
             if haz: return s.cell(a, 2, 'HAZ', None, an)
-            if s.st['liq'] in ('cloud', 'void'): return s.cell(a, 2, 'PIT', None, an)
+            if s.sky:
+                if not nb[0][1]:      # the underside of the land, hanging
+                    for xx in range(16): h = (9, 10, 12, 11, 8, 7, 9, 12, 13, 11, 9, 8, 10, 12, 10, 9)[xx]; a[:h, xx] = np.where(m[:h, xx], 3, a[:h, xx])
+                    for xx, yy in ((2, 3), (3, 3), (6, 5), (9, 2), (10, 3), (13, 6), (8, 8), (12, 3), (1, 6)): a[yy, xx] = np.where(m[yy, xx], 2 if s.sky == 'cloud' else 0 if xx & 1 else 2, a[yy, xx])
+                an = {i: 199+((x*2+(i & 1)) & 3)*4+((y*2+(i >> 1)) & 3) for i in range(4) if m[(i >> 1)*8:(i >> 1)*8+8, (i & 1)*8:(i & 1)*8+8].all() and (d[(i >> 1)*8:(i >> 1)*8+8, (i & 1)*8:(i & 1)*8+8] >= 2.6).all() and (nb[0][1] or i > 1) and not (i > 1 and not nb[0][1])}
+                return s.cell(a, 2, 'PIT', None, an)
             return s.cell(a, 2, 'WATER', s.frozen(), an)
         if what == '#':      # nb here: wall above/below matter; the cell just above open ground shows its front
             if not nb[2][1]:

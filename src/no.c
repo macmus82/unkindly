@@ -73,7 +73,7 @@ void tr_put(u8 i, u8 k) BANKED {
   e->hp = e->hp > 160 ? 250 : e->hp+(e->hp >> 1); e->xp = e->xp > 50 ? 200 : e->xp << 2; e_tr[i] = k;
 }
 u8 tr_pick(u8 i) BANKED {      /* i: the slot of one that has just woken. The same one on the same visit gets the same answer */
-  static const u8 one_in[4] = { 11, 8, 5, 4 }; u8 r = (u8)(EN(i)->src*37)+tr_seed; e_tr[i] = TR_NONE; if (M.lvl < 1 || r % one_in[g.ngp & 3] != 3) return TR_NONE;      /* the second time round there are many more of them */
+  static const u8 one_in[4] = { 11, 8, 5, 4 }; u8 r = (u8)(EN(i)->src*37)+tr_seed; e_tr[i] = TR_NONE; if (M.lvl < 1 || r % one_in[(g.ngp & 3)+(sky > 5 && g.ngp < 3 ? 1 : 0)] != 3) return TR_NONE;      /* the second time round there are many more of them, and at night */
   tr_put(i, 1+((r >> 4) & 3)); return e_tr[i];
 }
 /* the mark over its head, and helping the others. E is the one being worked on */

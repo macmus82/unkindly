@@ -3,10 +3,10 @@
 #include <gb/isr.h>
 __at(0xC200) u8 row_lo[64]; __at(0xC240) u8 row_hi[64]; __at(0xC280) u16 pbuf[64]; __at(0xC300) u8 mkind[256]; __at(0xC400) ent_t en[MAXE]; __at(0xC5E0) ent_t E;
 save_t g; u8 slot; u8 joy, joyp, tick, rnd_a = 77, quit; static u8 rnd_b = 31, rnd_c = 5; u16 ticks; volatile u8 vbl_n, scx_n, scy_n, wy_n = 144; u16 bgp[32], obp[32]; u8 bg_lv = 8, txt_pal = 7;
-map_t M; room_t R; u8 cur_e, e_sx[MAXE], e_sy[MAXE], n_foes;
-static u8 cb[40], rb[44]; volatile u8 col_on, row_on; static volatile u8 commit, v_pal; static u16 col_a, row_a; static u8 q_n, qb[32*4];
+map_t M; room_t R; u8 cur_e, n_foes; __at(0xC0A0) u8 e_sx[MAXE]; __at(0xC0AE) u8 e_sy[MAXE];
+static u8 cb[40], rb[44]; volatile u8 col_on, row_on; static volatile u8 commit, v_pal; static u16 col_a, row_a; static u8 q_n; static __at(0xC1A0) u8 qb[24*4];      /* the ends of the two sprite pages are free: 96 bytes each */
 typedef struct { volatile u8 n; u8 bank, sh, sl, dh, dl, vbk; } gd_t; static gd_t gj[2];
-volatile u8 px_want; u8 px_bank, px_sh, px_sl, px_go, px_n;      /* the picture behind a side stage: 64 tiles in one go, when there is time left */
+volatile u8 px_want; u8 px_bank, px_sh, px_sl, px_go, px_n, px_4; __at(0xC0F8) u16 px_src[4];      /* the picture behind a side stage: 64 tiles in one go, when there is time left */
 u8 *oam_p; u8 oam_n; static u8 oam_pg = 0xC0;
 const u8 bit8[8] = { 1, 2, 4, 8, 16, 32, 64, 128 };
 const i8 sn32[40] = { 0, 12, 24, 36, 45, 53, 59, 63, 64, 63, 59, 53, 45, 36, 24, 12, 0, -12, -24, -36, -45, -53, -59, -63, -64, -63, -59, -53, -45, -36, -24, -12, 0, 12, 24, 36, 45, 53, 59, 63 };
@@ -113,6 +113,7 @@ static void bar_isr(void) NONBANKED __naked {
   __endasm;
 }
 ISR_VECTOR(0x48, bar_isr)
+#define FOUR(i, h, l) HDMA1_REG = HI(px_src[i]); HDMA2_REG = (u8)px_src[i]; HDMA3_REG = h; HDMA4_REG = l; HDMA5_REG = 3;
 static void vbl(void) NONBANKED {
   u8 vb = VBK_REG; gd_t *j;
   LCDC_REG |= LCDCF_OBJON; vbl_n++; VBK_REG = 0;
@@ -125,7 +126,8 @@ static void vbl(void) NONBANKED {
   rROMB0 = _current_bank;
   put_q();
   if (v_pal) { pal_copy(); v_pal = 0; }
-  if (px_go && (u8)(LY_REG-144) < 5) { rROMB0 = px_bank; VBK_REG = 1; HDMA1_REG = px_sh; HDMA2_REG = px_sl; HDMA3_REG = 0x88; HDMA4_REG = 0; HDMA5_REG = 63; px_go = px_want = 0; px_n++; rROMB0 = _current_bank; }
+  if (px_go && px_4) { if ((u8)(LY_REG-144) < 8) { rROMB0 = px_bank; VBK_REG = 1; FOUR(0, 0x96, 0x80) FOUR(1, 0x96, 0xC0) FOUR(2, 0x97, 0x00) FOUR(3, 0x97, 0x40) px_go = px_want = 0; rROMB0 = _current_bank; } }
+  else if (px_go && (u8)(LY_REG-144) < 5) { rROMB0 = px_bank; VBK_REG = 1; HDMA1_REG = px_sh; HDMA2_REG = px_sl; HDMA3_REG = 0x88; HDMA4_REG = 0; HDMA5_REG = 63; px_go = px_want = 0; px_n++; rROMB0 = _current_bank; }
   VBK_REG = vb;
   snd_isr();
 }
@@ -605,7 +607,7 @@ u8 e_rot; static u8 save_due; extern u8 lv_up;
 void world_frame(void) NONBANKED {
   u8 i; p_inv &= 0xFB; if (!p_hide) pl_draw();      /* time stands still: not in the half of a blink where Wren cannot be seen */
   for (i = 0; i < MAXE; i++) if (EN(i)->type) { e_load(i); if (E.fl & EF_BOSS) { u8 s = hitstop; hitstop = 255; if (E.ai == A_SKY) sky_ai(); else if (E.ai < A_BOSS2) boss_ai(); else boss2_ai(); hitstop = s; } else e_draw(); }
-  fx_draw(); juice(); frame_end();
+  fx_draw(); juice(); air_tick(); frame_end();
 }
 void play_frame(void) NONBANKED {
   input();
@@ -614,7 +616,7 @@ void play_frame(void) NONBANKED {
   if (!side) pl_update(); else if (FLYING) fly_update(); else { sd_plats(); sd_update(); }
   map_tick(); if (hush) hush--;
   if (go_map != NONE) { map_enter(go_map, go_x, go_y, go_d); save_due = 1; return; }
-  pl_draw(); fx_draw(); juice(); pl_shots(); ents_update(); shots_update(); hud_update();
+  pl_draw(); fx_draw(); juice(); pl_shots(); ents_update(); shots_update(); hud_update(); air_tick();
   frame_end();
   if (p_st == PS_WALK || p_st == PS_CLIMB) { if (lv_up && !boss_max && (p_gnd || !side) && p_z <= 0) levelup(); pending(); }
   if (NIGHT) night_step();

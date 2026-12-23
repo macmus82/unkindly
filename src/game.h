@@ -45,7 +45,7 @@ extern u8 cur_e;
 #define EF_ALLY 32
 #define EF_NOSTOMP 64  /* spikes on top */
 #define EF_SHIELD 128  /* shots from the front bounce */
-extern u8 e_sx[MAXE], e_sy[MAXE];          /* where it was drawn; NONE = off screen */
+extern __at(0xC0A0) u8 e_sx[MAXE]; extern __at(0xC0AE) u8 e_sy[MAXE];          /* where it was drawn; NONE = off screen */
 extern u8 n_need, n_on;                       /* plates and lamps in the room, and how many are on */
 extern u8 n_foes;                           /* living creatures in the room */
 
@@ -130,7 +130,7 @@ void txt_far(u8 x, u8 y, u8 bank, const char *s, u8 max) NONBANKED;
 void num(u8 x, u8 y, u16 v, u8 w) NONBANKED;
 void world_frame(void) NONBANKED;        /* draws everything standing still: used while people talk */
 void play_frame(void) NONBANKED;
-extern volatile u8 px_want; extern u8 px_bank, px_sh, px_sl, px_go;
+extern volatile u8 px_want; extern u8 px_bank, px_sh, px_sl, px_go, px_4; extern __at(0xC0F8) u16 px_src[4];
 extern volatile u8 scx_n, scy_n, wy_n; extern u8 txt_pal, quit;
 u8 bcd_div(u16 *v) NONBANKED;
 void new_game(void) NONBANKED;
@@ -155,12 +155,14 @@ extern u16 fl_x; extern u8 fl_n, fl_bg; void fly_reset(void) BANKED; void fly_up
 /* night.c */
 #define NIGHT (!side && (M.dk & 2))
 enum { NK_HOT, NK_FAST, NK_BACK, NK_BURST, NK_BOOT, NK_RING, NK_COAT, NK_SUPPER, NK_LOUD, NK_COLD, NK_FRIEND, NK_SPITE, NK_SLOW, NK_LAST, N_NK };      /* what Wren has picked up tonight */
-extern u8 nk[N_NK], nw, nq; void night_go(u8 deep) BANKED; void night_in(void) BANKED; void night_step(void) BANKED; void night_fall(void) BANKED; u8 night_floors(void) BANKED; void ng_plus(void) BANKED;
+extern __at(0xC0BC) u8 nk[N_NK]; extern u8 nw, nq; void night_go(u8 deep) BANKED; void night_in(void) BANKED; void night_step(void) BANKED; void night_fall(void) BANKED; u8 night_floors(void) BANKED; void ng_plus(void) BANKED;
+/* air.c */
+extern u8 sky, wet; void air_in(void) BANKED; void air_tick(void) BANKED; void pal_day(u16 *p) BANKED;
 /* no.c */
 #define NERVE 24
 extern u8 p_no, no_b, nerve, chain, dim_t; void no_tick(void) BANKED; void no_shot(u8 i) BANKED; u8 no_touch(void) BANKED; u8 no_boss(void) BANKED; void no_kill(u16 x, u16 y, u8 tr) BANKED; void shards(u16 x, u16 y, u8 n, u8 pal) BANKED; void juice(void) BANKED; u8 tr_pick(u8 i) BANKED; void tr_tick(u8 i) BANKED; extern u8 tr_seed; void tr_put(u8 i, u8 k) BANKED; void nerve_add(u8 n) BANKED;
 /* ents: foe.c, obj.c, boss.c */
-extern u8 e_tr[MAXE];      /* what an UPDATED machine can do */
+extern __at(0xC0CA) u8 e_tr[MAXE];      /* what an UPDATED machine can do */
 enum { TR_NONE, TR_SWIFT, TR_LAST, TR_HELP, TR_WARD };
 u8 e_spawn(u8 type, u16 x, u16 y, u8 a) BANKED;
 void ents_update(void) BANKED;

@@ -93,7 +93,8 @@ class Rooms:
         nb = lambda x, y, c: [[same(y+j, x+i, c) for i in (-1, 0, 1)] for j in (-1, 0, 1)]; m = np.zeros((H, W), int)
         for y in range(H):
             for x in range(W):
-                c = T[y][x]; m[y, x] = f.floor(s.R.choice((1, 1, 1, 2, 3))) if c == '.' else f.land(nb(x, y, c), c, x, y)
+                c = T[y][x]; v = s.R.choice((1, 1, 1, 2, 3)); w = [y > 0 and T[y-1][x] == '#', x > 0 and T[y][x-1] == '#', y > 0 and x > 0 and T[y-1][x-1] == '#']
+                m[y, x] = (f.shade(*w) if any(w) else f.floor(v)) if c == '.' else f.land(nb(x, y, c), c, x, y)
         M = Map(s.name, s.mode, f, m, s.n, **s.k); s.map = M
         for gx, gy, w, h, k in s.rl:
             key = '%s_%d%d' % (s.name, gx, gy); X, Y = gx*10, gy*8
