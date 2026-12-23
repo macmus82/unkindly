@@ -114,5 +114,5 @@ void night_step(void) BANKED {
 /* ---------------------------------------------------------------- the same story again: Wren keeps guns, chips, strength and money. The machines have been thinking, too */
 void ng_plus(void) BANKED {
   if (g.ngp < 3) g.ngp++; g.map = START_MAP; g.x = START_X; g.y = START_Y; g.hp = g.hpmax; g.tools = 0; g.tool = NONE; memset(g.keys, 0, sizeof(g.keys)); g.big = g.cells = g.sparks = g.voices = g.consents = 0; g.tins = g.tinmax;
-  memset(g.q, 0, sizeof(g.q)); memset(g.seen, 0, sizeof(g.seen)); memset(g.rooms, 0, sizeof(g.rooms)); g.trams = 0; g.cleared[0] = g.cleared[1] = 0; g.sec = 0; g.hours = 0; g.region = g.lastx = g.lasty = 0; g.nos = 0; { u8 i; u16 h = 0; for (i = 0; i < 10; i++) if (flag(FL_HAT1+i)) h |= (u16)1 << i; memset(g.flags, 0, sizeof(g.flags)); for (i = 0; i < 10; i++) if (h & ((u16)1 << i)) flag_on(FL_HAT1+i); } save_put();
+  { u8 s = g.q[Q_SWAP]; memset(g.q, 0, sizeof(g.q)); if (s == 255) g.q[Q_SWAP] = s; } memset(g.seen, 0, sizeof(g.seen)); memset(g.rooms, 0, sizeof(g.rooms)); g.trams = 0; g.cleared[0] = g.cleared[1] = 0; g.sec = 0; g.hours = 0; g.region = g.lastx = g.lasty = 0; g.nos = 0; { u8 i; u16 h = 0; for (i = 0; i < 10; i++) if (flag(FL_HAT1+i)) h |= (u16)1 << i; memset(g.flags, 0, sizeof(g.flags)); for (i = 0; i < 10; i++) if (h & ((u16)1 << i)) flag_on(FL_HAT1+i); } save_put();
 }

@@ -7,7 +7,7 @@ void no_press(void) BANKED { if (!no_cd && p_st != PS_DEAD && p_st != PS_FALL) p
 void nerve_add(u8 n) BANKED { if (nk[NK_LOUD]) n <<= 1; if (HAT(H_WIG)) n <<= 1; nerve += n; if (nerve > NERVE) nerve = NERVE; hud_dirty |= 1; }
 static void said(void) {
   u8 i; if (nk[NK_RING]) { i = e_spawn(E_SHOCK, p_x, p_y, 2); if (i != NONE) EN(i)->t = 4; } if (CHIP(CH_OWL)) pl_heal(1);
-  no_b = 34; if (p_no < 5) p_no = 5; if (p_inv < 14) p_inv = 14; hitstop = 5; p_heat = p_heat > 8 ? p_heat-8 : 0; if (p_over > 20) p_over = 20; if (g.nos < 9999) g.nos++; if (g.nos == 3) flag_set(FL_NO3); hud_dirty |= 1;
+  if (g.q[Q_SWAP] == 255 && !yo) yo = 1; no_b = 34; if (p_no < 5) p_no = 5; if (p_inv < 14) p_inv = 14; hitstop = 5; p_heat = p_heat > 8 ? p_heat-8 : 0; if (p_over > 20) p_over = 20; if (g.nos < 9999) g.nos++; if (g.nos == 3) flag_set(FL_NO3); hud_dirty |= 1;
   if (nerve >= NERVE) { nerve = 0; no_big = 1; } else { nerve_add(CHIP(CH_VOICE) ? 6 : 4); sfx(SFX_REFUSE); }
 }
 /* one of their shots, on its way back to whoever is nearest */
@@ -35,7 +35,7 @@ static void refuse(void) {
 }
 static u8 bu_t[3]; static u16 bu_x[3], bu_y[3];      /* what is about to go off, one after the other: a blast inside a blast inside a blast would be too much for the stack */
 /* nothing half said is taken along: to another map, or (all) to another game */
-void no_clear(u8 all) BANKED { bu_t[0] = bu_t[1] = bu_t[2] = 0; no_big = p_no = dim_t = 0; if (all) nerve = chain = chain_t = 0; }
+void no_clear(u8 all) BANKED { bu_t[0] = bu_t[1] = bu_t[2] = 0; no_big = p_no = dim_t = yo = 0; if (all) nerve = chain = chain_t = 0; }
 /* once a frame, from both views */
 void no_tick(void) BANKED {
   if (p_no) p_no--; if (no_cd) no_cd--; if (no_b) no_b--;

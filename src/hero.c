@@ -44,6 +44,7 @@ gun:
   if (HAS(T_GLIDE) && ((joy & J_A) || FLYING) && (side ? (!p_gnd && p_vy > 0) : (p_vz < 0 && z > 3)) && (p_st == PS_WALK || (FLYING && p_st == PS_HURT))) { spr_w(x-8, y-24-z, T_KITE, 1); spr_w(x, y-24-z, T_KITE, 0x21); }
   /* Moth keeps up in its own time */
   { static i16 mx, my; i16 tx = (i16)(p_x >> 4)+(p_dir == 3 ? -13 : p_dir == 2 ? 13 : 11), ty = (i16)(p_y >> 4)-20-z; if (way_on) { if ((u8)(way_x-HI(p_x)+5) < 11 && (u8)(way_y-HI(p_y)+4) < 9) { tx = ((i16)way_x << 4)+8; ty = ((i16)way_y << 4)-8; } else { tx = (i16)(p_x >> 4)+(way_cx >> 1); ty = (i16)(p_y >> 4)-8+(way_cy >> 1); specks(); } }
-    if (tx-mx > 90 || mx-tx > 90 || ty-my > 90 || my-ty > 90) { mx = tx; my = ty; } mx += (tx-mx) >> 3; my += (ty-my) >> 3;
+    if (tx-mx > 90 || mx-tx > 90 || ty-my > 90 || my-ty > 90) { mx = tx; my = ty; } mx += (tx-mx) >> 3; my += (ty-my) >> 3; if (yo > 1) { mx = yo_x; my = yo_y; }
     if (g.flags[FL_MOTH >> 3] & bit8[FL_MOTH & 7]) { spr_w(mx-camx-4, my-camy-8+((tick >> 4) & 1), T_MOTH+((tick & 8) >> 2), 6); if (p_near && p_z <= 0) spr_w(x-4, y-30-z, T_BUBBLE, 4); } else if (p_near) spr_w(x-4, y-30, T_BUBBLE, 4); }
+  if (g.q[Q_SWAP] && g.q[Q_SWAP] != 255 && M.mode == M_FIELD) pet_draw();
 }

@@ -142,7 +142,7 @@ void map_enter(u8 id, u8 x, u8 y, u8 dir) BANKED {
     far_copy(T.bank, (const u8 *)T.pals, bgp, 48); mt_from(T.bank, (const u8 *)T.mt);
   }
   for (i = 0; i < 16; i++) slot_load(i);
-  gdma(R_TOY_BANK, R_TOY+(side ? 192 : 0), 0x8E40, 1, 12); if (hat_now != NONE) { gdma(R_OBJ2_BANK, R_OBJ2, 0x8B00, 0, R_OBJ2_N); hat_now = NONE; }
+  gdma(R_TOY_BANK, R_TOY+(side ? 192 : 0), 0x8E40, 1, 12); pet_now = 0; if (hat_now != NONE) { gdma(R_OBJ2_BANK, R_OBJ2, 0x8B00, 0, R_OBJ2_N); hat_now = NONE; }
   for (n = 0; n < M.np; n++) { patch_get(n); if (!(pt.flag & 0x4000) && flag(pt.flag)) *(u8 *)(((u16)row_hi[pt.y] << 8) | (u8)(row_lo[pt.y]+pt.x)) = pt.m; }
   p_x = ((u16)x << 8)+128; p_y = ((u16)y << 8)+(side ? 255 : 192); p_dir = dir; pl_reset(); sd_reset(); if (FLYING) fly_reset(); safe_x = p_x; safe_y = p_y;
   if (M.nr) { room_no = room_find(x, y); if (room_no == NONE) room_no = 0; } else { room_no = NONE; R.x = R.y = 0; R.w = M.w; R.h = M.h; R.cond = R.fl = 0; R.flag = NOFLAG; }

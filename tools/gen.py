@@ -3,7 +3,7 @@
 import sys, os, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
-import fonts, hero, hats, things, foes, npcs, faces, ents, scr, bosses, pics, gen_music, world
+import fonts, hero, hats, pets, things, foes, npcs, faces, ents, scr, bosses, pics, gen_music, world
 from px import rgb, enc, carr
 from tiles import skydata
 from pack import Pack, OUT
@@ -28,6 +28,7 @@ D('CMAP', ','.join(map(str, fonts.cmap(blank))))
 o = fonts.vfont(); k, p = P.add(o); D('BANK_VFONT', k); D('VFONT', '((const u8 *)0x%X)' % p)
 o = faces.data(); k, p = P.add(o); D('BANK_FACES', k); D('FACES', '((const u8 *)0x%X)' % p)
 o = hats.data(); k, p = P.add(o); D('R_HAT_BANK', k); D('R_HAT', '((const u8 *)0x%X)' % p); D('NPC_DOT', npcs.NID['DOT']); D('HAT_PALS', ','.join(map(str, hats.PAL)))
+o = pets.data(); k, p = P.add(o); D('R_PET_BANK', k); D('R_PET', '((const u8 *)0x%X)' % p); D('Q_SWAP', scr.QID['SWAP'])
 o = hero.data(); k, p = P.add(o); D('R_HERO_BANK', k); D('R_HERO', '((const u8 *)0x%X)' % p); [D(a, b) for a, b in hero.NAMES.items()]
 c5 = lambda c: (c[0] >> 3) | (c[1] >> 3) << 5 | (c[2] >> 3) << 10
 op = [c5(c) for pal in OB for c in pal]; hp = [rgb(h) for h in ('101830', '885020', 'e8a030', 'f8e8a0')]; o = b''.join(bytes([v & 255, v >> 8]) for v in op+hp); k, p = P.add(o); D('R_OPAL_BANK', k); D('R_OPAL', '((const u8 *)0x%X)' % p); D('R_HPAL', '((const u8 *)0x%X)' % (p+64))
@@ -112,7 +113,7 @@ put('res.h', '\n'.join(res)+'\n')
 IDX = {n: i for i, n in enumerate(ITEMS)}
 def shop(s): return '{'+','.join('{%d,%d,%d,%d}' % (IDX[k], scr.val(k, v) if k in ('CHIP', 'GUN') else 0, p, NOFLAG if f is None else world.flag(f)) for k, v, p, f in s)+('' if len(s) == 6 else ','+','.join(['{0,0,0,0}']*(6-len(s))))+'}'
 put('tables.c', '#pragma bank 15\n#include "game.h"\nconst map_t maps[] = {\n'+',\n'.join(maprec)+'};\nconst sheet_t sheets[] = {'+','.join('{%d,%d,%d}' % SH[n][1:] for n in allsheets)+'};\nconst tset_t tsets[] = {'+','.join(tsrec)+'};\nconst etype_t etab[] = {\n'+',\n'.join(et)+'};\nconst far_t scripts[] = {'+','.join(scrrec)+'};\nconst far_t quests[] = {'+','.join(qrec)+'};\nconst far_t files[] = {'+','.join(frec)+'};\nconst shop_t shops[][6] = {'+',\n'.join(shop(s) for s in story.SHOPS)+'};\nconst sheet_t pics[] = {'+','.join(prec)+'};\n')
-put('bosspal.h', bosses.header()); put('night.h', places.night.header(mids, SH)); put('way.h', way.header(places.RG)); put('odd.h', places.odds.header())
+put('bosspal.h', bosses.header()); put('night.h', places.night.header(mids, SH)); put('way.h', way.header(places.RG)); put('odd.h', places.odds.header()); put('pets.h', pets.header())
 put('npctab.c', '#include "game.h"\nconst npc_t npcs[] = {'+','.join('{%d,%d}' % (SH[s][0], p) for s, p in npcs.NPCS.values())+'};\n')
 st = lambda n, l: 'static const char *const %s[] = {%s};\n' % (n, ','.join('"%s"' % s for s in l)); up = lambda l: [s.upper().replace('"', "'") for s in l]
 from fieldmap import NAMES

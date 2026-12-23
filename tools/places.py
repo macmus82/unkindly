@@ -10,4 +10,5 @@ import first     # and the first night after that, although it is where everybod
 import chalk     # what Dot has drawn
 import odds      # and who is hiding
 import story_hats      # and what everybody says about hats
+import story_swap      # and what everybody wants in return
 link()

@@ -619,7 +619,7 @@ void play_frame(void) NONBANKED {
   if (!side) pl_update(); else if (FLYING) fly_update(); else { sd_plats(); sd_update(); }
   map_tick(); if (hush) hush--;
   if (go_map != NONE) { map_enter(go_map, go_x, go_y, go_d); save_due = 1; return; }
-  toys_tick(); pl_draw(); fx_draw(); juice(); pop_draw(); pl_shots(); ents_update(); shots_update(); hud_update(); air_tick(); way_tick();
+  toys_tick(); if (yo) yo_tick(); pl_draw(); fx_draw(); juice(); pop_draw(); pl_shots(); ents_update(); shots_update(); hud_update(); air_tick(); way_tick();
   frame_end();
   if (p_st == PS_WALK || p_st == PS_CLIMB) { if (lv_up && !boss_max && (p_gnd || !side) && p_z <= 0) levelup(); pending(); }
   if (NIGHT) night_step();
