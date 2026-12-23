@@ -6,4 +6,5 @@ START = ('in1', 44, 4)
 TRAMS = {n: tuple(r.at['l'][i]+i for i in (0, 1)) if 0 else (r.at['l'][0], r.at['l'][1]+1) for n, r in RG.items() if 'l' in r.at}
 import sky      # the mail runs come last: a saved game knows its map by number
 import night     # and the night shift after them
+import first     # and the first night after that, although it is where everybody begins
 link()

@@ -64,7 +64,7 @@ class W:
                 elif c == 'ifq':
                     if s.q.get(r[0], 0) < int(r[2]): return run(to)
                 elif c == 'ifless':
-                    have = {'voices': 'VOICE', 'sparks': 'SPARK', 'cores': 'CORE', 'consents': 'CONSENT', 'cells': 'CELL', 'tins': 'TIN', 'keys': 'KEY'}.get(r[0]); n_ = s.items.get(have, 0) if have else int('GLIDE' in s.tools) if r[0] == 'kite' else 99
+                    have = {'voices': 'VOICE', 'sparks': 'SPARK', 'cores': 'CORE', 'consents': 'CONSENT', 'cells': 'CELL', 'tins': 'TIN', 'keys': 'KEY'}.get(r[0]); n_ = s.items.get(have, 0) if have else int('GLIDE' in s.tools) if r[0] == 'kite' else 0 if r[0] == 'again' else 99
                     if n_ < int(r[1]): return run(to)
                 elif c == 'pay': run(to)
                 elif c == 'goto': return run(lab[r[0]])

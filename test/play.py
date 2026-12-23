@@ -774,7 +774,7 @@ def main():
     out = sys.argv[1]; a = int(sys.argv[2]) if len(sys.argv) > 2 else 0; b = int(sys.argv[3]) if len(sys.argv) > 3 else 9999; os.makedirs(out, exist_ok=True); ev = events(); g = Play(); todo = []; t0 = time.time()
     if '-pretend' in sys.argv: todo = pretend(g, ev, a)
     elif a and os.path.exists('%s/%d.pkl' % (out, a)): todo = load(g, out, a)
-    else: g.begin(); a = 0
+    else: g.begin(sleep=False); a = 0
     g.w('god', 1); g.settle()
     log = open('%s/log_%d.txt' % (out, a), 'w'); bad = 0
     def say(*x): print(*x, flush=True); print(*x, file=log, flush=True)

@@ -32,4 +32,6 @@ for f, t in story.GOALS: fits('goal '+f, t, 5)
 for g in story.GUNTXT: fits('gun '+g[0], g[1], 3)
 for c in CHIPS: fits('chip '+c[1], c[3], 3); fits('chip name', c[1], 1, 14)
 for k, v in story.ITEMTXT.items(): fits('thing '+v[0], v[1], 3); fits('thing name '+v[0], v[0], 1, 13)
+from files import FILES
+for a, b in FILES: fits('file '+a, b.upper(), 5, 140); fits('file name', a, 1, 14)
 print(n, 'to fix')

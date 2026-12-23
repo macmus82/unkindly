@@ -58,7 +58,7 @@ void boss_hit(u8 i, u8 dmg, u8 how) BANKED;
 static void die(u8 i) {
   ent_t *e = EN(i); u8 k, t = e->type; u16 x = e->x, y = e->y, f = rec_flag(e->src); i16 z = e->z;
   if (f != NOFLAG) flag_set(f);      /* one somebody asked you to hunt */
-  fx(FX_BOOM, x, y-100-(z > 0 ? z : 0)); sfx(SFX_KILL); g.kills++; no_kill(x, y-100, e_tr[i]); gain_xp(e->xp); sleep_dead(e->src); e->type = 0; e_sx[i] = NONE;
+  fx(FX_BOOM, x, y-100-(z > 0 ? z : 0)); sfx(SFX_KILL); g.kills++; no_kill(x, y-100, e_tr[i]); gain_xp(e->xp); sleep_dead(e->src); if (t <= E_MINE) met(t-1); if (e_tr[i]) met(27); e->type = 0; e_sx[i] = NONE;
   if (t == E_TICK) { pl_blast(x, y-40, 20, 12); return; }
   if (t == E_DOSE) { k = e_spawn(E_DROP, x-100, y, 0); if (k != NONE) EN(k)->stun = 12; k = e_spawn(E_DROP, x+100, y, 0); if (k != NONE) EN(k)->stun = 12; return; }
   if (t == E_MINE) { for (k = 0; k < 32; k += 5) shot(x, y-90, k, 22, S_ROUND); return; }
@@ -190,7 +190,7 @@ void foe_ai(void) BANKED {
     case E_PRICKLE: if (side) patrol(9); else { wander(9); e_walk(); } anim2(8); break;
     case E_CANNON: E.fr = E.cool < 16 ? 1 : 0; E.dir = E.a ? 3 : 2; E.att &= 0xDF; if (E.dir == 2) E.att |= 0x20; if (!E.cool) { E.cool = 96; if (adx < 140) { shot(E.x+(E.a ? 100 : -100), E.y-120, E.a ? 0 : 16, 24, S_ROUND); sfx(SFX_LOB); } } break;
     case E_PISTON:
-      E.pad = 1; if (E.st == 0) { E.kn = HI(E.y); if (adx < 22 && dy > 0) { E.st = 1; E.t = 12; } } else if (E.st == 1) { E.x ^= 16; if (!--E.t) E.st = 2; } else if (E.st == 2) { E.vy = 60; if (stand()) { E.st = 3; E.t = 40; shake = 6; sfx(SFX_CRACK); } } else if (E.t) E.t--; else { E.y -= 12; if (HI(E.y) <= E.kn) { E.st = 0; E.y = ((u16)E.kn << 8)+255; } } break;
+      E.pad = 1; if (E.st == 0) { E.kn = HI(E.y); if (adx < 22 && dy > 0) { E.st = 1; E.t = 12; } } else if (E.st == 1) { E.x ^= 16; if (!--E.t) E.st = 2; } else if (E.st == 2) { E.vy = 60; if (stand()) { E.st = 3; E.t = 40; shake = 6; sfx(SFX_CRACK); met(E_PISTON-1); } } else if (E.t) E.t--; else { E.y -= 12; if (HI(E.y) <= E.kn) { E.st = 0; E.y = ((u16)E.kn << 8)+255; } } break;
     case E_LEAPER:
       if (E.st == 0) { E.kn = HI(E.y); E.fr = 0; if (!E.cool) { E.st = 1; E.vy = -88; sfx(SFX_SPLASH); } else E.y = ((u16)E.kn << 8)+255; } else { E.y += E.vy; E.vy += 3; E.fr = E.vy > 0 ? 1 : 0; if (E.vy > 0 && HI(E.y) >= E.kn && HI(E.y) < 40) { E.st = 0; E.cool = 60; } } break;
   }

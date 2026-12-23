@@ -28,7 +28,7 @@ for _ in range(4): g.tap('d', 6)
 g.tap('a', 12); ok('tin eaten in the menu', g.sv('tins') == 1 and g.sv('hp') == 34); pic(g)
 g.tap('r', 20); g.tap('a', 12); on1 = g.sv('chon'); g.tap('d', 6); g.tap('a', 12); pic(g); ok('chips switched on', bin(g.sv('chon')).count('1') == 2)
 for _ in range(9): g.tap('d', 6)
-pic(g); g.tap('r', 20); g.tap('d', 6); pic(g); g.tap('r', 20); pic(g); g.tap('a', 20); pic(g); g.tap('b', 60); pic(g); ok('back in the world', g.g('wy_n') == 128)
+pic(g); g.tap('r', 20); g.tap('d', 6); pic(g); g.tap('r', 20); pic(g); g.tap('r', 20); pic(g); g.tap('a', 20); pic(g); g.tap('b', 60); pic(g); ok('back in the world', g.g('wy_n') == 128)
 state = {n: g.sv(n) for n in ('map', 'lv', 'bolts', 'cores', 'tins', 'gun', 'guns', 'tools', 'voices', 'sparks', 'hp', 'hpmax', 'chon')}
 # ---- shops: buy everything in each
 for i, sh in enumerate(story.SHOPS):

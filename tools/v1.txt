@@ -53,6 +53,8 @@ met_ines wed_done met_portia bun_done kdoubt the_end tram8 t_kinhalf s0_luck s0_
 s1_reach s1_vent s1_cell s1_bag s2_gun s2_plate s2_quick s2_cell s3_miser s3_core s3_cell s3_bag
 s4_core s4_cell s4_bag s5_core s5_core2 s5_cell s6_core s6_cell s6_cell2 s6_bag s7_core s7_core2
 s7_cell
+v_no no3 percy1 night_met
+t_first p0_02_done t_first2 p0_01_done t_first4 t_first3 p0_00_done t_first6 t_first5
 maps
 c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 c12
 c13 c14 c15 c16 c17 c18 c19 c20 c21 c22 c23 c24
@@ -60,6 +62,8 @@ c25 c26 c27 r1 in1 d1 b1 r2 in2 d2 b2 r3
 in3 d3 b3 r4 in4 d4 b4 r5 in5 d5 b5 r6
 in6 d6 b6 r7 in7 d7 b7 r8 in8 d8 b8 r9
 in9 d9 b9
+f1 f2 f3 f4 n1 n2 n3 n4 n5 n6
+n7 n8 p0
 quests
 KITE PIE HUNT1 POST TAM WALK BELL HUNT2 STRIKE MUM RING HUNT3
 MEDIC TREAT LETTER HUNT4 STORM BOAT HUNT5 JOKE HIDE TUNE HUNT6 PAGES

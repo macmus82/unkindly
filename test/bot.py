@@ -10,14 +10,17 @@ HOLES = {3, 4}       # pit, water
 BLOCKS = {1, 2, 7, 8, 9, 10, 11, 18, 19, 20, 23, 31, 32}
 class Bot(GB):
     def __init__(s, *a, **k): super().__init__(*a, **k); s.fire_t = 0; s.keys = ''; s.log = []; s.hits = 0; s.hp0 = None; s.jump_t = 0; s.stat = {}; s.seen = []; s.lag = 3
-    def begin(s):
+    def begin(s, sleep=True):
         s.new()
         seen = 0
-        for i in range(900):
+        for i in range(1500):
             if s.map == 'in1' and not s.g('box_on'):
                 s.run(8, ''); seen += 1
                 if seen > 12: break
             else: seen = 0; s.tap('a', 4, 3)
+            if s.map == 'p0' and not s.g('box_on') and s.flag('t_first') and s.g('go_map') == 255:      # the first night has its own test: here Wren sleeps through it
+                if not sleep: return
+                [s.setflag(f) for f in NM['flags'] if f.startswith(('p0_', 't_first'))]; s.setflag('intro'); s.goto('in1', 44, 4)
     def gear(s, n):
         """what a player usually has when reaching region n"""
         lv = [0, 3, 7, 10, 13, 16, 19, 22, 25, 28][n]; s.svw('lv', lv); s.svw('xp', 0); hp = min(250, 24+lv*2+6*(n-1)); s.svw('hpmax', hp); s.svw('hp', hp); s.svw('heatmax', 40+lv)

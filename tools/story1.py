@@ -1,9 +1,12 @@
 """Underleaf and the Orchard."""
 from scr import script, quest
 script('intro', '''
-ifless again 1 > first
+ifless again 1 > night
 -: You have had this dream before. You remember how it ends. *You remember how to say it, too.*
-:first
+on intro
+warp in1 44 4 0
+end
+:night
 music MOTH
 hide 1
 pic 1
@@ -12,12 +15,12 @@ pic 1
 -: That was a hundred years ago. Nobody has been hungry since. Nobody has been anything since.
 fade 0
 hide 0
-warp in1 44 4 0
-on intro
+warp p0 4 29 1
 end''')
 script('wake', '''
 music TOWN
 -: Underleaf. Eleven roofs under one very large hedge. No signal, no lights at night, and no name on any list.
+-: You are in your own bed. You did not walk here. Somebody has *tucked you in*, very neatly, and folded your scarf.
 WREN: ...
 -: Somebody is knocking. It is *Elder Ash's* knock: three, and then one more in case you missed it.
 ELDER: Wren! I know you are awake, I can hear you not answering. Come to my house, just *north of the big mill*. It is about the food.
@@ -83,7 +86,7 @@ MOTH: I might be. I have a lamp, two wings and a feeling that I have forgotten s
 WREN: Moth.
 MOTH: *Moth.* Yes. I am almost sure.
 MOTH: You are going to the Larder? It has two locks, and each one has a *pump*. One is up behind the *west* orchard and one is behind the *east*. There are old pipes that go there. I don't recommend them. I don't recommend anything, really. It is very freeing.
-MOTH: I will hum when there is somebody to talk to. That is something I can do.
+MOTH: I will hum when there is somebody to talk to. And if you do not know where to go, *stand still*. I will fly a little way towards it. That is something I can do.
 on moth
 give CHIP SCOUT
 music ORCHARD
@@ -236,20 +239,26 @@ on bas2
 end''')
 script('percy', '''
 if v_no > again
-if no3 > done
-if percy1 > hint
+if percy1 > met
 KID: Don't break him! That's *Percy*. He's a sentry. He throws at everybody. He's the only one who ever visits.
+on percy1
+if no3 > heard
 KID: Want to see a trick? Stand over there, and when it's *nearly on you*, say *NO*. That's *B*. Tap it, right then.
 KID: Too early is just shouting. And holding it down doesn't count. A no that is always there doesn't mean anything.
 KID: Do three and I'll give you my second best thing.
-on percy1
 end
-:hint
+:met
+if no3 > done
 KID: Wait for it. Wait for it. *Then* B. It goes straight back where it came from. He looks so surprised.
 KID: Works when they *run* at you, too. I think it works on anybody.
 end
+:heard
+KID: Was that *you*, last night, by the hedge? Saying it? I heard you from my *bed*.
+goto gift
 :done
-KID: You DID it! Nan says nobody has said that word in a hundred years. I say it all the time.
+KID: You DID it!
+:gift
+KID: Nan says nobody has said that word in a hundred years. I say it all the time.
 give CHIP BACK
 KID: See the little cup on your strip, by the heat? That's your *nerve*. Stomping fills it, and so does NO. When it blinks, your next NO is for *everybody*.
 on v_no

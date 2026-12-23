@@ -3,6 +3,8 @@
 #include "game.h"
 extern u8 fr_now, hs; extern u16 hx, hy;
 static const u8 gun_t0[8] = { 0, 2, 4, 2, 0, 6, 8, 6 }, gun_a[8] = { 0, 0, 0, 0x20, 0x20, 0x20, 0, 0 }; static const i8 gun_x[8] = { 5, 4, -3, -12, -13, -12, 0, 4 }, gun_y[8] = { -11, -8, -5, -8, -11, -15, -18, -15 };
+/* three specks that run from Wren the way Moth is pointing */
+static void specks(void) { u8 i, r; for (i = 0; i < 3; i++) { r = (u8)((tick >> 1)+(i << 2)+(i << 3)) % 36; if (r > 5) spr_w((i16)((p_x >> 4)-camx)-4+(i16)((i16)way_cx*r >> 6), (i16)((p_y >> 4)-camy)-16+(i16)((i16)way_cy*r >> 6), T_DOT, 6); } }
 static const u8 wk[4] = { 0, 1, 0, 2 };
 void pl_draw(void) BANKED {
   i16 x = (i16)((p_x >> 4)-camx), y = (i16)((p_y >> 4)-camy), z = p_z > 0 ? p_z >> 4 : 0; u8 f, a = 0, i, n;
@@ -31,6 +33,7 @@ gun:
   if (hs) { n = 4; for (i = 1; i <= n; i++) spr_w((i16)((((p_x >> 4)*(n-i))+((hx >> 4)*i))/n-camx)-4, (i16)((((p_y >> 4)-(side ? 9 : 4))*(n-i)+(hy >> 4)*i)/n-camy)-8, i == n ? T_CLAW : T_LINK, 4); }
   if (HAS(T_GLIDE) && ((joy & J_A) || FLYING) && (side ? (!p_gnd && p_vy > 0) : (p_vz < 0 && z > 3)) && (p_st == PS_WALK || (FLYING && p_st == PS_HURT))) { spr_w(x-8, y-24-z, T_KITE, 1); spr_w(x, y-24-z, T_KITE, 0x21); }
   /* Moth keeps up in its own time */
-  { static i16 mx, my; i16 tx = (i16)(p_x >> 4)+(p_dir == 3 ? -13 : p_dir == 2 ? 13 : 11), ty = (i16)(p_y >> 4)-20-z; if (tx-mx > 90 || mx-tx > 90 || ty-my > 90 || my-ty > 90) { mx = tx; my = ty; } mx += (tx-mx) >> 3; my += (ty-my) >> 3;
+  { static i16 mx, my; i16 tx = (i16)(p_x >> 4)+(p_dir == 3 ? -13 : p_dir == 2 ? 13 : 11), ty = (i16)(p_y >> 4)-20-z; if (way_on) { if ((u8)(way_x-HI(p_x)+5) < 11 && (u8)(way_y-HI(p_y)+4) < 9) { tx = ((i16)way_x << 4)+8; ty = ((i16)way_y << 4)-8; } else { tx = (i16)(p_x >> 4)+(way_cx >> 1); ty = (i16)(p_y >> 4)-8+(way_cy >> 1); specks(); } }
+    if (tx-mx > 90 || mx-tx > 90 || ty-my > 90 || my-ty > 90) { mx = tx; my = ty; } mx += (tx-mx) >> 3; my += (ty-my) >> 3;
     if (g.flags[FL_MOTH >> 3] & bit8[FL_MOTH & 7]) { spr_w(mx-camx-4, my-camy-8+((tick >> 4) & 1), T_MOTH+((tick & 8) >> 2), 6); if (p_near && p_z <= 0) spr_w(x-4, y-30-z, T_BUBBLE, 4); } else if (p_near) spr_w(x-4, y-30, T_BUBBLE, 4); }
 }

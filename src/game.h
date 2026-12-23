@@ -158,6 +158,9 @@ enum { NK_HOT, NK_FAST, NK_BACK, NK_BURST, NK_BOOT, NK_RING, NK_COAT, NK_SUPPER,
 extern __at(0xC0BC) u8 nk[N_NK]; extern u8 nw, nq; void night_go(u8 deep) BANKED; void night_in(void) BANKED; void night_step(void) BANKED; void night_fall(void) BANKED; u8 night_floors(void) BANKED; void ng_plus(void) BANKED;
 /* air.c */
 extern u8 sky, wet; void air_in(void) BANKED; void air_tick(void) BANKED; void pal_day(u16 *p) BANKED;
+/* way.c */
+extern u8 way_on, way_x, way_y; extern i8 way_cx, way_cy; u8 way_find(void) BANKED; void way_tick(void) BANKED; void met(u8 n) BANKED;
+#define MET(n) ((n) < 32 ? g.met[(n) >> 3] & bit8[(n) & 7] : g.more[((n) >> 3)-2] & bit8[(n) & 7])
 /* no.c */
 #define NERVE 24
 extern u8 p_no, no_b, nerve, chain, dim_t; void no_tick(void) BANKED; void no_shot(u8 i) BANKED; u8 no_touch(void) BANKED; u8 no_boss(void) BANKED; void no_kill(u16 x, u16 y, u8 tr) BANKED; void shards(u16 x, u16 y, u8 n, u8 pal) BANKED; void juice(void) BANKED; u8 tr_pick(u8 i) BANKED; void tr_tick(u8 i) BANKED; extern u8 tr_seed; void tr_put(u8 i, u8 k) BANKED; void nerve_add(u8 n) BANKED;

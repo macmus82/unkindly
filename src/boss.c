@@ -30,7 +30,7 @@ void boss_hit(u8 i, u8 dmg, u8 how) BANKED {
 }
 /* ---------------------------------------------------------------- pieces every boss uses */
 void b_start(u16 hp) BANKED {
-  boss_i = cur_e; boss_max = boss_hp = hp+(hp >> 3)*M.lvl; b_ph = b_n = b_t2 = 0; b_last = 0; home_x = E.x; home_y = E.y; g_l = g_r = NONE; E.st = 1; E.t = 60; E.pad = 0; hud_dirty = 2; music(MUS_BOSS);
+  boss_i = cur_e; boss_max = boss_hp = hp+(hp >> 3)*M.lvl; b_ph = b_n = b_t2 = 0; b_last = 0; home_x = E.x; home_y = E.y; g_l = g_r = NONE; E.st = 1; E.t = 60; E.pad = 0; hud_dirty = 2; music(MUS_BOSS); met(E.type == E_B_WARDEN ? 28 : E.type == E_B_DAEMON ? 29 : E.type+1);
 }
 void b_gloves(void) BANKED { g_l = e_spawn(E_GLOVE, E.x-600, E.y, 0); g_r = e_spawn(E_GLOVE, E.x+600, E.y, 1); }
 static void b_draw(u8 f, u8 cw, u8 rh) {

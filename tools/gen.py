@@ -8,7 +8,7 @@ from px import rgb, enc, carr
 from tiles import skydata
 from pack import Pack, OUT
 from look import OB
-import story, places, back, sky    # the words, then the world
+import story, places, back, sky, way, files    # the words, then the world
 from build import MAPS, NOFLAG
 from ents import *
 gen_music.write(); P = Pack(); H = []; tab = []; T0 = time.time()
@@ -69,7 +69,9 @@ scrrec = ['{0,0}']
 for n in scr.ORDER: c, rel = scr.compile1(n, scr.SCR[n], mids, gen_music.MUS, gen_music.SFX); k, p = P.reloc(c, rel); scrrec.append('{%d,%d}' % (k, p))
 qrec = []
 for q in scr.QUESTS: k, p = P.add(b''.join(scr.sb(s) for s in q), align=1); qrec.append('{%d,%d}' % (k, p))
-prec = []
+frec = []
+for q in files.FILES: k, p = P.add(b''.join(scr.sb(s.upper()) for s in q), align=1); frec.append('{%d,%d}' % (k, p))
+D('N_FILES', len(frec)); prec = []
 for d in pics.all(): k, p = P.add(d); prec.append('{%d,%d,1}' % (k, p))
 sizes = P.write()
 # ---- tables
@@ -93,15 +95,15 @@ D('FL_MOTH', world.flag('moth')); D('FL_TRAM8', world.flag('tram8'))
 for n in story.CFLAGS: D('FL_'+n.upper(), world.flag(n))
 for n in story.CSCR: D('SCR_'+n.upper(), sid(n))
 D('CREDITS', ','.join('"%s"' % s for s in story.CREDITS)+',0')
-res = ['#ifndef RES_H', '#define RES_H', '#include "fmt.h"', '#include "names_snd.h"', '#define BANK_TAB 15', 'extern const map_t maps[]; extern const sheet_t sheets[], pics[]; extern const tset_t tsets[]; extern const etype_t etab[]; extern const far_t scripts[], quests[]; extern const shop_t shops[][6]; extern const npc_t npcs[];']+H+['#endif']
+res = ['#ifndef RES_H', '#define RES_H', '#include "fmt.h"', '#include "names_snd.h"', '#define BANK_TAB 15', 'extern const map_t maps[]; extern const sheet_t sheets[], pics[]; extern const tset_t tsets[]; extern const etype_t etab[]; extern const far_t scripts[], quests[], files[]; extern const shop_t shops[][6]; extern const npc_t npcs[];']+H+['#endif']
 def put(fn, s):
     f = os.path.join(OUT, fn)
     if not os.path.exists(f) or open(f).read() != s: open(f, 'w').write(s)
 put('res.h', '\n'.join(res)+'\n')
 IDX = {n: i for i, n in enumerate(ITEMS)}
 def shop(s): return '{'+','.join('{%d,%d,%d,%d}' % (IDX[k], scr.val(k, v) if k in ('CHIP', 'GUN') else 0, p, NOFLAG if f is None else world.flag(f)) for k, v, p, f in s)+('' if len(s) == 6 else ','+','.join(['{0,0,0,0}']*(6-len(s))))+'}'
-put('tables.c', '#pragma bank 15\n#include "game.h"\nconst map_t maps[] = {\n'+',\n'.join(maprec)+'};\nconst sheet_t sheets[] = {'+','.join('{%d,%d,%d}' % SH[n][1:] for n in allsheets)+'};\nconst tset_t tsets[] = {'+','.join(tsrec)+'};\nconst etype_t etab[] = {\n'+',\n'.join(et)+'};\nconst far_t scripts[] = {'+','.join(scrrec)+'};\nconst far_t quests[] = {'+','.join(qrec)+'};\nconst shop_t shops[][6] = {'+',\n'.join(shop(s) for s in story.SHOPS)+'};\nconst sheet_t pics[] = {'+','.join(prec)+'};\n')
-put('bosspal.h', bosses.header()); put('night.h', places.night.header(mids, SH))
+put('tables.c', '#pragma bank 15\n#include "game.h"\nconst map_t maps[] = {\n'+',\n'.join(maprec)+'};\nconst sheet_t sheets[] = {'+','.join('{%d,%d,%d}' % SH[n][1:] for n in allsheets)+'};\nconst tset_t tsets[] = {'+','.join(tsrec)+'};\nconst etype_t etab[] = {\n'+',\n'.join(et)+'};\nconst far_t scripts[] = {'+','.join(scrrec)+'};\nconst far_t quests[] = {'+','.join(qrec)+'};\nconst far_t files[] = {'+','.join(frec)+'};\nconst shop_t shops[][6] = {'+',\n'.join(shop(s) for s in story.SHOPS)+'};\nconst sheet_t pics[] = {'+','.join(prec)+'};\n')
+put('bosspal.h', bosses.header()); put('night.h', places.night.header(mids, SH)); put('way.h', way.header(places.RG))
 put('npctab.c', '#include "game.h"\nconst npc_t npcs[] = {'+','.join('{%d,%d}' % (SH[s][0], p) for s, p in npcs.NPCS.values())+'};\n')
 st = lambda n, l: 'static const char *const %s[] = {%s};\n' % (n, ','.join('"%s"' % s for s in l)); up = lambda l: [s.upper().replace('"', "'") for s in l]
 from fieldmap import NAMES
