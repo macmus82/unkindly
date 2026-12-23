@@ -46,7 +46,7 @@ def find(kinds, spots=spots):
         if g.kind(x, y) is None: continue
         g.goto(m, x, y, 0); g.run(12, '')
         for e in g.ents():
-            if e['type'] in kinds and 20 < g.g('e_sx', e['i']) < 140: g.svw('hp', 200); return e['i'], 0xC400+32*e['i'], (m, x, y)
+            if e['type'] in kinds and 20 < g.g('e_sx', e['i']) < 140 and g.g('e_sy', e['i']) < 116: g.svw('hp', 200); return e['i'], 0xC400+32*e['i'], (m, x, y)
 # ---- the big one
 i_, a_, _ = find([E['TENDER']], R1); [g.pb.memory.__setitem__(a_+k, v) for k, v in ((2, g.g16('p_x')+700 & 255), (3, g.g16('p_x')+700 >> 8), (4, g.g16('p_y')+320 & 255), (5, g.g16('p_y')+320 >> 8), (16, 90))]; g.gear(1); g.w('nerve', 24); g.w('p_inv', 0); [put_shot(g, i, 30+6*i, -5, -30, 0) for i in range(6)]; n = g.sv('nos'); b = {e['src']: e['hp'] for e in g.ents() if e['type'] < E['GLOVE'] and g.g('e_sx', e['i']) != 255}
 g.run(8, ''); ims.append(g.shot())

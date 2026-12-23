@@ -100,7 +100,7 @@ void wait_vbl(void) NONBANKED;
 void vq(u16 addr, u8 tile, u8 attr) NONBANKED;
 void vq_flush(void) NONBANKED;
 void gdma(u8 bank, const u8 *src, u16 dst, u8 vbk, u16 blocks) NONBANKED;
-void anim_dma(u8 bank, const u8 *src, u16 dst, u8 blocks) NONBANKED;
+u8 anim_dma(u8 bank, const u8 *src, u16 dst, u8 blocks) NONBANKED;      /* 0: something else is on its way, ask again */
 void mt_from(u8 bank, const u8 *p) NONBANKED;
 void hero_dma(u8 bank, const u8 *src, u16 dst, u8 blocks) NONBANKED;
 void frame_end(void) NONBANKED;
@@ -170,7 +170,7 @@ extern __at(0xC0CA) u8 e_tr[MAXE];      /* what an UPDATED machine can do */
 enum { TR_NONE, TR_SWIFT, TR_LAST, TR_HELP, TR_WARD };
 u8 e_spawn(u8 type, u16 x, u16 y, u8 a) BANKED;
 void ents_update(void) BANKED;
-void e_hit(u8 i, u8 dmg, u8 how) BANKED;     /* how: 0 shot, 1 stomp, 2 blast, 3 fire, 4 ice, 5 dash, 6 writ, 7 tether, 8 NO */
+void e_hit(u8 i, u8 dmg, u8 how) BANKED;     /* how: 0 shot, 1 stomp, 2 blast, 3 fire, 4 ice, 5 dash, 6 writ, 7 tether, 8 NO, 9 kicked into */
 void foe_ai(void) BANKED; void obj_ai(void) BANKED; void boss_ai(void) BANKED; void boss2_ai(void) BANKED;
 void shot(u16 x, u16 y, u8 ang, u8 spd, u8 k) BANKED;
 void shots_update(void) BANKED; void shots_clear(void) BANKED;
@@ -181,6 +181,13 @@ void e_walk(void) NONBANKED;             /* moves E by vx, vy and stops at walls
 void drop(u16 x, u16 y) BANKED;
 void gain_xp(u8 n) BANKED;
 extern u16 boss_hp, boss_max; extern u8 boss_i, alert_t, hush;
+/* toys.c */
+#define KN_FROZEN 77     /* E.kn of a machine that is frozen, sliding after a kick, or both */
+#define KN_SLIDE 88
+#define KN_ICED 89
+#define SLIDES(k) ((k) == KN_SLIDE || (k) == KN_ICED)
+extern u8 hop_n; void combo_up(u16 x, u16 y, u8 n) BANKED; void pop(u16 x, u16 y, u8 k) BANKED; void pop_draw(void) BANKED; void hopped(u16 x, u16 y) BANKED; void coins_add(u16 n) BANKED;
+enum { POP_2, POP_5, POP_10, POP_20, POP_30, POP_50, POP_UP, POP_OK };
 /* ui.c, menu.c, script.c */
 void hud_init(void) BANKED; void hud_update(void) BANKED; void toast(const char *s) NONBANKED; extern u8 hud_dirty, toast_t; extern char toast_b[21];
 void menu(void) BANKED; u8 title(void) BANKED; void levelup(void) BANKED; void gameover(void) BANKED; void toolpick(void) BANKED; void shop(u8 id) BANKED; void trams_menu(void) BANKED; void chapter(void) BANKED; void credits(u8 end) BANKED; void picture(u8 n) BANKED;

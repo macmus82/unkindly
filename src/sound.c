@@ -30,21 +30,23 @@ static void note_on(void) {
   if (ci == 0) { if (fx1_t) return; NR10_REG = 0; NR11_REG = in[0] & 0xC0; NR12_REG = v; } else { NR21_REG = in[0] & 0xC0; NR22_REG = v; }
   freq(0x80);
 }
+/* the songs have a bank to themselves; the instruments, the effects and this code share one */
+static u8 mrd(const u8 *p) NONBANKED { u8 v; rROMB0 = 66; v = *p; rROMB0 = 11; return v; }
 static void step(void) {
   u8 b; const u8 *p;
   if (c->wait && --c->wait) return;
   for (;;) {
-    p = mus_data+c->pos; b = *p++; c->pos++;
+    p = mus_data+c->pos; b = mrd(p); p++; c->pos++;
     if (b < 0x60) { c->note = b+c->tr; if (ci == 3) c->note = b; c->wait = c->dur; in = mus_inst+((u16)c->inst << 3); note_on(); return; }
     if (b == 0x60) { c->wait = c->dur; note_off(); return; }
     if (b == 0x61) { c->wait = c->dur; return; }
     if (b < 0xC0) { c->dur = (b & 0x3F)+1; continue; }
     if (b < 0xE0) { c->inst = b & 31; continue; }
     switch (b) {
-      case 0xE0: c->ret = c->pos+2; c->pos = p[0] | ((u16)p[1] << 8); break;
+      case 0xE0: c->ret = c->pos+2; b = mrd(p); c->pos = b | ((u16)mrd(p+1) << 8); break;
       case 0xE1: c->pos = c->ret; break;
-      case 0xE2: c->pos = p[0] | ((u16)p[1] << 8); break;
-      case 0xE3: c->tr = (i8)p[0]; c->pos++; break;
+      case 0xE2: b = mrd(p); c->pos = b | ((u16)mrd(p+1) << 8); break;
+      case 0xE3: c->tr = (i8)mrd(p); c->pos++; break;
       default: c->pos--; c->wait = 255; note_off(); return;
     }
   }

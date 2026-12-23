@@ -43,7 +43,7 @@ static void stomps(void) {
     dx = e_sx[i] > p_sx ? e_sx[i]-p_sx : p_sx-e_sx[i]; if (dx > EN(i)->w+6) continue;
     dy = (i16)(EN(i)->y-p_y); if (EN(i)->fl & EF_BOSS) dy -= (i16)EN(i)->w << 4; if (dy < 60 || dy > 290) continue;
     if (EN(i)->fl & EF_NOSTOMP) { pl_hurt(EN(i)->dmg, EN(i)->x, EN(i)->y); return; }
-    e_hit(i, 4+(g.lv >> 2)+(CHIP(CH_BOOTS) ? 4 : 0), 1); p_vy = (joy & J_A) ? -PH_JUMP : -48; pl_vent(); hitstop = 3; sfx(SFX_STOMP); fx(FX_STAR, p_x, p_y); if (CHIP(CH_QUAKE)) pl_blast(p_x, p_y, 24, 4+(g.lv >> 1)); return;
+    e_hit(i, 4+(g.lv >> 2)+(CHIP(CH_BOOTS) ? 4 : 0), 1); p_vy = (joy & J_A) ? -PH_JUMP : -48; pl_vent(); hitstop = 3; hopped(p_x, p_y-320); fx(FX_STAR, p_x, p_y); if (CHIP(CH_QUAKE)) pl_blast(p_x, p_y, 24, 4+(g.lv >> 1)); return;
   }
 }
 static void head(u16 y) {      /* something overhead was hit */
@@ -123,7 +123,7 @@ void sd_update(void) BANKED {
     if (HAS(T_GLIDE) && (joy & J_A) && p_vy > PH_GLIDE) p_vy = PH_GLIDE;
     if (p_vy > 6) stomps();
     if (p_vy >= 0 && p_vy < 1) p_vy = 1;
-    if (fall_step()) { if (p_vy > 30) fx(FX_PUFF, p_x, p_y-20); p_vy = 0; p_gnd = 1; } else p_gnd = 0;
+    if (fall_step()) { if (p_vy > 30) fx(FX_PUFF, p_x, p_y-20); p_vy = 0; p_gnd = 1; hop_n = 0; } else p_gnd = 0;
   }
   k = kind_at(p_x, p_y-64); if (k == K_SPIKE || k == K_HAZ) pl_hurt(4, p_x+p_vx, p_y); else if (k == K_WATER && p_y > 256) { sfx(SFX_SPLASH); fx(FX_SPLASH, p_x, p_y-80); hurt_fall(); }
   if (kind_at(p_x, p_y-200) == K_SPIKE) pl_hurt(4, p_x, p_y);

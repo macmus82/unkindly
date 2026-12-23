@@ -125,6 +125,16 @@ def build():
       [bl(['g1', 'b1', 'c2', 'd2'], 'r-----r-o---f---', 'sub'), bl(['g1', 'b1', 'c2', 'd2'], 'r.r.o.r.r.r.o.f.', 'bass2')], [d(*['k...h...s...h...']*4), d(*['k.h.s.h.k.hks.h.']*4)])
     # OVER (once)
     S('OVER', 9, ['@pmaj c4 - - - - - - - @pmin a3 - - - - - - - @pmin f3 - - - - - - - @pmaj c4 - - - - - - -'], ['@soft g4 - - - e4 - - - c4 - - - e4 - - - ab4 - - - f4 - - - g4 - - - - - - -'], ['@sub c2 - - - - - - - a1 - - - - - - - f1 - - - - - - - c1 - - - - - - -'], [d('h.......h.......', 'h.......h.......')], loop=False)
+    # JOY: eight seconds in which nothing can touch Wren. C, as fast as it will go
+    ch = [('c4', M), ('f3', M), ('d4', m), ('g3', M)]
+    S('JOY', 3, [rl(ch, '0123321001233210', 'pluck', 12)], ['@hero c5 - e5 - g5 - c6 - b5 - g5 - e5 - g5 - a5 - f5 - c5 - f5 - a5 - c6 - a5 - f5 - d5 - f5 - a5 - d6 - c6 - a5 - f5 - a5 - b5 - g5 - d5 - g5 - b5 - d6 - b5 - g5 -'],
+      [bl(['c2', 'f1', 'd2', 'g1'], 'r.o.r.o.r.o.r.o.', 'bass')], [d(*['k.h.s.h.k.h.s.hh']*4)])
+    # CHALK: what children would sing while drawing. F, skipping
+    ch = [('f3', M), ('c4', M), ('d3', m), ('bb3', M)]; c2 = [('bb3', M), ('c4', M), ('a3', m), ('d3', m)]
+    S('CHALK', 5, [st(ch, '..x...x...x...x.'), st(ch, '..x...x...x..xx.'), rl(c2, '0121012101210121', 'pluck', 12)],
+      ['@lead2 f4 . a4 . c5 . a4 . f5 - - . c5 - - . e5 . c5 . g4 . c5 . e5 - - - . . . . d5 . f5 . a4 . d5 . f5 - e5 - d5 - c5 - bb4 . d5 . f5 . d5 . g5 - f5 - d5 - . .', '@lead2 a5 . f5 . c5 . f5 . a5 - - . f5 - - . g5 . e5 . c5 . e5 . g5 - - - . . . . f5 . d5 . a4 . d5 . f5 - g5 - a5 - f5 - d5 . f5 . bb5 . a5 . g5 - f5 - e5 - d5 -', '@soft d5 - - - f5 - - - bb5 - - - a5 - g5 - e5 - - - g5 - - - c5 - - - - - - - c5 - - - e5 - - - a5 - - - g5 - e5 - f5 - - - a4 - - - d5 - - - - - . .'],
+      [bl(['f1', 'c2', 'd2', 'bb1'], 'r...f...r...f.o.', 'bass')]*2+[bl(['bb1', 'c2', 'a1', 'd2'], 'r...f...r...f...', 'bass2')],
+      [d(*['k...x...k...x.x.']*4), d(*['k.h.x.h.k.h.x.hh']*4), d(*['k...x...k.k.x...']*4)])
 SFX = []
 def X(name, pri, p1=None, p4=None): SFX.append(name); L.fx(pri, p1, p4)
 def sfxs():
@@ -144,14 +154,24 @@ def sfxs():
     X('MOVE', 1, [(2, 0, 0x80, 0x51, 1000)], None); X('OK', 5, [(3, 0, 0x80, 0x81, 800), (6, 0, 0x80, 0x91, 1200)], None); X('NO', 5, [(4, 0, 0x80, 0x81, 500), (6, 0, 0x80, 0x81, 330)], None)
     for i, f in enumerate((700, 520, 880, 300)): X('TALK%d' % i, 1, [(2, 0, 0x80 if i != 3 else 0, 0x51, f)], None)
     X('GET', 8, [(6, 0, 0x80, 0xB2, 587), (6, 0, 0x80, 0xB2, 740), (6, 0, 0x80, 0xB2, 880), (6, 0, 0x80, 0xB2, 1175), (4, 0, 0, 0, 100), (30, 0, 0x80, 0xC5, 1480)], None)
+    # version 3: a ladder of notes for stomps and kicks in a row, another for coins, and the toys
+    for i, f in enumerate((523, 587, 659, 698, 784, 880, 988, 1046)): X('N%d' % i, 6, [(3, 0, 0x80, 0xE1, f), (8, 0, 0x80, 0xB2, f)], [(3, 0xC1, 0x53)])
+    for i, f in enumerate((988, 1046, 1175, 1318, 1397, 1568, 1760, 1976)): X('C%d' % i, 4, [(2, 0, 0x80, 0x91, f), (9, 0, 0x80, 0xA2, f*4/3)], None)
+    X('ONEUP', 8, [(5, 0, 0x80, 0xB2, 659), (5, 0, 0x80, 0xB2, 784), (5, 0, 0x80, 0xB2, 1318), (5, 0, 0x80, 0xB2, 1046), (5, 0, 0x80, 0xB2, 1175), (16, 0, 0x80, 0xC3, 1568)], None)
+    X('KICK', 6, [(2, 0, 0x80, 0xF1, 330), (7, 0x1A, 0x80, 0xE1, 990)], [(2, 0xF1, 0x32), (6, 0xA1, 0x53)]); X('BUMP', 4, [(5, 0x1C, 0x40, 0xC1, 260)], [(3, 0xB1, 0x43)])
+    X('CLEAR', 9, [(5, 0, 0x80, 0xB2, 784), (5, 0, 0x80, 0xB2, 988), (5, 0, 0x80, 0xB2, 1175), (9, 0, 0x80, 0xB2, 1568), (5, 0, 0x80, 0xB2, 1318), (9, 0, 0x80, 0xB2, 1568), (5, 0, 0x80, 0xB2, 1760), (40, 0, 0x80, 0xC5, 1976)], None)
+    X('TOCK', 5, [(2, 0, 0x40, 0xA1, 1200)], [(1, 0x91, 0x20)]); X('TADA', 8, [(4, 0, 0x80, 0xB1, 784), (4, 0, 0x80, 0xB1, 784), (4, 0, 0x80, 0xB1, 784), (26, 0, 0x80, 0xC4, 1046)], None)
+    X('ODD', 7, [(3, 0x16, 0x80, 0xA1, 900), (3, 0x16, 0x80, 0xA1, 1200), (4, 0, 0, 0, 100), (3, 0x16, 0x80, 0xA1, 1100), (10, 0x15, 0x80, 0xA2, 1500)], None); X('MEOW', 6, [(6, 0x24, 0x80, 0x9B, 620), (14, 0x2C, 0x80, 0xB2, 1050)], None)
+    X('REEL', 2, [(2, 0, 0x00, 0x61, 1500)], [(1, 0x51, 0x11)]); X('BITE', 7, [(3, 0, 0x80, 0xC1, 1318), (3, 0, 0x80, 0xC1, 1318), (8, 0, 0x80, 0xC2, 1760)], [(4, 0xA1, 0x32)]); X('CLUCK', 5, [(3, 0x13, 0x80, 0xA1, 700), (3, 0, 0, 0, 100), (5, 0x12, 0x80, 0xB1, 900)], None)
 def put(f, s):      # an untouched file keeps its date, so nothing is compiled for nothing
     if not os.path.exists(f) or open(f).read() != s: open(f, 'w').write(s)
 def write():
     build(); sfxs(); os.makedirs(OUT, exist_ok=True)
     def arr(n, b, t='uint8_t'): return 'const %s %s[] = {%s};\n' % (t, n, ','.join(str(int(v)) for v in b))
     inst = b''.join(bytes(v & 255 for v in x[1]) for x in L.I.values()); dr = b''.join(bytes(v) for v in L.DR.values()); arp = b''.join(bytes(a)+b'\0' for a in L.ARPS)
-    c = '#pragma bank 11\n#include <stdint.h>\n'+arr('mus_waves', L.WAVES)+arr('mus_arps', arp)+arr('mus_inst', inst)+arr('mus_drums', dr)+arr('mus_freq', L.FREQ, 'uint16_t')+arr('mus_data', L.DATA)+arr('mus_songs', sum(L.SONGS, []))+arr('sfx_data', L.FXD)+arr('sfx_tab', sum(L.FXT, []))
+    c = '#pragma bank 11\n#include <stdint.h>\n'+arr('mus_waves', L.WAVES)+arr('mus_arps', arp)+arr('mus_inst', inst)+arr('mus_drums', dr)+arr('mus_freq', L.FREQ, 'uint16_t')+arr('mus_songs', sum(L.SONGS, []))+arr('sfx_data', L.FXD)+arr('sfx_tab', sum(L.FXT, []))
     put(OUT+'/music.c', c)
+    put(OUT+'/music2.c', '#pragma bank 66\n#include <stdint.h>\n'+arr('mus_data', L.DATA))
     h = '#include <stdint.h>\n'+''.join('extern const uint8_t %s[];\n' % n for n in ('mus_waves', 'mus_arps', 'mus_inst', 'mus_drums', 'mus_data', 'mus_songs', 'sfx_data', 'sfx_tab'))+'extern const uint16_t mus_freq[];\n'; put(OUT+'/music.h', h)
     put(OUT+'/names_snd.h', ''.join('#define MUS_%s %d\n' % (n, i+1) for i, n in enumerate(MUS))+''.join('#define SFX_%s %d\n' % (n, i+1) for i, n in enumerate(SFX)))
     print('music', len(L.DATA), 'bytes,', len(MUS), 'songs,', len(SFX), 'effects')

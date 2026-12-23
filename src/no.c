@@ -44,7 +44,7 @@ void no_tick(void) BANKED {
   if (no_big) refuse();
   if (dim_t && !--dim_t) pal_push(bg_lv, 8);
   if (nerve >= NERVE && !(tick & 7)) hud_dirty |= 1;
-  if (chain_t && !--chain_t) { if (chain >= 4) { static char m[] = "00 IN A ROW! +000"; u8 b; u16 v = (u16)chain*(NIGHT ? 3 : 3+M.lvl); if (v > 999) v = 999; g.bolts += v; if (g.bolts > 9999) g.bolts = 9999; b = chain > 99 ? 99 : chain; m[0] = b > 9 ? '0'+b/10 : ' '; m[1] = '0'+b % 10; m[14] = '0'+v/100; v %= 100; m[15] = '0'+v/10; m[16] = '0'+v % 10; toast(m); sfx(SFX_COIN); } chain = 0; }
+  if (chain_t && !--chain_t) { if (chain >= 4) { static char m[] = "00 IN A ROW! +000"; u8 b; u16 v = (u16)chain*(NIGHT ? 3 : 3+M.lvl); if (v > 999) v = 999; coins_add(v); b = chain > 99 ? 99 : chain; m[0] = b > 9 ? '0'+b/10 : ' '; m[1] = '0'+b % 10; m[14] = '0'+v/100; v %= 100; m[15] = '0'+v/10; m[16] = '0'+v % 10; toast(m); sfx(SFX_COIN); } chain = 0; }
 }
 /* ---------------------------------------------------------------- bits that fly off */
 #define MAXD 6

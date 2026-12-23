@@ -9,7 +9,7 @@ K = {n[2:]: i for i, n in enumerate(KN)}
 yy16, xx16 = np.mgrid[0:16, 0:16]
 
 class TS:
-    room = 232       # 240-255 belong to the sprites
+    room = 216       # 224-255 belong to the sprites
     def __init__(s, name, pals):
         s.name = name; s.pals = pals; s.t = {}; s.tl = []; s.m = {}; s.ml = []; s.kind = []; s.und = []; s.anim = [np.zeros((4, 8, 8), np.int8) for _ in range(8)]; s.stamps = {}; s.sky = None
     def tile(s, a):

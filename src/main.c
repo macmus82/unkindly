@@ -145,7 +145,7 @@ void vq_flush(void) NONBANKED { while (q_n) vsync(); }
 static void job(gd_t *j, u8 bank, const u8 *src, u16 dst, u8 vbk, u8 n) NONBANKED { while (j->n) vsync(); j->bank = bank; j->sh = HI((u16)src); j->sl = (u8)(u16)src; j->dh = HI(dst); j->dl = (u8)dst; j->vbk = vbk; j->n = n; }
 /* source must be 16-byte aligned. Waits until everything is in place */
 void gdma(u8 bank, const u8 *src, u16 dst, u8 vbk, u16 blocks) NONBANKED { u8 n; while (blocks) { n = blocks > 48 ? 48 : (u8)blocks; job(&gj[1], bank, src, dst, vbk, n); src += (u16)n << 4; dst += (u16)n << 4; blocks -= n; } while (gj[1].n) vsync(); }
-void anim_dma(u8 bank, const u8 *src, u16 dst, u8 blocks) NONBANKED { if (!gj[1].n) job(&gj[1], bank, src, dst, 1, blocks); }
+u8 anim_dma(u8 bank, const u8 *src, u16 dst, u8 blocks) NONBANKED { if (gj[1].n) return 0; job(&gj[1], bank, src, dst, 1, blocks); return 1; }
 void hero_dma(u8 bank, const u8 *src, u16 dst, u8 blocks) NONBANKED { if (gj[0].n) return; job(&gj[0], bank, src, dst, 0, blocks); }
 
 /* ---------------------------------------------------------------- sprites */
@@ -607,7 +607,7 @@ u8 e_rot; static u8 save_due, frozen;
 void world_frame(void) NONBANKED {
   u8 i; p_inv &= 0xFB; if (!p_hide) pl_draw();      /* time stands still: not in the half of a blink where Wren cannot be seen */
   for (i = 0; i < MAXE; i++) if (EN(i)->type) { e_load(i); if (E.fl & EF_BOSS) { u8 s = hitstop; hitstop = 255; if (E.ai == A_SKY) sky_ai(); else if (E.ai < A_BOSS2) boss_ai(); else boss2_ai(); hitstop = s; } else e_draw(); }
-  fx_draw(); juice(); air_tick(); frame_end();
+  fx_draw(); juice(); pop_draw(); air_tick(); frame_end();
 }
 void play_frame(void) NONBANKED {
   input();
@@ -617,7 +617,7 @@ void play_frame(void) NONBANKED {
   if (!side) pl_update(); else if (FLYING) fly_update(); else { sd_plats(); sd_update(); }
   map_tick(); if (hush) hush--;
   if (go_map != NONE) { map_enter(go_map, go_x, go_y, go_d); save_due = 1; return; }
-  pl_draw(); fx_draw(); juice(); pl_shots(); ents_update(); shots_update(); hud_update(); air_tick(); way_tick();
+  pl_draw(); fx_draw(); juice(); pop_draw(); pl_shots(); ents_update(); shots_update(); hud_update(); air_tick(); way_tick();
   frame_end();
   if (p_st == PS_WALK || p_st == PS_CLIMB) { if (lv_up && !boss_max && (p_gnd || !side) && p_z <= 0) levelup(); pending(); }
   if (NIGHT) night_step();

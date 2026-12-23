@@ -1,7 +1,7 @@
 """Puts every piece of data into 16 KB banks and remembers where it went."""
 import os
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'build', 'gen')
-FIRST = 16
+FIRST = 16; KEEP = range(64, 72)      # these eight are for code and music
 class Pack:
     def __init__(s): s.b = {}; s.loc = {}
     def add(s, data, name=None, align=16, bank=None):
@@ -11,6 +11,7 @@ class Pack:
             cur = s.b.setdefault(k, bytearray()); p = -(-len(cur)//align)*align
             if p+len(data) <= 16384: break
             k += 1; assert bank is None, ('bank full', name)
+            if k in KEEP: k = KEEP[-1]+1
         cur.extend(bytes(p-len(cur))); cur.extend(data); r = (k, 0x4000+p)
         if name: s.loc[name] = r
         return r

@@ -10,6 +10,7 @@ from pack import Pack, OUT
 from look import OB
 import story, places, back, sky, way, files    # the words, then the world
 from build import MAPS, NOFLAG
+from squeeze import squeeze
 from ents import *
 gen_music.write(); P = Pack(); H = []; tab = []; T0 = time.time()
 def D(n, v): H.append('#define %s %s' % (n, v))
@@ -17,6 +18,8 @@ def D(n, v): H.append('#define %s %s' % (n, v))
 a, b, tn, use = things.build(); k, p = P.add(a[128:]); D('R_OBJ_BANK', k); D('R_OBJ', '((const u8 *)0x%X)' % p); D('R_OBJ_N', 120); k, p = P.add(b); D('R_OBJ2_BANK', k); D('R_OBJ2', '((const u8 *)0x%X)' % p); D('R_OBJ2_N', 80)
 for n, v in tn.items(): D(n, v)
 a, tn3 = things.build3(); k, p = P.add(a); D('R_OBJ3_BANK', k); D('R_OBJ3', '((const u8 *)0x%X)' % p); [D(n, v) for n, v in tn3.items()]
+a, tn4 = things.build4(); k, p = P.add(a); D('R_TOY_BANK', k); D('R_TOY', '((const u8 *)0x%X)' % p); [D(n, v) for n, v in tn4.items()]
+a = things.pops(); k, p = P.add(a); D('R_POP_BANK', k); D('R_POP', '((const u8 *)0x%X)' % p)
 o, n = fonts.hud(); k, p = P.add(o); D('R_HUD_BANK', k); D('R_HUD', '((const u8 *)0x%X)' % p); [D(a, b) for a, b in n.items()]; blank = n['T_BLANK']
 k, p = P.add(bytes([blank])*576+bytes([0x87])*576); D('R_PAGE_BANK', k); D('R_PAGE', '((const u8 *)0x%X)' % p)      # an empty page of words, copied in one go
 k, p = P.add(enc(fonts.grid(fonts.LETTER))); D('R_ILET_BANK', k); D('R_ILET', '((const u8 *)0x%X)' % p)      # stands in for the bolt during a mail run
@@ -35,6 +38,9 @@ for i, (n, d) in enumerate(allsheets.items()): SH[n] = (i,)+P.add(d)+(len(d)//16
 mids = {n: i for i, n in enumerate(MAPS)}; tsid = {}; tsl = []
 for M in MAPS.values():
     if M.ts.name not in tsid: tsid[M.ts.name] = len(tsl); tsl.append(M.ts)
+for t in tsl:
+    n = squeeze(t, t.room-(16 if t.sky else 0), [M for M in MAPS.values() if M.ts is t])
+    if n: print('  %s: %d tiles given back' % (t.name, n))
 tsrec = []; stat = []
 for t in tsl:
     tl, nt, mt, kinds, und, pal, an = t.pack(); body = tl+mt+an+kinds+und+pal; k, p = P.add(body, t.name); q = p+len(tl); tsrec.append('{%d,%d,%d,%d,%d,%d,%d,%d,%d}' % (k, p, nt, q, q+2048+512, q+2048+512+256, q+2048+512+512, q+2048, {None: 0, 'cloud': 58, 'void': 60}[t.sky])); stat.append((t.name, len(t.tl), len(t.ml)))

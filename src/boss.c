@@ -16,14 +16,14 @@ void boss_hit(u8 i, u8 dmg, u8 how) BANKED {
   ent_t *e = EN(i); if (!boss_max || e->st == B_DYING) return;
   if (dmg > 160) dmg = 160;      /* half as much again still fits a byte */
   if (e->type == E_GLOVE) {      /* a glove on the ground can be stomped: that hurts */
-    if (e->st == G_REST && (how == 1 || how == 2)) { dmg = (dmg << 1)+4; e->st = G_LIMP; e->t = 90; e->flash = 12; sfx(SFX_CRACK); fx(FX_BOOM, e->x, e->y-60); }
+    if (e->st == G_REST && (how == 1 || how == 2 || how == 9)) { dmg = (dmg << 1)+4; e->st = G_LIMP; e->t = 90; e->flash = 12; sfx(SFX_CRACK); fx(FX_BOOM, e->x, e->y-60); }
     else if (e->st == G_REST || e->st == G_LIMP) { dmg = (dmg+1) >> 1; e->flash = 6; sfx(SFX_HIT); }
     else { sfx(SFX_TINK); if (how == 0) fx(FX_SPARK, e->x, e->y-60); return; }
     i = boss_i; e = EN(i);
   } else {
     e->kn = how+1; if (how == 7 || how == 6) return;
     if (e->pad == 1) { sfx(SFX_TINK); return; }
-    if (e->pad == 2 && how != 1 && how != 2) dmg = (dmg+3) >> 2;
+    if (e->pad == 2 && how != 1 && how != 2 && how != 9) dmg = (dmg+3) >> 2;
     if (how == 1) dmg = dmg+(dmg >> 1)+2; if (e->pad == 3) { dmg += dmg >> 1; if (how == 1) e->stun = e->stun > 34 ? e->stun-34 : 1; }      /* every stomp shakes it a little more awake */
     e->flash = 8; sfx(SFX_HIT);
   }
