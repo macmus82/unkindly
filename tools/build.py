@@ -45,6 +45,7 @@ class Map:
         elif ty == 'PLAT': tt = E[ty]; a = int(r[0]); arg = int(r[1]) if len(r) > 1 else 0
         elif ty in ('REST', 'GOAL', 'MARK'): tt = E[ty]; a = int(r[0]) if r else 0
         elif ty == 'TRAM': tt = E[ty]; a = int(r[0])
+        elif ty == 'LETTER': tt = E[ty]; s.need('letter')
         else: raise SystemExit('%s: what is %s' % (s.name, spec))
         s.ents.append([x, y, tt, a, NOFLAG if fl is None else fl, arg, cond]); SEEN['count'][ty] = SEEN['count'].get(ty, 0)+1
     def scr(s, n):

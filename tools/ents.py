@@ -27,13 +27,18 @@ FOES = [
  ('CANNON',  'cannon',  0, 4, 18, 2, NOSTOMP,           7, 5, 4),
  ('PISTON',  'piston',  0, 4, 99, 5, NOSTOMP,           8, 5, 0),
  ('LEAPER',  'leaper',  0, 4,  8, 3, 0,                 6, 4, 3),
+ ('GULL',    'gull',    0, 4,  5, 3, FLY | NOSTOMP,     7, 4, 2),      # these three live on the mail runs
+ ('DART',    'dart',    0, 2,  9, 4, FLY | NOSTOMP,     7, 6, 3),
+ ('MINE',    'mine',    0, 5,  6, 3, FLY | NOSTOMP,     7, 3, 2),
  ('GLOVE',   'glove',   0, 4, 250, 3, BOSS,             8, 0, 0),      # the white gloves of KINDLY's Hands
 ]
 BOSSES = [
  ('BOUNTY', 'b_bounty', 2, 0), ('LULL', 'b_lull', 5, 0), ('NINETY', 'b_ninety', 6, 0), ('MERCY', 'b_mercy', 2, 0),
  ('BAROM', 'b_barom', 4, 1), ('JOLLY', 'b_jolly', 5, 1), ('CURATOR', 'b_curator', 5, 1), ('EVEN', 'b_even', 6, 1), ('KINDLY', 'b_kindly', 4, 1),
  ('WARDEN', 'b_warden', 4, 0),      # the half-way guard in every dungeon; 'a' picks its habits
+ ('DAEMON', 'b_daemon', 6, 2),      # MAILER DAEMON, at the end of every mail run
 ]
+SKY = ('GULL', 'DART', 'MINE')
 # objects: name, sheet ('' = always loaded, first tile given), tile or frame, palette, flags, half width
 OBJS = [
  ('BOMB', '', 'T_BOMB', 4, OBJ), ('ECHO', '', 'T_ECHOS', 4, OBJ | ALLY), ('SLIDER', '', 'T_BLOCK', 4, OBJ), ('PLAT', '', 'T_PLAT', 4, OBJ), ('SHOCK', '', 'T_RING', 6, OBJ),
@@ -42,6 +47,7 @@ OBJS = [
  # picked up by walking into them
  ('HEART', '', 'T_HEART', 2, OBJ), ('COIN', '', 'T_BOLTS', 6, OBJ), ('TIN', '', 'T_TIN', 4, OBJ), ('KEY', '', 'T_KEY', 6, OBJ), ('SPARK', '', 'T_SPARKI', 6, OBJ), ('CELL', '', 'T_CELL', 2, OBJ),
  ('VOICE', '', 'T_VOICE', 5, OBJ), ('CHIPI', '', 'T_CHIP', 3, OBJ), ('CORE', '', 'T_CORE', 5, OBJ), ('CONSENT', '', 'T_CONSENT', 7, OBJ), ('RELIC', '', 'T_RELIC', 6, OBJ),
+ ('LETTER', 'letter', '0', 6, OBJ),
 ]
 STAYS = [('CHEST', '', 'T_CHEST', 6, OBJ), ('SWITCH', '', 'T_SWITCH', 2, OBJ), ('LAMP', '', 'T_LAMP', 6, OBJ), ('PLATE', '', 'T_PLATE', 4, OBJ), ('REST', '', 'T_REST', 6, OBJ), ('TRAM', '', 'T_TRAM', 4, OBJ), ('GOAL', '', 'T_BLANKS', 4, OBJ)]
 ITEM0, ITEMZ = 'HEART', 'RELIC'
@@ -63,5 +69,6 @@ CHIPS = [
  ('LUCK', 'Four Leaf', 1, 'More hearts and bolts turn up.'), ('MAGNET', 'Magpie', 1, 'Hearts and bolts fly to you.'), ('SCHOLAR', 'Dog Ears', 2, 'Learn more from every fight.'), ('MISER', 'Penny Jar', 1, 'Bolts are worth half as much again.'),
  ('FEAST', 'Second Helping', 1, 'Tins and hearts heal more.'), ('SCOUT', 'Moth Sense', 1, 'Moth hums near hidden things.'),
  ('BACK', 'Back Talk', 2, 'More time to say NO.'), ('VOICE', 'Raised Voice', 2, 'Every NO gives you more nerve.'),
+ ('GRAZE', 'Close Shave', 1, 'Shots that only just miss you give you nerve.'), ('STEADY', 'Thick Skin', 2, 'Being hurt no longer costs you nerve.'),
 ]
 NCHIPS = len(CHIPS)

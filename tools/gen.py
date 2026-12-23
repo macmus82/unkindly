@@ -7,7 +7,7 @@ import fonts, hero, things, foes, npcs, faces, ents, scr, bosses, pics, gen_musi
 from px import rgb, enc, carr
 from pack import Pack, OUT
 from look import OB
-import story, places, back    # the words, then the world
+import story, places, back, sky    # the words, then the world
 from build import MAPS, NOFLAG
 from ents import *
 gen_music.write(); P = Pack(); H = []; tab = []; T0 = time.time()
@@ -18,6 +18,7 @@ for n, v in tn.items(): D(n, v)
 a, tn3 = things.build3(); k, p = P.add(a); D('R_OBJ3_BANK', k); D('R_OBJ3', '((const u8 *)0x%X)' % p); [D(n, v) for n, v in tn3.items()]
 o, n = fonts.hud(); k, p = P.add(o); D('R_HUD_BANK', k); D('R_HUD', '((const u8 *)0x%X)' % p); [D(a, b) for a, b in n.items()]; blank = n['T_BLANK']
 k, p = P.add(bytes([blank])*576+bytes([0x87])*576); D('R_PAGE_BANK', k); D('R_PAGE', '((const u8 *)0x%X)' % p)      # an empty page of words, copied in one go
+k, p = P.add(enc(fonts.grid(fonts.LETTER))); D('R_ILET_BANK', k); D('R_ILET', '((const u8 *)0x%X)' % p)      # stands in for the bolt during a mail run
 o, n = fonts.fontblock(); k, p = P.add(o); D('R_FONT_BANK', k); D('R_FONT', '((const u8 *)0x%X)' % p); [D(a, b) for a, b in n.items()]
 D('CMAP', ','.join(map(str, fonts.cmap(blank))))
 o = fonts.vfont(); k, p = P.add(o); D('BANK_VFONT', k); D('VFONT', '((const u8 *)0x%X)' % p)
@@ -72,10 +73,10 @@ sizes = P.write()
 et = []; kindno = {'foe': 0}
 et.append('{0,255,0,0,0,0,0,0,0,0}')
 def bits(f): return '%d' % f
-for i, (n, sh, fr, pal, hp, dm, fl, w, xp, bo) in enumerate(FOES): et.append('{%d,%d,%d,%d,%d,%d,%d,%d,%d,%d}' % (1, SH[sh][0], fr, pal, hp, dm, fl, w, xp, bo))
-for i, (n, sh, pal, two) in enumerate(BOSSES): et.append('{%d,%d,0,%d,250,3,16,14,60,0}' % (100 if two else 50, SH[sh][0], pal))
-for n, sh, t, pal, fl in OBJS+STAYS: et.append('{2,255,%s,%d,1,0,%d,%d,0,0}' % (t, pal, fl, 4 if t in things.THIN else 7))
-D('A_BOSS2', 100)
+for i, (n, sh, fr, pal, hp, dm, fl, w, xp, bo) in enumerate(FOES): et.append('{%d,%d,%d,%d,%d,%d,%d,%d,%d,%d}' % (3 if n in ents.SKY else 1, SH[sh][0], fr, pal, hp, dm, fl, w, xp, bo))
+for i, (n, sh, pal, two) in enumerate(BOSSES): et.append('{%d,%d,0,%d,250,3,16,14,60,0}' % ((50, 100, 3)[two], SH[sh][0], pal))
+for n, sh, t, pal, fl in OBJS+STAYS: et.append('{%d,%d,%s,%d,1,0,%d,%d,0,0}' % (3 if sh else 2, SH[sh][0] if sh else 255, t, pal, fl, 4 if t in things.THIN else 7))
+D('A_BOSS2', 100); D('A_SKY', 3); D('FLY_NEED', '{'+','.join('{%d,%d}' % q for q in sky.NEED)+'}')
 for n, v in ents.E.items(): D('E_'+n, v)
 D('E_STAYS', FIRST_STAY); D('E_ITEM0', E[ITEM0]); D('E_ITEMZ', E[ITEMZ])
 for i, n in enumerate(ITEMS): D('I_'+n, i)

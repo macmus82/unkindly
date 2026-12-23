@@ -27,7 +27,7 @@ void pl_hurt(u8 dmg, u16 fx_, u16 fy_) BANKED {
     if (CHIP(CH_SECOND) && !(p_hold & 128)) { p_hold |= 128; g.hp = 1; dmg = 0; toast("SECOND WIND!"); }
     else { g.hp = 0; p_st = PS_DEAD; p_t = 0; sfx(SFX_DIE); music(0); hud_dirty = 1; return; }
   } else g.hp -= dmg;
-  nerve >>= 1; sfx(SFX_HURT); shake = 8; hitstop = 3; p_inv = CHIP(CH_CALM) ? 110 : 64; hud_dirty = 1; hs = 0;
+  if (!CHIP(CH_STEADY)) nerve >>= 1; sfx(SFX_HURT); shake = 8; hitstop = 3; p_inv = CHIP(CH_CALM) ? 110 : 64; hud_dirty = 1; hs = 0;
   a = angle((i8)((i16)(p_x-fx_) >> 5), (i8)((i16)(p_y-fy_) >> 5)); k_vx = COS(a) >> 1; k_vy = SIN(a) >> 1; p_st = PS_HURT; p_t = side ? 14 : 9; if (side) { p_vy = -34; p_gnd = 0; }
   pl_recalc();
 }
@@ -221,7 +221,7 @@ void pl_common(void) BANKED {      /* timers every view shares; runs first */
   if (CHIP(CH_MEND) && !(ticks & 511)) pl_heal(1);
   for (i = 0; i < 6; i++) if (fz_n[i] && !(tick & 1) && !--fz_n[i]) { if (HI(p_x) == fz_x[i] && HI(p_y) == fz_y[i]) fz_n[i] = 10; else set_cell(fz_x[i], fz_y[i], fz_m[i]); }
   if (joyp & J_SELECT) sel_t = 1;
-  if (sel_t) { if (joy & J_SELECT) { if (++sel_t > 16) { sel_t = 0; toolpick(); } } else { sel_t = 0; if (p_st == PS_WALK) pl_tool(); } }
+  if (sel_t) { if (joy & J_SELECT) { if (++sel_t > 16) { sel_t = 0; toolpick(); } } else { sel_t = 0; if (p_st == PS_WALK && !FLYING) pl_tool(); } }
 }
 void pl_hook(void) BANKED { hook(); }
 void pl_vent(void) BANKED { vent(); }

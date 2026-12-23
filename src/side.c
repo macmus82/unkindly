@@ -9,7 +9,7 @@ void pl_common(void) BANKED; void pl_hook(void) BANKED; extern u8 dash_n, dash_i
 #define WIND_L (M.dk & 4)
 #define LOWG (M.dk & 8)
 #define AUTO (M.dk & 16)
-void sd_reset(void) BANKED { ride = NONE; run_t = 0; coy = 0; jb = 0; auto_x = 0; }
+void sd_reset(void) BANKED { fl_bg = 0; ride = NONE; run_t = 0; coy = 0; jb = 0; auto_x = 0; }
 static u8 wall(u16 x, u16 y) { u8 k; if (M.w && HI(x) >= M.w) return K_WALL; k = kind_at(x, y);      /* there is nothing beyond the last column */
   if (!(kfl[k] & F_SIDE)) return 0; if (k == K_GLASS && p_st == PS_DASH) return 0; return k ? k : 1; }
 /* platforms move first, then carry whoever stands on them */

@@ -112,6 +112,15 @@ def ward(a0, l, eye):
     a = Big(32, 32); a.slab(5, 9, 22, 17, r=4); a.ball(15.5, 9, 8, 8); a.slab(8, 7, 16, 6, 1, False, 1); a.t(10, 8, eye); a.r(15, 0, 2, 4, 1); a.slab(0, 11+a0, 8, 7, r=2); a.slab(24, 11-a0, 8, 7, r=2); a.slab(0, 17+a0, 7, 8, r=2); a.slab(25, 17-a0, 7, 8, r=2)
     a.slab(7, 25-(l == 1), 8, 7+(l == 1)-(l == 1)*2, r=1); a.slab(17, 25-(l == 2), 8, 7+(l == 2)-(l == 2)*2, r=1); a.slab(11, 16, 10, 7, 3, False, 1); a.r(13, 18, 6, 1, 1); a.r(13, 20, 6, 1, 1); return a
 put('b_warden', [ward(0, 1, '.333..333. .333..333.'), ward(1, 2, '.333..333. .333..333.'), ward(-4, 0, '33......33 .333..333. ..33..33..'), ward(4, 0, '3.3....3.3 .3......3. 3.3....3.3')], '4224 4444')
+# ---- MAILER DAEMON, 48 x 32: a sorting office that learnt to fly. A slot for a mouth, a flag, two rotors
+def mail(eye, mouth, tilt):
+    a = Big(48, 32); a.slab(8, 7, 32, 21, r=4); a.slab(4, 12, 6, 11, r=2); a.slab(38, 12, 6, 11, r=2); a.r(23, 1, 2, 6, 1); a.r(12+tilt, 1, 24-2*tilt, 2, 1); a.r(5, 9, 2, 3, 1); a.r(41, 9, 2, 3, 1); a.r(tilt, 8, 12-2*tilt, 2, 1); a.r(36+tilt, 8, 12-2*tilt, 2, 1)
+    a.t(12, 10, eye); a.t(30, 10, eye, True)
+    if mouth == 0: a.slab(13, 19, 22, 4, 1, False, 1); a.r(15, 20, 18, 1, 2)
+    elif mouth == 1: a.slab(12, 17, 24, 9, 1, False, 1); a.r(15, 19, 18, 5, 3); a.l(15, 19, 24, 22, 1); a.l(32, 19, 24, 22, 1)
+    else: a.slab(12, 18, 24, 7, 3, False, 1); [a.r(q, 18, 1, 7, 1) for q in range(15, 35, 4)]
+    a.r(12, 28, 5, 3, 1); a.r(31, 28, 5, 3, 1); return a
+put('b_daemon', [mail('.1111. 113311 113311 .1111.', 0, 0), mail('.1111. 133331 133331 .1111.', 1, 4), mail('11.... 11111. .13311 ..1111', 2, 1)], '442244 666666')
 def cut(b):
     a = b.a; return b''.join(enc(a[y+j:y+j+8, x:x+8]) for y in range(0, b.h, 16) for x in range(0, b.w, 8) for j in (0, 8))
 def sheets(): return {n: b''.join(cut(f) for f in fs) for n, fs in ART.items()}

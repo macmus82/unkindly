@@ -10,6 +10,7 @@ void hud_init(void) BANKED {
   u8 i, fc = bgp[25] != hud_pal2[1];
   for (i = 0; i < 20; i++) { h(i, 0, T_BLANK, 7); h(i, 1, T_BLANK, 7); } vq_flush();      /* first empty, then the letters: or they show for a moment in alphabetical order */
   for (i = 0; i < 4; i++) bgp[24+i] = hud_pal2[i]; if (fc && wy_n < 144) pal_push(bg_lv, 8);
+  if (FLYING) gdma(R_ILET_BANK, R_ILET, 0x9000+((u16)T_IBOLT << 4), 0, 1); else gdma(R_HUD_BANK, R_HUD+((u16)(T_IBOLT-88) << 4), 0x9000+((u16)T_IBOLT << 4), 0, 1);
   font_load(); hud_dirty = 2; bar_hp = bar_heat = 255; hud_update(); vq_flush();
 }
 static void bar(u8 x, u8 y, u8 n, u16 v, u16 m, u8 t, u8 p) { u8 i, f, on = v != 0; u16 k; while (m > 400) { m >>= 1; v >>= 1; } k = v*(u16)(n << 3)/m; if (on && !k) k = 1; for (i = 0; i < n; i++) { f = k > 8 ? 8 : (u8)k; h(x+i, y, t+f, p); k -= f; } }
@@ -26,7 +27,7 @@ void hud_update(void) BANKED {
   if (boss_max) { h(0, 1, T_IHAND, 6); bar(1, 1, 18, boss_hp, boss_max, T_BAR, 7); was_toast = 1; hud_dirty = 0; return; }
   if (!toast_t) {
     if (was_toast) { u8 i; for (i = 0; i < 20; i++) h(i, 1, T_BLANK, 7); was_toast = 0; }
-    h(0, 1, T_ILV, 6); num(1, 1, g.lv, 2); h(4, 1, T_IBOLT, 7); num(5, 1, g.bolts, 4); h(10, 1, T_ITIN, 6); num(11, 1, g.tins, 1); v = g.keys[M.dng == NONE ? 9 : M.dng]; h(13, 1, v ? T_IKEY : T_BLANK, 7); if (v) num(14, 1, v, 1); else h(14, 1, T_BLANK, 7); h(16, 1, T_ISPARK, 6); num(17, 1, g.sparks, 3); }
+    h(0, 1, T_ILV, 6); num(1, 1, g.lv, 2); h(4, 1, T_IBOLT, 7); num(5, 1, FLYING ? fl_n : g.bolts, 4); h(10, 1, T_ITIN, 6); num(11, 1, g.tins, 1); v = g.keys[M.dng == NONE ? 9 : M.dng]; h(13, 1, v ? T_IKEY : T_BLANK, 7); if (v) num(14, 1, v, 1); else h(14, 1, T_BLANK, 7); h(16, 1, T_ISPARK, 6); num(17, 1, g.sparks, 3); }
   hud_dirty = 0;
 }
 /* hold SELECT: time stops, pick with left and right. The tin at the end is for eating */

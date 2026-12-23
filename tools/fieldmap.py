@@ -8,6 +8,7 @@ NEXT.update({b: a for a, b in list(NEXT.items())})
 RG = {}
 NAMES = {1: 'The Orchard', 2: 'Stillwater', 3: 'The Works', 4: 'White Ward', 5: 'High Weather', 6: 'Carousel', 7: 'The Stacks', 8: 'The Court', 9: 'The Crown'}
 SONG = {1: 'ORCHARD', 2: 'STILL', 3: 'WORKS', 4: 'WARD', 5: 'HIGH', 6: 'CAROUSEL', 7: 'STACKS', 8: 'COURT', 9: 'CROWN'}
+POST = {5: 1, 6: 2, 7: 3, 8: 4}
 LVL = {1: 0, 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 7: 6, 8: 7, 9: 9}
 def region(n, at, houses, caves, foes, town, extra=(), bars=(), calm=()):
     """at: letter -> what stands there (text or list). houses: rooms of in{n} by door order (None = shut). caves: conduit ends by order ('3a' = left end of conduit 3, '3b' right end, 'in2 4' = a grotto room)
@@ -54,6 +55,8 @@ def region(n, at, houses, caves, foes, town, extra=(), bars=(), calm=()):
             if r.occ[y-1:y+2, x-1:x+2].any() or r.T[y][x] not in '.:': continue
             if any(abs(x-a) < 4 and abs(y-b) < 4 for a, b in used): continue
             free.append((x, y))
+    if n in POST and 'l' in r.at:      # the old letterbox that runs the kite mail stands near the tram, out of everybody's way
+        a, b = r.at['l']; x, y = min(((x, y) for y in range(3, 61) for x in range(3, 61) if not r.occ[y-1:y+2, x-1:x+2].any() and r.T[y][x] in '.:' and all(abs(x-c) > 2 or abs(y-d) > 2 for c, d in used)), key=lambda q: (abs(q[0]-a)+abs(q[1]-b), q)); M.ent(x, y, 'NPC BOT1 mail%d' % POST[n]); used.append((x, y))
     for ty, k, rect in foes:
         c = [(x, y) for x, y in free if not rect or (rect[0]*2 <= x < rect[2]*2 and rect[1]*2 <= y < rect[3]*2)]; R.shuffle(c); got = 0
         for x, y in c:

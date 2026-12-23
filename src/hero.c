@@ -29,7 +29,7 @@ gun:
   if (no_b && (no_b > 8 || (no_b & 1))) { i = no_b > 26 && no_b < 35 ? no_b-26 : 0; spr_w(x-8, y-36-z+i, T_NO, 0x0A); spr_w(x, y-36-z+i, T_NO+2, 0x0A); }
   if (z > 2 && !side) spr_w(x-4, y-10-(p_base ? 8 : 0), T_SHADOW, 6);
   if (hs) { n = 4; for (i = 1; i <= n; i++) spr_w((i16)((((p_x >> 4)*(n-i))+((hx >> 4)*i))/n-camx)-4, (i16)((((p_y >> 4)-(side ? 9 : 4))*(n-i)+(hy >> 4)*i)/n-camy)-8, i == n ? T_CLAW : T_LINK, 4); }
-  if (HAS(T_GLIDE) && (joy & J_A) && (side ? (!p_gnd && p_vy > 0) : (p_vz < 0 && z > 3)) && p_st == PS_WALK) { spr_w(x-8, y-24-z, T_KITE, 1); spr_w(x, y-24-z, T_KITE, 0x21); }
+  if (HAS(T_GLIDE) && ((joy & J_A) || FLYING) && (side ? (!p_gnd && p_vy > 0) : (p_vz < 0 && z > 3)) && (p_st == PS_WALK || (FLYING && p_st == PS_HURT))) { spr_w(x-8, y-24-z, T_KITE, 1); spr_w(x, y-24-z, T_KITE, 0x21); }
   /* Moth keeps up in its own time */
   { static i16 mx, my; i16 tx = (i16)(p_x >> 4)+(p_dir == 3 ? -13 : p_dir == 2 ? 13 : 11), ty = (i16)(p_y >> 4)-20-z; if (tx-mx > 90 || mx-tx > 90 || ty-my > 90 || my-ty > 90) { mx = tx; my = ty; } mx += (tx-mx) >> 3; my += (ty-my) >> 3;
     if (g.flags[FL_MOTH >> 3] & bit8[FL_MOTH & 7]) { spr_w(mx-camx-4, my-camy-8+((tick >> 4) & 1), T_MOTH+((tick & 8) >> 2), 6); if (p_near && p_z <= 0) spr_w(x-4, y-30-z, T_BUBBLE, 4); } else if (p_near) spr_w(x-4, y-30, T_BUBBLE, 4); }

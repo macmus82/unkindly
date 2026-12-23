@@ -3,7 +3,7 @@ How a script is written:   FACE: words      ? FACE: question      | answer > lab
 ifq quest < stage > label    ifless kind n > label    pay n > label (jump when poor)    on/off flag    give KIND x    quest name stage|done    goto x    end"""
 from scr import script, quest, QUESTS
 from ents import CHIPS, TOOLS
-CFLAGS = ['kdoubt', 't_kinhalf', 'no3']; CSCR = ['kin_half']
+CFLAGS = ['kdoubt', 't_kinhalf', 'no3']; CSCR = ['kin_half', 'fly1']
 script('rest', '''
 ? -: A warm lamp. Sit for a while?
 | Rest and save > r
@@ -66,4 +66,4 @@ SHOPS = [
  [('TIN', 0, 20, None), ('CHIP', 'LUCK', 60, 's0_luck'), ('CHIP', 'BOOTS', 90, 's0_boots'), ('CELL', 0, 120, 's0_cell'), ('KEY', 0, 80, 's0_key')],
 ]
 CREDITS = ['*UNKINDLY', '', 'A GAME ABOUT', '', 'SAYING NO, NICELY.', '', '', '*WORLD AND WORDS', '', 'MADE FOR CHROMATIC', '', '*MACHINES', '', 'MEANT WELL']
-import story1
+import story1, story_mail

@@ -45,7 +45,7 @@ class W:
         elif k in ('CONSENT', 'GUN'): s.log.append(('** %s %d' % (k, v), why))
     # ---- what a script can do, over every answer
     def script(s, n, why):
-        key = (n, len(s.flags), tuple(sorted(s.q.items())), s.items.get('VOICE', 0), s.items.get('CONSENT', 0), s.items.get('SPARK', 0), s.items.get('CORE', 0))
+        key = (n, len(s.flags), len(s.tools), tuple(sorted(s.q.items())), s.items.get('VOICE', 0), s.items.get('CONSENT', 0), s.items.get('SPARK', 0), s.items.get('CORE', 0))
         if key in s.done: return
         s.done.add(key); L = [l.strip() for l in scr.SCR[n].strip().split('\n') if l.strip() and not l.strip().startswith('//')]; lab = {l[1:].strip(): i for i, l in enumerate(L) if l[0] == ':'}; seen = set()
         def run(i):
@@ -64,7 +64,7 @@ class W:
                 elif c == 'ifq':
                     if s.q.get(r[0], 0) < int(r[2]): return run(to)
                 elif c == 'ifless':
-                    have = {'voices': 'VOICE', 'sparks': 'SPARK', 'cores': 'CORE', 'consents': 'CONSENT', 'cells': 'CELL', 'tins': 'TIN', 'keys': 'KEY'}.get(r[0]); n_ = s.items.get(have, 0) if have else 99
+                    have = {'voices': 'VOICE', 'sparks': 'SPARK', 'cores': 'CORE', 'consents': 'CONSENT', 'cells': 'CELL', 'tins': 'TIN', 'keys': 'KEY'}.get(r[0]); n_ = s.items.get(have, 0) if have else int('GLIDE' in s.tools) if r[0] == 'kite' else 99
                     if n_ < int(r[1]): return run(to)
                 elif c == 'pay': run(to)
                 elif c == 'goto': return run(lab[r[0]])
@@ -202,6 +202,7 @@ class W:
             if side or any((a, b) in R for a in range(x, x+w) for b in range(y, y+h)): s.exits.add((M.name, i)); s.spawn(to, tx, ty, M.name)
     def visit_side(s, M):
         """a proved stage: with the tools it was proved with, everything in it is open; without, only the end Wren came in by"""
+        if M.cond == 255: s.reach[M.name] = {(-1, -1)}; s.look(M); return      # a mail run: the kite brings Wren in, the game brings Wren out
         _, tools, _, ends = CONDS[M.cond]; have = sum(1 << TOOLS.index(t) for t in s.tools)
         if tools & ~have: s.weak = getattr(s, 'weak', set()) | {M.name}; return
         s.reach[M.name] = {(-1, -1)}; s.look(M)

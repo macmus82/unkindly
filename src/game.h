@@ -149,6 +149,9 @@ void pl_reset(void) BANKED; void pl_update(void) BANKED; void pl_draw(void) BANK
 void sd_reset(void) BANKED; void pl_blast(u16 x, u16 y, u8 r, u8 dmg) BANKED; void pl_vent(void) BANKED; void sd_update(void) BANKED; void sd_plats(void) BANKED;
 extern u8 echo_x, echo_y, echo_t; extern u8 d_pow, d_guard;
 void pl_bat(u16 x, u16 y, u8 a) BANKED; extern i8 k_vx, k_vy;
+/* fly.c */
+extern u16 fl_x; extern u8 fl_n, fl_bg; void fly_reset(void) BANKED; void fly_update(void) BANKED; void sky_ai(void) BANKED;
+#define FLYING (M.dk & 64)
 /* no.c */
 #define NERVE 24
 extern u8 p_no, no_b, nerve, chain, dim_t; void no_tick(void) BANKED; void no_shot(u8 i) BANKED; u8 no_touch(void) BANKED; u8 no_boss(void) BANKED; void no_kill(u16 x, u16 y, u8 tr) BANKED; void shards(u16 x, u16 y, u8 n, u8 pal) BANKED; void juice(void) BANKED; u8 tr_pick(u8 i) BANKED; void tr_tick(u8 i) BANKED; extern u8 tr_seed; void nerve_add(u8 n) BANKED;

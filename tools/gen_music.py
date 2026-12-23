@@ -103,6 +103,12 @@ def build():
     S('FINAL', 5, [rl(ch, '0123123023013012', 'pluck', 12), st(ch, 'x..x..x..x..x.x.'), rl(ch, '3210321032103210', 'pluck', 12)],
       ['@siren c5 - - - - - - - eb5 - - - g5 - - - ab5 - - - - - - - eb5 - - - c5 - - - bb4 - - - eb5 - - - g5 - - - - - - - f5 - - - - - - - d5 - - - bb4 - - -', '@hero g5 - - - eb5 - c5 - - - - - d5 - eb5 - c5 - - - ab4 - - - c5 - - - eb5 - - - g5 - - - f5 - eb5 - bb4 - - - eb5 - - - d5 - - - f5 - - - bb5 - - - ab5 - f5 -', '@hero c6 - - - - - bb5 - g5 - - - eb5 - - - ab5 - - - - - g5 - eb5 - - - c5 - - - g5 - - - - - f5 - eb5 - - - g5 - - - bb5 - - - - - - - f5 - - - d5 - - -'],
       [fb, fb, bl(['c2', 'ab1', 'eb2', 'bb1'], 'r.r.o.r.r.r.o.f.', 'growl')], [d(*['k.hks.hkk.hks.hk']*4), d(*['kkhks.hkk.hks.hh']*4), d(*['k.h.s.h.k.h.s.h.']*3, 'k.h.s.s.ssssttcc')])
+    # KITE: the mail run, E, all the way up
+    ch = [('e3', M), ('b3', M), ('c#4', m), ('a3', M)]; c2 = [('a3', M), ('b3', M), ('g#3', m), ('c#4', m)]
+    S('KITE', 5, [rl(ch, '0121232101212321', 'pluck', 12), st(ch, 'x..x..x.x..x..x.'), rl(c2, '0212321202123212', 'pluck', 12)],
+      ['@hero b4 - - - e5 - - - g#5 - - - f#5 - e5 - f#5 - - - - - d#5 - b4 - - - - - - - g#5 - - - e5 - - - c#5 - - - e5 - g#5 - f#5 - e5 - c#5 - e5 - - - - - - - - -', '@hero b5 - - - g#5 - e5 - g#5 - b5 - c#6 - b5 - a5 - g#5 - f#5 - - - d#5 - f#5 - - - - - g#5 - - - e5 - c#5 - e5 - g#5 - b5 - a5 - a5 - g#5 - e5 - c#5 - e5 - - - - - - -', '@lead c#5 - e5 - a5 - - - g#5 - a5 - b5 - - - a5 - - - f#5 - - - d#5 - f#5 - b5 - - - b5 - g#5 - d#5 - - - g#5 - b5 - d#6 - - - c#6 - b5 - g#5 - e5 - c#5 - e5 - g#5 - - -'],
+      [bl(['e1', 'b1', 'c#2', 'a1'], 'r.r.o.r.r.r.o.f.', 'bass'), bl(['e1', 'b1', 'c#2', 'a1'], 'r.rro.r.r.rro.f.', 'bass'), bl(['a1', 'b1', 'g#1', 'c#2'], 'r..r..o.r..r..f.', 'bass2')],
+      [d(*['k.h.s.h.k.k.s.hh']*4), d(*['k.hhs.hkk.hhs.sh']*4), d(*['k..h..s.k..h..s.']*4)])
     # MOTH: the small lamp, A minor
     ch = [('a3', m), ('e3', m), ('f3', M), ('c4', M)]
     S('MOTH', 10, [rl(ch, '0...1...2...1...', 'pluck', 12)]*2, ['@soft '+Z(4), '@soft e5 - - - - - d5 - c5 - - - - - - - b4 - - - - - c5 - g4 - - - - - - - a4 - - - - - b4 - c5 - - - f5 - - - e5 - - - - - - - - - - - . . . .'],

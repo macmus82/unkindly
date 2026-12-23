@@ -64,14 +64,14 @@ void ent_doze(u8 src) BANKED { if (src != NONE) awake[src >> 3] &= ~bit8[src & 7
 static u16 want_x, want_y; static i16 hold_y;
 static void cam_want(void) {
   i16 x = (i16)(p_x >> 4)-80, y = (i16)(p_y >> 4)-(side ? 76 : 70); i16 lo, hi;
-  if (side) { i16 q = y+76-(i16)camy; x += p_dir == 3 ? 20 : -20; if (p_gnd || p_st == PS_CLIMB || q < 34 || q > 108) hold_y = y+(p_gnd ? 0 : q < 34 ? 40 : q > 108 ? -30 : 0); y = hold_y; }
+  if (FLYING) x = fl_x; else if (side) { i16 q = y+76-(i16)camy; x += p_dir == 3 ? 20 : -20; if (p_gnd || p_st == PS_CLIMB || q < 34 || q > 108) hold_y = y+(p_gnd ? 0 : q < 34 ? 40 : q > 108 ? -30 : 0); y = hold_y; }
   else if (p_fire) { x += COS(p_aim << 2) >> 2; y += SIN(p_aim << 2) >> 2; }
   lo = (i16)R.x << 4; hi = lo+(R.w ? (i16)R.w << 4 : 4096)-160; if (x < lo) x = lo; if (x > hi) x = hi; want_x = x;
   lo = (i16)R.y << 4; hi = lo+((i16)R.h << 4)-128; if (y < lo) y = lo; if (y > hi) y = hi; want_y = y;
 }
 static u8 px_s;
 /* the picture behind a side stage goes half as fast as the ground */
-static void px_ask(void) { u8 s = (u8)(camx >> 1) & 63, k; if (s == px_s) return; px_s = s; k = (8-(s >> 3)) & 7; px_want = px_go = 0; px_bank = R_BACK_BANK+M.region; px_sh = 0x40 | ((s & 7) << 3) | (k >> 1); px_sl = k << 7; px_want = 1; }
+static void px_ask(void) { u8 s = (u8)((camx+fl_bg) >> 1) & 63, k; if (s == px_s) return; px_s = s; k = (8-(s >> 3)) & 7; px_want = px_go = 0; px_bank = R_BACK_BANK+M.region; px_sh = 0x40 | ((s & 7) << 3) | (k >> 1); px_sl = k << 7; px_want = 1; }
 static void cam_to(u16 x, u16 y) {
   u16 t; CAM_SET(x, y)
   if (side) px_ask();
@@ -137,7 +137,7 @@ void map_enter(u8 id, u8 x, u8 y, u8 dir) BANKED {
   }
   for (i = 0; i < 16; i++) slot_load(i);
   for (n = 0; n < M.np; n++) { patch_get(n); if (!(pt.flag & 0x4000) && flag(pt.flag)) *(u8 *)(((u16)row_hi[pt.y] << 8) | (u8)(row_lo[pt.y]+pt.x)) = pt.m; }
-  p_x = ((u16)x << 8)+128; p_y = ((u16)y << 8)+(side ? 255 : 192); p_dir = dir; pl_reset(); sd_reset(); safe_x = p_x; safe_y = p_y;
+  p_x = ((u16)x << 8)+128; p_y = ((u16)y << 8)+(side ? 255 : 192); p_dir = dir; pl_reset(); sd_reset(); if (FLYING) fly_reset(); safe_x = p_x; safe_y = p_y;
   if (M.nr) { room_no = room_find(x, y); if (room_no == NONE) room_no = 0; } else { room_no = NONE; R.x = R.y = 0; R.w = M.w; R.h = M.h; R.cond = R.fl = 0; R.flag = NOFLAG; }
   g.region = M.region; if (M.mode != M_SIDE) { g.map = id; g.x = x; g.y = y; }
   in_x = x; anim_f = 0; anim_dma(T.bank, (const u8 *)T.anim, 0x9780, 8);

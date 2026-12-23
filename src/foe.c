@@ -41,6 +41,7 @@ void shots_update(void) BANKED {
     else if (k == S_LOB) { if (side) s_vy[i] = q_vy+2; else h = q_t < 20 ? q_t : 40-q_t; if (!q_t) { fx(FX_PUFF, q_x, q_y); for (a = 4; a < 32; a += 8) shot(q_x, q_y, a, 24, S_ROUND); sfx(SFX_HIT); } }
     else if (lw) { t = kind_at(q_x, q_y+foot); if (kfl[t] & wall) { fx(FX_SPARK, q_x, q_y); s_t[i] = 0; continue; } }
     if (p_no && (u8)(q_sx-nx+13) < 38 && (u8)(q_sy-ny+13) < 40 && h < 12) { no_shot(i); continue; }      /* told in time */
+    if (CHIP(CH_GRAZE) && q_t > 1 && !(q_t & 7) && (u8)(q_sx-nx+7) < 26 && (u8)(q_sy-ny+7) < 28 && h < 8) nerve_add(1);
     if ((u8)(q_sx-nx) < 12 && (u8)(q_sy-ny) < 14 && h < 8 && !jumped) {
       if (k == S_GAS) { p_slow = 60; if (!(tick & 31)) pl_hurt(1, q_x, q_y); }
       else { pl_hurt(2+(M.lvl >> 1)+(k == S_FLAME ? 1 : 0), q_x-q_vx, q_y-q_vy); s_t[i] = 0; continue; } }
@@ -60,6 +61,7 @@ static void die(u8 i) {
   fx(FX_BOOM, x, y-100-(z > 0 ? z : 0)); sfx(SFX_KILL); g.kills++; no_kill(x, y-100, e_tr[i]); gain_xp(e->xp); sleep_dead(e->src); e->type = 0; e_sx[i] = NONE;
   if (t == E_TICK) { pl_blast(x, y-40, 20, 12); return; }
   if (t == E_DOSE) { k = e_spawn(E_DROP, x-100, y, 0); if (k != NONE) EN(k)->stun = 12; k = e_spawn(E_DROP, x+100, y, 0); if (k != NONE) EN(k)->stun = 12; return; }
+  if (t == E_MINE) { for (k = 0; k < 32; k += 5) shot(x, y-90, k, 22, S_ROUND); return; }
   if (e_tr[i]) { drop(x-120, y); drop(x+120, y); }
   if (t != E_DROP) drop(x, y);
 }
@@ -203,7 +205,7 @@ void ents_update(void) BANKED {
     if (EN(i)->type) {
       e_load(i); f = E.fl;
       if (roam && E.src != NONE && !(f & EF_BOSS) && ((u8)(HI(E.x)-cx) > 24 || (u8)(HI(E.y)-cy) > 22)) { ent_doze(E.src); EN(i)->type = 0; e_sx[i] = NONE; }
-      else { if (f & EF_OBJ) obj_ai(); else if (E.ai == A_BOSS2) boss2_ai(); else if (f & EF_BOSS) boss_ai(); else { foe_ai(); if (e_tr[i]) { if (e_tr[i] == TR_SWIFT && (tick & 1) && E.type) { foe_ai(); n_foes--; } if (E.type) tr_tick(i); } }
+      else { if (E.ai == A_SKY) sky_ai(); else if (f & EF_OBJ) obj_ai(); else if (E.ai == A_BOSS2) boss2_ai(); else if (f & EF_BOSS) boss_ai(); else { foe_ai(); if (e_tr[i]) { if (e_tr[i] == TR_SWIFT && (tick & 1) && E.type) { foe_ai(); n_foes--; } if (E.type) tr_tick(i); } }
         e_draw(); e_store(i); }
     }
     if (++i == MAXE) i = 0;

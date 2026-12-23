@@ -604,14 +604,14 @@ void toast(const char *s) NONBANKED { u8 i; for (i = 0; i < 20; i++) toast_b[i] 
 u8 e_rot; static u8 save_due; extern u8 lv_up;
 void world_frame(void) NONBANKED {
   u8 i; p_inv &= 0xFB; if (!p_hide) pl_draw();      /* time stands still: not in the half of a blink where Wren cannot be seen */
-  for (i = 0; i < MAXE; i++) if (EN(i)->type) { e_load(i); if (E.fl & EF_BOSS) { u8 s = hitstop; hitstop = 255; if (E.ai < A_BOSS2) boss_ai(); else boss2_ai(); hitstop = s; } else e_draw(); }
+  for (i = 0; i < MAXE; i++) if (EN(i)->type) { e_load(i); if (E.fl & EF_BOSS) { u8 s = hitstop; hitstop = 255; if (E.ai == A_SKY) sky_ai(); else if (E.ai < A_BOSS2) boss_ai(); else boss2_ai(); hitstop = s; } else e_draw(); }
   fx_draw(); juice(); frame_end();
 }
 void play_frame(void) NONBANKED {
   input();
   if (joyp & J_START && p_st != PS_DEAD && !alert_t) { menu(); return; }
   if (hitstop) { hitstop--; world_frame(); return; }
-  if (side) { sd_plats(); sd_update(); } else pl_update();
+  if (!side) pl_update(); else if (FLYING) fly_update(); else { sd_plats(); sd_update(); }
   map_tick(); if (hush) hush--;
   if (go_map != NONE) { map_enter(go_map, go_x, go_y, go_d); save_due = 1; return; }
   pl_draw(); fx_draw(); juice(); pl_shots(); ents_update(); shots_update(); hud_update();

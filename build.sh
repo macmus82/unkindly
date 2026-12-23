@@ -14,7 +14,8 @@ pids=(); for f in src/*.c build/gen/*.c; do o=build/obj/$(basename "${f%.c}").o;
   if [ ! -f "$o" ] || [ "$f" -nt "$o" ]; then new=1; fi
   case "$b" in bank*) [ "${f%.c}.bin" -nt "$o" ] && new=1;; *) for h in src/*.h build/gen/res.h build/gen/names_snd.h; do [ "$h" -nt "$o" ] && new=1; done;; esac
   [ "$b" = sound.c ] && [ build/gen/music.h -nt "$o" ] && new=1; [ "$b" = boss.c ] && [ build/gen/bosspal.h -nt "$o" ] && new=1; [ "$b" = menu.c ] && [ build/gen/text.h -nt "$o" ] && new=1
-  if [ $new = 1 ]; then $LCC $CF -c -o "$o" "$f" & pids+=($!); fi; done
+  if [ $new = 1 ]; then { $LCC $CF -c -o "$o" "$f" 2>&1 | tee "${o%.o}.log"; [ ${PIPESTATUS[0]} = 0 ] || exit 1      # a function used without its BANKED would be called in the wrong bank
+    if grep -q 'implicit declaration' "${o%.o}.log"; then echo "STOP: $f calls something nobody declared"; rm -f "$o"; exit 1; fi; } & pids+=($!); fi; done
 for p in "${pids[@]}"; do wait $p || exit 1; done
 for o in build/obj/bank*.o; do b=$(basename "${o%.o}"); [ -f "build/gen/$b.bin" ] || rm -f "$o"; done
 $LCC -Wl-m -Wl-j -Wm-yt0x1B -Wm-yoA -Wm-ya1 -Wm-yC -Wm-yS -Wm-yn"UNKINDLY" -Wl-b_DATA=0xC600 -Wl-g.STACK=0xD000 -o build/unkindly.gbc build/obj/*.o
