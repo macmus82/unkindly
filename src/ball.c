@@ -25,9 +25,10 @@ static void keeper(void) {
     E.vy = 34; E.vx = (rnd() & 31)-16; E.st = 3; E.t2 = 60; sfx(SFX_BUMP); fx(FX_STAR, E.x, E.y-120); toast((k->a & 63) == NPC_CAT ? "THE CAT HAS IT." : E.hp ? "TAM SAVES IT!" : "TAM HAS IT!"); E.hp = 0; }
 }
 void ball_ai(void) BANKED {
-  u8 a; u16 n;
+  u8 a; u16 n; i16 q;
   E.tile = T_BOMB; E.att = 4; E.fr = 0; if (!E.pad) { E.pad = 1; E.hp = 0; } keeper(); if (E.cool) E.cool--; if (flag(FL_BALL) && gap(p_x, SPOT_X) < 1400 && p_y < SPOT_Y+1000 && p_y > GOAL_Y) cam_up = 3;
-  if (dist < 13 && !E.cool && E.st < 2 && p_st == PS_WALK && p_z < 100 && (joy & (J_UP | J_DOWN | J_LEFT | J_RIGHT))) {
+  q = 0; if (joy & J_RIGHT) q -= dx; if (joy & J_LEFT) q += dx; if (joy & J_DOWN) q -= dy; if (joy & J_UP) q += dy;      /* over 0: she is walking to it, not away from it */
+  if (dist < 13 && q > 2 && !E.cool && E.st < 2 && p_st == PS_WALK && p_z < 100) {
     a = angle((i8)-dx, (i8)-dy); E.vx = COS(a)-(COS(a) >> 3); E.vy = SIN(a)-(SIN(a) >> 3); if (E.vy < -14) { E.vx >>= 1; if (E.vx > 24) E.vx = 24; if (E.vx < -24) E.vx = -24; E.vy = -72; }      /* a shot at the goal is always a proper one, and there is a little help with the aim */
     E.vz = 14; E.z = 1; E.st = 1; E.cool = 12; E.t2 = 0; sfx(SFX_KICK); fx(FX_PUFF, E.x, E.y-40);
     if (!flag(FL_BALL) && who != NONE) { pend_scr = (EN(who)->a & 63) == NPC_CAT ? SCR_BALLCAT : SCR_BALL1; return; }

@@ -5,7 +5,7 @@ from dgn import dungeon, finish, arena, q
 from scr import script, quest
 import story
 story.GOALS += [('met_prue', 'Burn the webs in the east of Stillwater and go on to Clockend, in the Works.'), ('r3_g0', 'Open the Foundry: find the lever above the north-west cliff.'), ('r3_k0', 'Open the Foundry: find the lever above the middle of the north cliff.'), ('cons3', 'Stop the Works: take the Consent of Work from Foreman Ninety.')]
-story.SHOPS.append([('TIN', 0, 20, None), ('GUN', 'STITCH', 320, 's2_gun'), ('CHIP', 'PLATE', 180, 's2_plate'), ('CHIP', 'QUICK', 260, 's2_quick'), ('CELL', 0, 220, 's2_cell')])
+story.SHOPS.append([('TIN', 0, 20, None), ('GUN', 'STITCH', 600, 's2_gun'), ('CHIP', 'PLATE', 360, 's2_plate'), ('CHIP', 'QUICK', 500, 's2_quick'), ('CELL', 0, 440, 's2_cell')])
 script('works_in', '''
 MOTH: Listen to that. Hammers, belts, a whistle... What do they make here?
 WREN: I don't see anything being made.

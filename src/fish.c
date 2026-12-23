@@ -9,7 +9,7 @@ u8 fishes(void) BANKED { u8 i, n = 0; u16 m = FISH_M; for (i = 0; i != 10; i++) 
 static i16 hx, hy, bx, by, qx, qy; static u8 away, dir, kind; u8 fi_ten, fi_ph, fi_on;      /* the hand, the float, whatever is drawn, how far out it still is, how tight the line is */
 static const i8 ux[4] = { 0, 0, -1, 1 }, uy[4] = { 1, -1, 0, 0 };
 /* what else is to be seen, and the line. Drawn after Wren: only ten small pictures fit next to each other, and if one has to go it had better be a bit of string */
-static u8 li[12], ln, slack;
+static u8 li[12], ln, slack, bye;      /* bye: B was pressed while nobody was asking */
 static void put(i16 x, i16 y, u8 t, u8 a) { u8 *p = li+(ln << 2); if (ln == 3) return; ln++; p[0] = (u8)(x-camx); p[1] = (u8)(y-camy); p[2] = t; p[3] = a; }
 /* the line says how it feels: white, yellow, red */
 void fish_draw(void) BANKED {
@@ -19,20 +19,21 @@ void fish_draw(void) BANKED {
   for (i = 1; i != 5; i++) { x = hx+((qx-hx)*i)/5; y = hy-6+((qy-hy+6)*i)/5; if (slack) y += i == 1 || i == 4 ? 2 : 4; else if (tick & i & 1) y++; spr_w(x-camx-4, y-camy-8, T_DOT, p); }
 }
 static void show(u8 s) { slack = s; if (no_b) no_b--; hud_update(); world_frame(); ln = 0; }
-static void rest(u8 n) { while (n) { n--; show(1); } }
+static void rest(u8 n) { while (n) { n--; input(); if (joyp & J_B) bye = 1; show(1); } }
 static void at(u8 d, i8 s) { bx = hx+ux[dir]*(i16)(12+(d >> 2)+(d >> 4))+(ux[dir] ? 0 : s); by = hy+uy[dir]*(i16)(10+(d >> 2)+(d >> 5))+(ux[dir] ? s : 0); }
 static u8 cast(void) {      /* 1: something is on the hook */
   u8 t, n, w; sfx(SFX_REEL); at(100, 0);
-  for (t = 0; t != 24; t++) { qx = hx+((bx-hx)*(i16)t)/24; qy = hy-8+((by-hy+8)*(i16)t)/24-((t*(24-t)) >> 2); put(qx-4, qy-12, T_BALLN, 10); show(1); }
+  for (t = 0; t != 24; t++) { qx = hx+((bx-hx)*(i16)t)/24; qy = hy-8+((by-hy+8)*(i16)t)/24-((t*(24-t)) >> 2); input(); if (joyp & J_B) bye = 1; put(qx-4, qy-12, T_BALLN, 10); show(1); }
+  if (bye) return 0;
   sfx(SFX_SPLASH); fx(FX_SPLASH, (u16)bx << 4, (u16)by << 4); qx = bx; qy = by; n = 1+(rnd() & 1);
   for (;;) {
     w = 40+(rnd() & 63);
     for (t = 0; t != w; t++) { input(); if (joyp & J_B) return 0; if (joyp & J_A) { toast("TOO SOON."); sfx(SFX_DRY); rest(20); return 2; } put(qx-4, qy-12+((tick >> 4) & 1), T_BALLN, 10); put(qx-4+((t >> 2) & 7), qy-6, T_SHADOW, 6); show(1); }
     if (!n) break; n--;
-    sfx(SFX_TOCK); for (t = 0; t != 12; t++) { input(); if (joyp & J_A) { toast("THAT WAS A NIBBLE."); sfx(SFX_DRY); rest(20); return 2; } put(qx-4, qy-10, T_BALLN, 10); show(1); }      /* only having a taste */
+    sfx(SFX_TOCK); for (t = 0; t != 12; t++) { input(); if (joyp & J_B) return 0; if (joyp & J_A) { toast("THAT WAS A NIBBLE."); sfx(SFX_DRY); rest(20); return 2; } put(qx-4, qy-10, T_BALLN, 10); show(1); }      /* only having a taste */
   }
   sfx(SFX_BITE); fx(FX_SPLASH, (u16)bx << 4, (u16)by << 4); shake = 4;
-  for (t = 0; t != 34; t++) { input(); put(hx-4, hy-38, T_BANG, 0x0E); if (joyp & J_A) return 1; show(0); }
+  for (t = 0; t != 34; t++) { input(); put(hx-4, hy-38, T_BANG, 0x0E); if (joyp & J_A) return 1; if (joyp & J_B) return 0; show(0); }
   toast("IT ATE THE BAIT."); sfx(SFX_GIGGLE); rest(16); return 2;
 }
 static u8 fight(void) {      /* 1: it is ours. 2: gone. good: how often it heard a NO */
@@ -71,6 +72,6 @@ void fish(u8 k) BANKED {
   if (!kind && FISH_M == 0x1FF) kind = 9;      /* the others have told it about her */
   p_near = 0; p_dir = dir; p_walk = 0; hx = (i16)(p_x >> 4); hy = (i16)(p_y >> 4)-4; fi_ten = 0;
   gdma(R_FISH_BANK, R_FISH+((u16)kind << 5), 0x8000+((u16)T_FLOW << 4), 1, 2); gdma(R_FISH_BANK, R_FISH+320, 0x8000+((u16)T_BALLN << 4), 1, 2);
-  ln = 0; fi_on = 1; for (n = 0; n != 3 && !quit; n++) { r = cast(); if (!r) break; if (r == 1) { r = fight(); if (r == 1) got(); break; } }
+  ln = bye = 0; fi_on = 1; for (n = 0; n != 3 && !quit && !bye; n++) { r = cast(); if (!r) break; if (r == 1) { r = fight(); if (r == 1) got(); break; } }
   fi_on = 0; gdma(R_TOY_BANK, R_TOY+64, 0x8000+((u16)T_FLOW << 4), 1, 4); joyp = 0; p_hold = 0; no_b = 0; if (p_inv < 40) p_inv = 40;
 }

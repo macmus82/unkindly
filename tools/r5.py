@@ -5,7 +5,7 @@ from dgn import dungeon, finish, arena, q
 from scr import script, quest
 import story
 story.GOALS += [('met_gale', 'Freeze the river north of Fever Hill and climb to Kite, in High Weather.'), ('r5_g0', 'Open the Almanac: a cave in the west cliff leads to the first lever.'), ('r5_k0', 'Open the Almanac: a cave further south in the west cliff leads to the second.'), ('cons5', 'Let it rain: take the Consent of Weather from the Barometer.')]
-story.SHOPS.append([('TIN', 0, 20, None), ('CORE', 0, 280, 's4_core'), ('CELL', 0, 300, 's4_cell'), ('TINMAX', 0, 420, 's4_bag')])
+story.SHOPS.append([('TIN', 0, 20, None), ('CORE', 0, 550, 's4_core'), ('CELL', 0, 600, 's4_cell'), ('TINMAX', 0, 750, 's4_bag')])
 script('high_in', '''
 on tam_gone
 MOTH: Nineteen degrees. Light breeze from the west. It was nineteen degrees yesterday, too, and the day before that. It has been nineteen degrees for *ninety-one years*.

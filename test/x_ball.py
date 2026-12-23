@@ -1,4 +1,4 @@
-"""Talking to Moth from the map, stroking the cat, and football.   python x_ball.py [sameboy] [OUT.png]"""
+"""Talking to Moth from the map, stroking the cat, and football.   python x_ball.py [sameboy] [OUT.png] [ball]      ball: only the football"""
 import sys, os, collections; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bot import *
 import build, story, places, story_moth, scr
@@ -24,17 +24,20 @@ def talk(ans=0, shot=False):
         if shot and i == 24: ims.append(g.shot())
         if b and n < ans and i > 20 and i % 8 == 0: g.run(3, 'd'); n += 1; g.run(5, ''); continue
         g.run(3, 'a' if b and i % 4 == 1 and (i > 40 or not ans) else ''); g.run(2, '')
-# ---- Moth
-g.gear(1); g.goto('r1', 16, 50, 0); g.run(40, ''); g.tap('s', 50); ims.append(g.shot()); n0 = g.sv('more', 8); g.tap('a', 40); ok('A on the map and Moth answers', g.g('box_on') and g.sv('more', 8) == n0+1); g.run(30, ''); ims.append(g.shot()); talk(0); ims.append(g.shot())
-for k, a in ((1, 'say'), (2, 'love'), (0, 'odd')):
-    for r in range(3): g.w16('pend_scr', scr.ORDER.index('mothtalk')+1); g.run(8, ''); talk(k, shot=(r == 1)); ok('Moth: '+a, not g.g('box_on') and g.g('p_st') == 0)
-g.goto('p0' if 'p0' in build.MAPS else 'in1', 4, 5, 0); g.run(20, ''); g.w16('pend_scr', scr.ORDER.index('mothtalk')+1); g.run(8, ''); talk(0, True); ok('indoors she has something to say too', not g.g('box_on'))
-# ---- the cat
-g.goto('r1', 27, 48, 1); g.run(20, ''); g.svw('hp', 5); g.w16('pend_scr', scr.ORDER.index('cat')+1); g.run(8, ''); talk(0, True); ok('a stroked cat makes one feel better', g.sv('hp') == g.sv('hpmax'), g.sv('hp'))
+g.gear(1)
+if 'ball' not in sys.argv:
+    # ---- Moth
+    g.goto('r1', 16, 50, 0); g.run(40, ''); g.tap('s', 50); ims.append(g.shot()); n0 = g.sv('more', 8); g.tap('a', 40); ok('A on the map and Moth answers', g.g('box_on') and g.sv('more', 8) == n0+1); g.run(30, ''); ims.append(g.shot()); talk(0); ims.append(g.shot())
+    for k, a in ((1, 'say'), (2, 'love'), (0, 'odd')):
+        for r in range(3): g.w16('pend_scr', scr.ORDER.index('mothtalk')+1); g.run(8, ''); talk(k, shot=(r == 1)); ok('Moth: '+a, not g.g('box_on') and g.g('p_st') == 0)
+    g.goto('p0' if 'p0' in build.MAPS else 'in1', 4, 5, 0); g.run(20, ''); g.w16('pend_scr', scr.ORDER.index('mothtalk')+1); g.run(8, ''); talk(0, True); ok('indoors she has something to say too', not g.g('box_on'))
+    # ---- the cat
+    g.goto('r1', 27, 48, 1); g.run(20, ''); g.svw('hp', 5); g.w16('pend_scr', scr.ORDER.index('cat')+1); g.run(8, ''); talk(0, True); ok('a stroked cat makes one feel better', g.sv('hp') == g.sv('hpmax'), g.sv('hp'))
 # ---- the ball
 def boot(dx, wait=130, face='u'):
     """runs into the ball from below, a little to one side. What came of it?"""
-    b = ball(); g.w16('p_x', int((b['x']-dx)*16)); g.w16('p_y', int((b['y']+22)*16)); g.w('toast_b', 32, 0); [g.w('toast_b', 32, j) for j in range(20)]; r = ''; trail = []
+    b = ball()
+    g.w16('p_x', int((b['x']-dx)*16)); g.w16('p_y', int((b['y']+22)*16)); g.w('toast_b', 32, 0); [g.w('toast_b', 32, j) for j in range(20)]; r = ''; trail = []
     for i in range(wait):
         g.run(1, face if i < 14 else ''); q = ball()
         if q: trail.append((round(q['x']), round(q['y']), q['st']))
@@ -53,12 +56,21 @@ def goals(n):
     for _ in range(20):
         M8[at(ball()['i'])+14] = n; g.run(2, '')
         if ball()['hp'] == n: return
+def walk():
+    """round the ball, to just below it"""
+    b = ball()
+    for i in range(200):
+        px, py = me(); ex, ey = b['x'], b['y']+22; ex += 26*(1 if px > b['x'] else -1) if py < b['y']+14 else 0
+        k = ('l' if px > ex+1.2 else 'r' if px < ex-1.2 else '')+('u' if py > ey+1.5 else 'd' if py < ey-1.5 else '')
+        if not k: break
+        g.run(1, k)
+    g.run(6, '')
 def match(n, who, c=8):
     """aims at the corner that the goalkeeper has left"""
     res = []; best = 0
     for i in range(n):
         if not ready(): res.append('lost'); g.goto('r1', 31, 49, 1); g.run(40, ''); continue
-        o = 0
+        walk(); ready(); o = 0
         for w in range(300):      # wait until he is far over on one side and still going there
             k = ent('NPC', NID[who]); s = k['x']-31*16-8
             if abs(s) > 13 and abs(s) > abs(o)+.2 and s*o > 0: break
@@ -76,6 +88,7 @@ for z in range(9):
     if g.flag('ball7'): break
     ready(); goals(6); match(1, 'TAM', 10); g.run(60, ''); talk()
 ok('and seven too', g.flag('ball7'), z)
+ready(); b = ball(); g.w16('p_x', int(b['x']*16)); g.w16('p_y', int((b['y']+8)*16)); g.run(20, 'd'); q = ball(); ok('walking away from it kicks nothing', q['x'] == b['x'] and q['y'] == b['y'], q)
 ready(); b = ball(); g.w16('p_x', int((b['x']+22)*16)); g.w16('p_y', int(b['y']*16)); x = b['x']; g.run(20, 'l'); g.run(40, ''); q = ball(); ok('it rolls to the side as well', q and q['x'] < x-20, x, q); ims.append(g.shot()); ok('and never gets lost', ready())
 # ---- Tam has gone: somebody else minds the goal
 g.setflag('tam_gone'); [g.setflag(f, 0) for f in ('ball', 'ball3', 'ball7', 'ballcat')]; g.goto('r2', 40, 27, 0); g.goto('r1', 31, 49, 1); g.run(60, ''); boot(0); g.run(50, ''); talk(0, True); g.run(260, ''); k = ent('NPC', NID['CAT']); ims.append(g.shot()); ok('the cat takes over', g.flag('ballcat') and k and abs(k['y']-42*16-11) < 4, k)

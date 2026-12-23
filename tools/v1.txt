@@ -1,4 +1,4 @@
-# The numbers version 1 gave to facts, maps and jobs. A saved game remembers them, so they may never move: new ones go behind these.
+# The numbers that facts, maps and jobs were given when they were published (version 1, 2 and 3, in this order). A saved game remembers them, so they may never move: new ones go behind these.
 flags
 i_c1_105_2 i_c1_139_2 i_c1_25_4 i_c2_118_4 i_c2_38_5 i_c2_155_6 c_c3_117_1 i_c3_22_3 i_c3_75_4 i_c3_135_4 c_c4_117_1 i_c4_20_2
 i_c4_70_2 i_c4_153_5 i_c5_39_2 i_c5_135_3 i_c5_52_4 c_c5_90_4 i_c6_40_2 i_c6_72_4 c_c6_116_6 i_c6_153_6 i_c7_151_2 c_c7_137_4
@@ -55,6 +55,22 @@ s4_core s4_cell s4_bag s5_core s5_core2 s5_cell s6_core s6_cell s6_cell2 s6_bag 
 s7_cell
 v_no no3 percy1 night_met
 t_first p0_02_done t_first2 p0_01_done t_first4 t_first3 p0_00_done t_first6 t_first5
+star1 star2 star3 star4 star5 star6 star7 star8 star9 star10 star11 star12 star13 star14 star15 star16 star17 star18 star19 star20
+star21 star22 star23 star24 star25 star26 star27 star28 star29 star30 star31 star32 star33 star34 star35 star36 chalk1 chalk2
+chalk3 chalk4 chalk5 chalk6 chalk7 chalk8 chalk9 hat1 hat2 hat3 hat4 hat5 hat6 hat7 hat8 hat9 hat10 odd1 odd2 odd3 odd4 odd5 odd6
+odd7 odd8 odd9 odd10 odd11 odd12 odd13 odd14 odd15 odd16 odd17 odd18 odd19 odd20 odd21 odd22 odd23 odd24 odd25 odd26 odd27 odd28
+odd29 odd30 odd31 odd32 odd33 odd34 odd35 odd36 ltr1 ltr2 ltr3 ltr4 ltr5 ltr6 ltr7 ltr8 ltr9 ltr10 ltr11 ltr12 ltr13 ltr14 ltr15
+ltr16 ltr17 ltr18 ltr19 ltr20 ltr21 ltr22 ltr23 ltr24 ltr25 ltr26 ltr27 ltr28 ltr29 ltr30 ltr31 ltr32 ltr33 ltr34 ltr35 ltr36
+ltr37 ltr38 ltr39 ltr40 hr_elder_frog hr_elder_tophat hr_elder_odd hr_tam_paper hr_tam_frog hr_baker_tophat hr_baker_lamp
+hr_juno_lamp hr_juno_odd hr_store_tophat hr_bas_nightcap hr_bas_wig hr_percy_frog hr_farmer_paper hr_farmer_bunny hr_gossip_party
+hr_gossip_wig hr_listener_frog hr_bounty1_paper hr_oldm_nightcap hr_gran_nurse hr_kid1_bunny dot1_met dotc1 hr_dot dot2_met dotc2
+dot3_met dotc3 dot4_met dotc4 dot5_met dotc5 dot6_met dotc6 dot7_met dotc7 dot8_met dotc8 dot9_met dotc9 odd_home odd_g1 odd_g2
+odd_g3 odd_g4 hr_vesper_nightcap hr_bellman_nightcap hr_hunt2_lamp hr_lull1_nightcap hr_prue_lamp hr_marge_nurse
+hr_clockman_tophat hr_kid3_frog hr_nine1_lamp hr_anselm_nurse hr_oldest_party hr_nursebot_nurse hr_girl4_nurse hr_mercy1_nurse
+hr_gale_frog hr_tamkite_frog hr_chaser_bunny hr_sailor_paper hr_kid5_frog hr_barom1_frog hr_tilly_party hr_clown_frog
+hr_composer_tophat hr_jolly1_party hr_ines_wig hr_noname_tophat hr_oldpair1_bunny hr_kid7_frog hr_cur1_tophat hr_portia_wig
+hr_oldjudge_wig hr_trial_wig hr_queue1_party hr_even1_wig hr_basc_paper hr_crelder_bunny hr_crtam_odd hr_kin1_frog hr_kin1_bunny
+hr_kin1_odd rod ball ballcat ball3 ball7 oddask
 maps
 c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 c12
 c13 c14 c15 c16 c17 c18 c19 c20 c21 c22 c23 c24
@@ -64,7 +80,9 @@ in6 d6 b6 r7 in7 d7 b7 r8 in8 d8 b8 r9
 in9 d9 b9
 f1 f2 f3 f4 n1 n2 n3 n4 n5 n6
 n7 n8 p0
+c28 c29 c30 c31 c32 c33 c34 c35 c36
 quests
 KITE PIE HUNT1 POST TAM WALK BELL HUNT2 STRIKE MUM RING HUNT3
 MEDIC TREAT LETTER HUNT4 STORM BOAT HUNT5 JOKE HIDE TUNE HUNT6 PAGES
 CARD HUNT7 SHOE HAMMER BUN HUNT8
+SWAP

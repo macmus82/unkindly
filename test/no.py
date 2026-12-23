@@ -63,7 +63,7 @@ g.gear(3); K = [E[k] for k in ('TENDER', 'BUZZER', 'HOPPER', 'LULLER', 'SPITTER'
 i, a, at = find(K); g.w('god', 1); g.w('e_tr', 4, i); g.pb.memory[a+14] = 30; g.pb.memory[a+16] = 0; [(g.w16('b_x', g.pb.memory[a+2] | g.pb.memory[a+3] << 8, 0), g.w16('b_y', (g.pb.memory[a+4] | g.pb.memory[a+5] << 8)-60, 0), g.w('b_k', 1, 0), g.w('b_t', 9, 0), g.w('b_dmg', 5, 0), g.w('b_hit', 255, 0), g.run(1, '')) for _ in range(3)]
 ims.append(g.shot()); ok('WARDED: shots do nothing', g.pb.memory[a+14] == 30, g.pb.memory[a+14])
 def nail(a, dmg=5): g.w16('b_x', g.pb.memory[a+2] | g.pb.memory[a+3] << 8, 0); g.w16('b_y', (g.pb.memory[a+4] | g.pb.memory[a+5] << 8)-60, 0); g.w('b_vx', 0, 0); g.w('b_vy', 0, 0); g.w('b_k', 1, 0); g.w('b_dmg', dmg, 0); g.w('b_hit', 255, 0); g.w('b_t', 9, 0)
-i, a, at = find([E['TENDER']], R1); g.w('e_tr', 2, i); [g.w('s_t', 0, q) for q in range(14)]; g.pb.memory[a+14] = 1; g.pb.memory[a+16] = 0; k0 = g.sv('kills'); m = 0
+i, a, at = find([E['TENDER']], R1); g.w('e_tr', 2, i); [g.w('s_t', 0, q) for q in range(14)]; g.w16('p_x', g.g16('p_x')-768); g.pb.memory[a+14] = 1; g.pb.memory[a+16] = 0; k0 = g.sv('kills'); m = 0
 for _ in range(60):
     if g.sv('kills') == k0: nail(a)
     g.run(1, ''); m = max(m, len(g.shots())); _ % 4 == 3 and len(ims) < 24 and ims.append(g.shot())

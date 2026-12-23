@@ -5,7 +5,7 @@ from dgn import dungeon, finish, arena, q
 from scr import script, quest
 import story
 story.GOALS += [('met_portia', 'Dash through the glass south of Margin and go down to Appeal, at the Court.'), ('r8_g1', 'Open the Assize: a drain in the west hedge leads to the first lever.'), ('r8_k0', 'Open the Assize: a drain in the east hedge leads to the second lever.'), ('cons8', 'Overturn the verdict: take the Consent of Law from Justice Even.')]
-story.SHOPS.append([('TIN', 0, 20, None), ('CORE', 0, 400, 's7_core'), ('CORE', 0, 500, 's7_core2'), ('CELL', 0, 520, 's7_cell')])
+story.SHOPS.append([('TIN', 0, 20, None), ('CORE', 0, 700, 's7_core'), ('CORE', 0, 850, 's7_core2'), ('CELL', 0, 990, 's7_cell')])
 script('court_in', '''
 -: The hedges are cut to the millimetre. On the left there are eleven trees. On the right there are eleven trees. You find that you're walking exactly down the middle.
 MOTH: I dropped a leaf. On purpose. Just the one. *I feel like a criminal.*''')

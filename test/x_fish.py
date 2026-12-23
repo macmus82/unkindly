@@ -23,6 +23,11 @@ def talk():
         b = g.g('box_on'); f = 0 if b or g.g('wy_n') < 128 or g.g('p_fr') else f+1
         if f > 8: return
         g.run(3, 'a' if b and i % 2 else ''); g.run(2, '')
+def leave():
+    for _ in range(20):
+        if not g.g('fi_on'): break
+        g.run(3, 'b'); g.run(12, '')
+    g.run(20, '')
 def play(k, how='well'):
     """one throw. how: well; early: A before anything has bitten; deaf: does nothing at all; greedy: hammers A whatever it does"""
     (x, y), d = AT[k]; g.gear(k+1); g.goto('r%d' % (k+1), x, y, 'dulr'.index('dulr'[d])); g.run(30, ''); quiet(); m0 = mask()
@@ -65,8 +70,10 @@ if not want:
         near, st, n, seen, new = play(0)
         if st == 'got': break
     ok('nine, and then Old Nobody', st == 'got' and new == 512, st, seen); near, st, n, seen, new = next((r for r in (play(0) for _ in range(5)) if r[1] == 'got'), (0, '', 0, set(), 0)); ok('after that the pond is only a pond', st == 'got' and not new and any('LOAF' in s for s in seen), st, seen)
-    r = play(1, 'early'); ok('too soon is too soon', any('TOO SOON' in s for s in r[3]), r[3]); g.run(200, ''); g.run(3, 'b'); g.run(40, '')
-    r = play(1, 'deaf'); ok('whoever sleeps feeds it', any('ATE THE' in s for s in r[3]), r[3]); g.run(3, 'b'); g.run(30, '')
+    r = play(1, 'early'); ok('too soon is too soon', any('TOO SOON' in s for s in r[3]), r[3]); g.run(200, ''); leave()
+    for w in range(14): play(1, 'early'); g.run(60+w*9, ''); g.run(3, 'b'); g.run(3, ''); g.run(3, 'b') if g.g('fi_on') else None; g.run(24, ''); g.g('fi_on') and bad.append('B at %d' % w); leave()
+    ok('B puts the rod away at any moment', not any(b[:4] == 'B at' for b in bad), bad)
+    r = play(1, 'deaf'); ok('whoever sleeps feeds it', any('ATE THE' in s for s in r[3]), r[3]); leave()
     r = [play(8, 'greedy')[1] for _ in range(5)]; ok('and only hammering snaps the line', r.count('snap') >= 2, r)
     g.run(300, ''); g.run(4, 'b'); g.run(60, ''); p = g.g16('p_y'); g.run(40, 'u'); ok('Wren can walk away', p-g.g16('p_y') > 200, p, g.g16('p_y'))
     g.goto('r1', 16, 50, 0); g.run(30, ''); g.tap('s', 40); ims.append(g.shot()); print(len(ims), 'pictures')

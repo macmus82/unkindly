@@ -39,9 +39,9 @@ everybody. The first night teaches it, and Percy the tame Sentry lets you practi
 
 ### RPG layer
 Levels 1-30: each level pick +4 health, +3 heat room or +1 chip point. 33 chips (each changes how you play, cost chip points).
-6 guns x 3 levels (bolts + cores). Tins heal. 56 Cells (4 = +6 max health). 81 Sparks (3 per conduit). 61 Cores. 32 Voices. 30 side jobs.
-Length: designed for about 20 hours with everything, 12-15 for the story. An estimate: the bot needs about 4 h for all 638 events, but it knows
-every route, cannot die and does not read (the talk alone is about 16,000 words).
+6 guns x 3 levels (bolts + cores). Tins heal. 56 Cells (4 = +6 max health). 81 Sparks (3 per conduit). 61 Cores. 32 Voices. 31 side jobs.
+Length: designed for about 20 hours with everything, 12-15 for the story. An estimate: the bot needs about 4 h for all 656 events, but it knows
+every route, cannot die and does not read (the talk alone is about 19,000 words).
 
 ## World (3x3)
     5 HIGH WEATHER | 6 CAROUSEL   | 7 THE STACKS
@@ -83,6 +83,25 @@ Half-way through every dungeon stands a WARDEN. Each one knows one trick more th
 - **Moth knows the way.** Whoever stands still is shown the direction (`tools/way.py` works out where every goal is from the maps themselves).
 - **FILES.** 39 pages on machines and Hands, filled in by meeting them.
 - **Day and night.** 16 minutes a day; lamps and windows are lit; showers in three regions. Stillwater is always asleep and the Crown is never switched off.
+
+## For the fun of it (version 3)
+The rule for this version: nothing new may stand in the way of the story, take longer
+than a minute to understand, or need a menu. Wherever it can be found by walking into it, nobody explains it.
+- **The kick** (`src/kick.c`). A stomp, a NO, the tether or the cold leaves a machine seeing stars. Walk into it, or come down on it again with a direction held, and it
+  skates: it bends a little towards the others, breaks grass and crates, bounces off walls, falls into water, and comes back at Wren. That gives a dull group
+  of weak machines a reason to stand close together. The last room of the first night is a bowling lane.
+- **The ladder of notes** (`src/toys.c`). Hops without landing and hits by one kicked machine count up: a scale, with 2, 5, 10, 20, 30, 50 coins and then a tin. After the
+  eighth it pays 10, so nobody can get rich on one patient machine.
+- **Courses.** Coins lie along jumps that a solver has really made (`tools/coins.py` records its flight), so they are also the best teacher of the stage. The bell counts
+  them. All of them give a star; the stars are counted with Dot.
+- **Recess** (`tools/chalk.py`). Nine stages of about a minute with one idea each, no tools and no damage to fear. Each gives one of the hats, and a hat is one small rule
+  (`HAT()` in the code). 63 remarks by people who notice it.
+- **The Odds** (`src/odd.c`, `tools/odds.py`). Four in every region and seven ways of hiding: something moves, something runs, something asks. Where they are is worked out from
+  the map: on ground that can be reached without any tool, and far from each other.
+- **On a string** (`src/swap.c`). Nine swaps through nine towns; the thing swings on a string behind Wren. The last one gives Moth back a screw, and NO reaches three machines.
+- **Fishing** (`src/fish.c`). Cast, wait for the float to go under, pull against the fish and let go before the line breaks. Six to ten seconds for each.
+- **Football** (`src/ball.c`). A ball, two flowers and a goalkeeper who learns: at first any corner will do, at six in a row it has to be the right one.
+- **Moth, the cat, the letterbox.** Company. Moth answers three questions and never says the same thing twice in a row; 40 letters come from people whose lives have changed.
 
 ## Saving
 Three files, each kept twice. Saved by hand from the menu or at a lamp, and by itself in every new place and once a minute (never in the middle of a

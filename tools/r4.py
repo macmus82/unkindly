@@ -5,7 +5,7 @@ from dgn import dungeon, finish, arena, q
 from scr import script, quest
 import story
 story.GOALS += [('met_anselm', 'Go north to Fever Hill: break the cracked wall in the north-west Orchard.'), ('r4_g0', 'Open the Clinic: an old vent in the west wall leads to the first lever.'), ('r4_k0', 'Open the Clinic: an old vent in the east wall leads to the second lever.'), ('cons4', 'Discharge the patients: take the Consent of Health from Doctor Mercy.')]
-story.SHOPS.append([('TIN', 0, 20, None), ('CHIP', 'MISER', 160, 's3_miser'), ('CORE', 0, 260, 's3_core'), ('CELL', 0, 260, 's3_cell'), ('TINMAX', 0, 320, 's3_bag')])
+story.SHOPS.append([('TIN', 0, 20, None), ('CHIP', 'MISER', 300, 's3_miser'), ('CORE', 0, 500, 's3_core'), ('CELL', 0, 500, 's3_cell'), ('TINMAX', 0, 600, 's3_bag')])
 script('ward_in', '''
 -: It is very clean. Even the snow is clean. A small sign asks you to wipe your feet *before* going outside.
 MOTH: My temperature is being taken. I can feel it. I haven't *got* a temperature.''')

@@ -69,7 +69,7 @@ a, b = price(None), price(TOP); ok('top hat: a quarter off', a > 0 and b == a-a/
 def nerve(h): g.w('nerve', 0); combo(h); return g.g('nerve')
 a, b = nerve(None), nerve(WIG); ok('wig: every no counts for two', b == 2*a > 0, a, b)
 # ---- 9 bunny
-def speed(h, m, x, y): wear(h); g.goto(m, x, y, 3); k, v = ('r', 'p_x') if m[0] == 'c' else ('d', 'p_y'); g.run(4, ''); empty(); g.run(40 if m[0] == 'c' else 6, k); a = g.g16(v); g.run(10, k); return g.g16(v)-a
+def speed(h, m, x, y): wear(h); g.goto(m, x, y, 3); k, v = ('r', 'p_x') if m[0] == 'c' else ('d', 'p_y'); g.run(4, ''); empty(); g.run(40 if m[0] == 'c' else 6, k); a = g.g16(v); g.run(24 if m[0] == 'c' else 10, k); return g.g16(v)-a
 for m, x, y in (('c1', 1, 9), ('r1', 28, 47)): a, b = speed(None, m, x, y), speed(BUNNY, m, x, y); ok('bunny ears: faster, '+m, b > a, a, b)
 # ---- on the ground without her, and as she falls
 wear(FROG); g.goto('r1', 28, 47, 0); g.w('p_st', E and 5); g.w('p_t', 40); g.run(3, ''); ims.append(g.shot()); g.goto('c1', 40, 9, 3); empty(); g.run(16, 'a'); g.run(16, ''); ims.append(g.shot())

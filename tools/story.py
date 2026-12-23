@@ -63,7 +63,7 @@ ITEMTXT = {'NONE': ('', ''), 'KEY': ('House key', 'Opens one locked door outside
 # what to do next: the first one whose flag is not set is shown
 GOALS = [('met_elder', 'Talk to Elder Ash in her house in Underleaf.'), ('moth', 'Follow the road north out of Underleaf.'), ('r1_g0', 'Open the Larder: find the pump behind the burrow in the west orchard.'), ('r1_k0', 'Open the Larder: find the pump in the east orchard.'), ('cons1', 'Go into the Larder and take back the Consent of Food.'), ('told1', 'Bring the news to Elder Ash.')]
 SHOPS = [
- [('TIN', 0, 20, None), ('CHIP', 'LUCK', 60, 's0_luck'), ('CHIP', 'BOOTS', 90, 's0_boots'), ('CELL', 0, 120, 's0_cell'), ('KEY', 0, 80, 's0_key')],
+ [('TIN', 0, 20, None), ('CHIP', 'LUCK', 60, 's0_luck'), ('CHIP', 'BOOTS', 150, 's0_boots'), ('CELL', 0, 250, 's0_cell'), ('KEY', 0, 80, 's0_key')],
 ]
 CREDITS = ['*UNKINDLY', '', 'A GAME ABOUT', '', 'SAYING NO, NICELY.', '', '', '*WORLD AND WORDS', '', 'MADE FOR CHROMATIC', '', '*MACHINES', '', 'MEANT WELL']
 import story1, story_mail, story_dot, story_odd, story_post

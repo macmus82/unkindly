@@ -40,7 +40,7 @@ for i, sh in enumerate(story.SHOPS):
     pic(g); ok('shop %d: %d things for %d bolts' % (i, len(sh), cost), b0-g.sv('bolts') == cost and all(g.flag(s[3]) for s in sh if s[3])); g.tap('b', 60)
 g.svw('bolts', 0); g.w('pend_shop', 1); g.run(60, ''); g.tap('a', 12); ok('no credit', g.sv('bolts') == 0); g.tap('b', 60)
 # ---- the workbench
-g.svw('bolts', 5000); g.svw('cores', 12); g.svw('gunlv', 1, 0); g.w('pend_shop', 100); g.run(60, ''); g.tap('a', 14); g.tap('a', 14); g.tap('a', 14); pic(g); ok('gun 1 brought to level 3 for 550 bolts and 3 cores', g.sv('gunlv', 0) == 3 and g.sv('bolts') == 4450 and g.sv('cores') == 9); g.tap('b', 60)
+g.svw('bolts', 5000); g.svw('cores', 12); g.svw('gunlv', 1, 0); g.w('pend_shop', 100); g.run(60, ''); g.tap('a', 14); g.tap('a', 14); g.tap('a', 14); pic(g); ok('gun 1 brought to level 3 for 950 bolts and 3 cores', g.sv('gunlv', 0) == 3 and g.sv('bolts') == 4050 and g.sv('cores') == 9); g.tap('b', 60)
 # ---- a level, then the tool wheel
 g.goto('r2', 20, 30); g.run(20, ''); lv = g.sv('hpmax'); g.svw('more', 1, 3); g.run(120, ''); pic(g); g.tap('a', 90); ok('a level gives 4 health', g.sv('hpmax') == lv+4)
 g.run(40, 'e'); pic(g); g.run(6, 'er'); g.run(6, 'e'); pic(g); g.run(20, ''); print('tool in hand', g.sv('tool'))

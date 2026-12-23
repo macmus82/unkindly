@@ -5,7 +5,7 @@ from dgn import dungeon, finish, arena, q
 from scr import script, quest
 import story
 story.GOALS += [('met_tilly', 'Glide over the gap east of the Almanac and go down to Encore, at the Carousel.'), ('r6_g0', 'Open the Funhouse: a tunnel in the south-west leads to the first lever.'), ('r6_k0', 'Open the Funhouse: a tunnel in the north-east leads to the second lever.'), ('cons6', 'Stop the show: take the Consent of Joy from Jolly.')]
-story.SHOPS.append([('TIN', 0, 20, None), ('CORE', 0, 300, 's5_core'), ('CORE', 0, 400, 's5_core2'), ('CELL', 0, 340, 's5_cell')])
+story.SHOPS.append([('TIN', 0, 20, None), ('CORE', 0, 600, 's5_core'), ('CORE', 0, 800, 's5_core2'), ('CELL', 0, 650, 's5_cell')])
 script('car_in', '''
 -: Music, from everywhere at once. It has been playing for a very long time. You can tell by the way that it doesn't stop to breathe.
 MOTH: They're all *smiling*, Wren. I should be happy about that. Why am I not happy about that?''')

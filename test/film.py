@@ -1,6 +1,8 @@
 """Films real play, picture and sound, on the accurate core. The bot plays; its health is topped up.
 python film.py OUT.mp4 CLIP [CLIP ...]     CLIP = title:<seconds> | <event>:<skip s>:<length s>[:map,x,y[,minutes on the clock]] | first:<skip>:<length>     (events are numbered as in play.py)
      | fly:<1-4>:<skip>:<length> | night:<floor>:<skip>:<length>     (a mail run, the night shift: flown and fought by x_fly.py and x_night.py)
+     | chalk:<1-9>:<skip>:<length>[:hat]     (one of Dot's worlds)
+     | x:<name>:<letter>:<skip>:<length>[:arguments]     (any other test at work, x_<name>.py, counted from the first map whose name begins with that letter)
 python film.py look OUT.png CLIP ...       only a picture every second, to choose from. Needs SAMEBOY_LIB and SAMEBOY_BOOT"""
 import sys, os, subprocess, tempfile, wave; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, sameboy
@@ -45,8 +47,13 @@ def guest(name, args, letter, sink, wait, left, started):
 def play(c, sink, ev, started):
     t = c.split(':')
     if t[0] in ('fly', 'night'): return guest('x_%s.py' % t[0], [t[1], 'sameboy', 'god'], t[0][0], sink, float(t[2]), float(t[3]), started)
+    if t[0] == 'x': return guest('x_%s.py' % t[1], ['sameboy']+[a for a in t[5:]], t[2], sink, float(t[3]), float(t[4]), started)
     g = Actor()
     if t[0] == 'title': g.go(150); g.sink = sink; g.left = int(float(t[1])*FPS); started(g); g.go(99999)
+    if t[0] == 'chalk':
+        n = int(t[1]); g.begin(); g.gear(n); g.w('god', 1); [g.setflag(f) for f in ('met_elder', 'moth', 'percy1', 'no3', 'hat%s' % (t[4] if len(t) > 4 else 1))]; g.svw('more', int(t[4]) if len(t) > 4 else 0, 4); g.goto('c%d' % (27+n), 2, 9, 3); g.settle(); g.wait = int(float(t[2])*FPS); g.left = int(float(t[3])*FPS); g.sink = sink; started(g)
+        for _ in range(9): g.side_go(g.M.m.shape[1]-5, 9)
+        return
     if t[0] == 'first': n = 1; g.begin(sleep=False)
     else: n = int(t[0]); pretend(g, ev, n)
     g.w('god', 1)

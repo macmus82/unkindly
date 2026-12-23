@@ -5,7 +5,7 @@ from dgn import dungeon, finish, arena, q
 from scr import script, quest
 import story
 story.GOALS += [('r6_g1', 'The east gate of the Carousel says ADMIT TWO.'), ('met_ines', 'Go east to Margin, in the Stacks.'), ('r7_g0', 'Open the Archive: a gap in the west shelves leads to the first lever.'), ('r7_k0', 'Open the Archive: a gap in the east shelves leads to the second lever.'), ('cons7', 'Read what was cut out: take the Consent of Memory from the Curator.')]
-story.SHOPS.append([('TIN', 0, 20, None), ('CORE', 0, 350, 's6_core'), ('CELL', 0, 380, 's6_cell'), ('CELL', 0, 480, 's6_cell2'), ('TINMAX', 0, 600, 's6_bag')])
+story.SHOPS.append([('TIN', 0, 20, None), ('CORE', 0, 650, 's6_core'), ('CELL', 0, 700, 's6_cell'), ('CELL', 0, 850, 's6_cell2'), ('TINMAX', 0, 900, 's6_bag')])
 script('stack_in', '''
 -: Shelves, to the horizon. Every one is labelled. The nearest says: *WREN'S FOOTSTEPS, TODAY, 1 TO 14.*
 -: As you read it, a small arm reaches down and changes the 14 to a 15.

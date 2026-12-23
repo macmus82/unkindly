@@ -110,11 +110,11 @@ again:
   else for (i = 0; i < 6; i++) if (it[i].k && !(it[i].f != NOFLAG && flag(it[i].f))) { s = it[i].k == I_CHIP ? chipn[it[i].v] : it[i].k == I_GUN ? gunn[it[i].v] : itemn[it[i].k]; t7(3, 3+n, s); num(16, 3+n, it[i].p, 4); own[n++] = i; }
   t7(3, 3+n, "LEAVE"); n++; vq_flush(); if (sel >= n) sel = n-1; if (wy_n == 0) { frame_end(); fade_in(); }
   for (i = 1;;) {
-    if (i) { i = 0; blank(14, 17); txt_pal = 7; if (sel < n-1) { u8 k = own[sel]; if (id == 99) { if (g.gunlv[k] >= 3) para(14, "AS GOOD AS IT GETS.", 2); else { t7(1, 14, "BOLTS"); num(8, 14, g.gunlv[k] == 1 ? 150 : 400, 4); t7(1, 15, "CORES"); num(8, 15, g.gunlv[k], 1); } } else para(14, it[k].k == I_CHIP ? chipd[it[k].v] : it[k].k == I_GUN ? gund[it[k].v] : itemd[it[k].k], 3); } }
+    if (i) { i = 0; blank(14, 17); txt_pal = 7; if (sel < n-1) { u8 k = own[sel]; if (id == 99) { if (g.gunlv[k] >= 3) para(14, "AS GOOD AS IT GETS.", 2); else { t7(1, 14, "BOLTS"); num(8, 14, g.gunlv[k] == 1 ? 250 : 700, 4); t7(1, 15, "CORES"); num(8, 15, g.gunlv[k], 1); } } else para(14, it[k].k == I_CHIP ? chipd[it[k].v] : it[k].k == I_GUN ? gund[it[k].v] : itemd[it[k].k], 3); } }
     mframe(); cursor(12, 16+(sel << 3)); if (updown(n)) i = 1; if (joyp & J_B) break;
     if (joyp & J_A) {
       if (sel == n-1) break; { u8 k = own[sel];
-      if (id == 99) { pr = g.gunlv[k] == 1 ? 150 : 400; if (g.gunlv[k] < 3 && g.bolts >= pr && g.cores >= g.gunlv[k]) { g.bolts -= pr; g.cores -= g.gunlv[k]; g.gunlv[k]++; sfx(SFX_GET); goto again; } sfx(SFX_DRY); }
+      if (id == 99) { pr = g.gunlv[k] == 1 ? 250 : 700; if (g.gunlv[k] < 3 && g.bolts >= pr && g.cores >= g.gunlv[k]) { g.bolts -= pr; g.cores -= g.gunlv[k]; g.gunlv[k]++; sfx(SFX_GET); goto again; } sfx(SFX_DRY); }
       else if (g.bolts < it[k].p || (it[k].k == I_TIN && g.tins >= g.tinmax)) sfx(SFX_DRY);
       else { g.bolts -= it[k].p; if (it[k].f != NOFLAG) flag_on(it[k].f); switch (it[k].k) { case I_CHIP: g.chips[it[k].v >> 3] |= bit8[it[k].v & 7]; break; case I_GUN: g.guns |= bit8[it[k].v]; g.gun = it[k].v; break; case I_TIN: g.tins++; break; case I_CELL: g.cells++; if (!(g.cells & 3)) { if (g.hpmax < 240) g.hpmax += 6; g.hp = g.hpmax; } break; case I_CORE: g.cores++; break; case I_TINMAX: if (g.tinmax < 9) g.tinmax++; g.tins = g.tinmax; break; case I_KEY: g.keys[9]++; break; } sfx(SFX_GET); goto again; } } }
   }

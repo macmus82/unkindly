@@ -5,7 +5,7 @@ from dgn import dungeon, finish, arena, q
 from scr import script, quest
 import story
 story.GOALS += [('met_vesper', 'Cross the river east of the Orchard and find the town of Nod.'), ('r2_g1', 'Open the Dormitory: an old pipe leads to the west island lever.'), ('r2_k0', 'Open the Dormitory: an old pipe leads to the east island lever.'), ('cons2', 'Wake Stillwater: take the Consent of Sleep from Lull.')]
-story.SHOPS.append([('TIN', 0, 20, None), ('CHIP', 'REACH', 80, 's1_reach'), ('CHIP', 'VENT', 150, 's1_vent'), ('CELL', 0, 180, 's1_cell'), ('TINMAX', 0, 200, 's1_bag')])
+story.SHOPS.append([('TIN', 0, 20, None), ('CHIP', 'REACH', 160, 's1_reach'), ('CHIP', 'VENT', 300, 's1_vent'), ('CELL', 0, 360, 's1_cell'), ('TINMAX', 0, 400, 's1_bag')])
 script('still_in', '''
 MOTH: It's night here. It was morning on the bridge. I'm fairly sure it was morning.
 MOTH: They gave it the *night*, Wren. I think it liked it so much that it never gave it back.''')
