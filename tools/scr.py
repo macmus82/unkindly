@@ -97,6 +97,7 @@ def compile1(name, text, maps, mus, sfx):
         elif c == 'xp': o += bytes((33, int(r[0])))
         elif c == 'close': o.append(34)
         elif c == 'night': o += bytes((35, int(r[0])))
+        elif c == 'ifhat': o += bytes((36, ['paper', 'nightcap', 'lamp', 'nurse', 'frog', 'party', 'tophat', 'wig', 'bunny'].index(r[0]))); to(L)
         else: raise SystemExit('script %s: %s' % (name, l))
     o.append(0)
     for p, l in ref:

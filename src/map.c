@@ -10,7 +10,7 @@ static const u8 *const D0 = (const u8 *)0;
 void go(u8 map, u8 x, u8 y, u8 dir) BANKED { go_map = map; go_x = x; go_y = y; go_d = dir; }
 /* ---------------------------------------------------------------- sprite sheets in video RAM */
 static void slot_load(u8 i) { sheet_t s; u8 id = M.sheets[i]; if (id == NONE || slot_now[i] == id) return; slot_now[i] = id; far_copy(BANK_TAB, &sheets[id], &s, sizeof(s)); if (i < 8) gdma(s.bank, (const u8 *)s.p, 0x8000+((u16)i << 8), 1, s.n); else gdma(s.bank, (const u8 *)s.p, 0x8800+((u16)(i-8) << 8), 0, s.n); }
-void slots_reload(void) BANKED { u8 i; gdma(R_OBJ2_BANK, R_OBJ2, 0x8B00, 0, R_OBJ2_N); for (i = 0; i < 16; i++) { slot_now[i] = NONE; slot_load(i); } }
+void slots_reload(void) BANKED { u8 i; hat_now = NONE; gdma(R_OBJ2_BANK, R_OBJ2, 0x8B00, 0, R_OBJ2_N); for (i = 0; i < 16; i++) { slot_now[i] = NONE; slot_load(i); } }
 /* first tile of a sheet; bit 0 set = video bank 1 */
 u8 slot_tile(u8 sheet) BANKED { u8 i; for (i = 0; i < 16; i++) if (M.sheets[i] == sheet) return i < 8 ? (i << 4) | 1 : 128+((i-8) << 4); return 0; }
 
@@ -77,7 +77,7 @@ static void sky_ask(void) {      /* open sky under the ground: half as fast as W
   b = (u8)(((y & 3) << 3) | (x & 7)); b = 0x4000+(b << 9)-(b << 6)+((u16)(y >> 3) << 4); x >>= 3;
   for (i = 0; i < 4; i++) { px_src[i] = b+(u16)x*112; x = (x+1) & 3; } px_want = 1;
 }
-static void px_ask(void) { u8 s = (u8)((camx+fl_bg) >> 1) & 63, k; if (s == px_s) return; px_s = s; k = (8-(s >> 3)) & 7; px_want = px_go = 0; px_bank = R_BACK_BANK+M.region; px_sh = 0x40 | ((s & 7) << 3) | (k >> 1); px_sl = k << 7; px_want = 1; }
+static void px_ask(void) { u8 s = (u8)((camx+fl_bg) >> 1) & 63, k; if (s == px_s) return; px_s = s; k = (8-(s >> 3)) & 7; px_want = px_go = 0; px_bank = T.sky; px_sh = 0x40 | ((s & 7) << 3) | (k >> 1); px_sl = k << 7; px_want = 1; }
 static void cam_to(u16 x, u16 y) {
   u16 t; CAM_SET(x, y)
   if (side) px_ask(); else if (T.sky) sky_ask();
@@ -142,7 +142,7 @@ void map_enter(u8 id, u8 x, u8 y, u8 dir) BANKED {
     far_copy(T.bank, (const u8 *)T.pals, bgp, 48); mt_from(T.bank, (const u8 *)T.mt);
   }
   for (i = 0; i < 16; i++) slot_load(i);
-  gdma(R_TOY_BANK, R_TOY+(side ? 192 : 0), 0x8E40, 1, 12);
+  gdma(R_TOY_BANK, R_TOY+(side ? 192 : 0), 0x8E40, 1, 12); if (hat_now != NONE) { gdma(R_OBJ2_BANK, R_OBJ2, 0x8B00, 0, R_OBJ2_N); hat_now = NONE; }
   for (n = 0; n < M.np; n++) { patch_get(n); if (!(pt.flag & 0x4000) && flag(pt.flag)) *(u8 *)(((u16)row_hi[pt.y] << 8) | (u8)(row_lo[pt.y]+pt.x)) = pt.m; }
   p_x = ((u16)x << 8)+128; p_y = ((u16)y << 8)+(side ? 255 : 192); p_dir = dir; pl_reset(); sd_reset(); if (FLYING) fly_reset(); safe_x = p_x; safe_y = p_y;
   if (M.nr) { room_no = room_find(x, y); if (room_no == NONE) room_no = 0; } else { room_no = NONE; R.x = R.y = 0; R.w = M.w; R.h = M.h; R.cond = R.fl = 0; R.flag = NOFLAG; }
@@ -161,7 +161,7 @@ void go_now(void) BANKED { if (go_map != NONE) map_enter(go_map, go_x, go_y, go_
 void pal_day(u16 *p) BANKED { far_copy(T.bank, (const u8 *)T.pals, p, 48); }
 /* ---------------------------------------------------------------- every frame */
 static void exits(u8 cx, u8 cy) {
-  u8 i; for (i = 0; i < M.nx; i++) { far_copy(M.bank, FAR(M.exits, i, 8), &ex, 8); if (cx >= ex.x && cy >= ex.y && cx < ex.x+ex.w && cy < ex.y+ex.h) { sfx(SFX_STEP); go(ex.map, ex.tx, ex.ty, ex.dir & 3); if (side && M.cond < 32 && (u8)(cx > in_x ? cx-in_x : in_x-cx) > 20) g.cleared[M.cond >> 4] |= (u16)1 << (M.cond & 15); return; } }
+  u8 i; for (i = 0; i < M.nx; i++) { far_copy(M.bank, FAR(M.exits, i, 8), &ex, 8); if (cx >= ex.x && cy >= ex.y && cx < ex.x+ex.w && cy < ex.y+ex.h) { sfx(SFX_STEP); go(ex.map, ex.tx, ex.ty, ex.dir & 3); if (side && M.cond && (u8)(cx > in_x ? cx-in_x : in_x-cx) > 20) { if (M.cond > 27) flag_on(FL_CHALK1+M.cond-28); else g.cleared[M.cond >> 4] |= (u16)1 << (M.cond & 15); } return; } }
 }
 void map_tick(void) BANKED {
   u8 k, cx = HI(p_x), cy = HI(p_y);

@@ -18,9 +18,26 @@ def look(*a):
         r = ask(*a, win=w)
         if all(x[0] for x in r[0]): break
     return r
+def chalk(cid, g, tools, dk, a, b):
+    """a chalk world only has to be run one way (both doors lead home). But wherever Wren can stand, one of the doors has to be within reach"""
+    f, _, e = look(g, tools, dk, (a[0]+1, a[1], 1), [b]); out = [] if f[0][0] else ['no way across: '+e]; W, H = len(g[0]), len(g); st = []
+    top = lambda x, y: y+1 < H and g[y][x] in '.*$o' and g[y+1][x] in '#=B?iC'
+    for y in range(1, H-1):
+        for x in range(1, W-1):
+            if top(x, y) and not (top(x-1, y) and top(x+1, y)): st.append((x, y))
+    r = []
+    for i in range(0, len(st), 190): r += ask(g, tools, dk, (a[0]+1, a[1], 1), st[i:i+190])[0]
+    good = [b]
+    for (x, y), (ok, t) in sorted(zip(st, r), reverse=True):      # from the far end backwards: it is enough to get to a place that is known to be good
+        if not ok: continue
+        l, n = max(0, x-24), min(W, x+34); near = sorted((q for q in good if q[0] < n-1), key=lambda q: abs(q[0]-x)+abs(q[1]-y))[:3]; crop = [q[l:n] for q in g]
+        if any(ask(crop, tools, dk, (x-l, y, 1), [(q[0]-l, q[1])])[0][0][0] for q in near) or any(look(g, tools, dk, (x, y, 1), [q])[0][0][0] for q in (b, a)): good.append((x, y))
+        else: out.append('stuck at %d %d' % (x, y))
+    return cid, f[0][1], out
 def check(cid, rows, tools, dk, ends):
     a, b = ends; pr = [(x, y) for y, r in enumerate(rows) for x, c in enumerate(r) if c in PRIZE]
     clear = [''.join('.' if (c == 'X' and tools & 4) or (c == 'W' and tools & 2) or c in 'LC' else ('i' if tools & 8 else '~') if c == '%' else c for c in r) for r in rows]
+    if isinstance(cid, int) and cid > 27: return chalk(cid, clear, tools, dk, a, b)
     f, _, e1 = look(clear, tools, dk, (a[0]+1, a[1], 1), [b]+pr); k, _, e2 = look(clear, tools, dk, (b[0]-1, b[1], -1), [a]); out = []
     if not f[0][0]: out.append('no way across: '+e1)
     if not k[0][0]: out.append('no way back: '+e2)

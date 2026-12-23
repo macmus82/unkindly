@@ -17,6 +17,7 @@ void pop_draw(void) BANKED {
 void combo_up(u16 x, u16 y, u8 n) BANKED {
   static const u8 pay[8] = { 0, 2, 5, 10, 20, 30, 50, 50 }; if (n > 8) n = 8; if (!n) return;
   sfx(SFX_N0+n-1); if (n < 2) return; pop(x, y, n-2);
+  if (HAT(H_PARTY)) { coins_add(pay[n-1]); shards(x, y, 4, 2+(tick & 3)); shards(x, y, 2, 6); }
   if (n == 8) { if (g.tins < g.tinmax) g.tins++; else coins_add(50); sfx(SFX_ONEUP); hud_dirty |= 1; return; }
   coins_add(pay[n-1]);
 }
@@ -47,7 +48,10 @@ static void kick_all(void) {      /* the star: whatever Wren runs into goes flyi
     if (joy_n < 8) joy_n++; combo_up(e->x, e->y-240, joy_n); shards(e->x, e->y-120, 6, 6); e->pad = 0; e->fl &= ~(EF_ARMOR | EF_SHIELD); e_hit(i, 250, 9); if (e->type) e_hit(i, 250, 9); sfx(SFX_KICK); hitstop = 2; shake = 4; return; }
 }
 /* once a frame, after Wren has moved */
+u8 p_still;
 void toys_tick(void) BANKED {
+  if (HAT(H_NIGHT) && !joy && p_st == PS_WALK && !p_fire && (side ? p_gnd : p_z <= 0)) { if (p_still < 40) { if (++p_still == 40) sfx(SFX_SNORE); } else if (!(tick & 63)) { fx(FX_LEAF, p_x+60, p_y-280); if (!(tick & 128)) sfx(SFX_SNORE); } } else p_still = 0;
+  if (HAT(H_LAMP) && dark && lit < 4) lit = 4;
   if (co_t) co_t--; if (side && p_st != PS_DEAD) sweep(64);
   if (psw_t) { if (!--psw_t) { sweep(84); mkind[C_BRICK] = K_BRICK; sfx(SFX_BUMP); } else if (!((u8)psw_t & (psw_t > 160 ? 31 : 15))) sfx(SFX_TOCK); }
   if (joy_t) {
@@ -59,7 +63,7 @@ static void put_n(u8 at, u8 v) { if (v > 99) { toast_b[at++] = '0'+v/100; v %= 1
 static void ring(void) {
   u16 f; u8 far = HI(E.x) > in_x ? HI(E.x)-in_x : in_x-HI(E.x);
   shards(E.x, E.y-120, 12, 6); shards(E.x, E.y-120, 8, 3); if (rung || far < 20) { sfx(SFX_TADA); return; }
-  rung = 1; sfx(SFX_CLEAR); g.cleared[M.cond >> 4] |= (u16)1 << (M.cond & 15); f = FL_STAR1+M.cond-1;
+  rung = 1; sfx(SFX_CLEAR); if (M.cond > 27) flag_set(FL_CHALK1+M.cond-28); else g.cleared[M.cond >> 4] |= (u16)1 << (M.cond & 15); f = FL_STAR1+M.cond-1;
   if (coin_all && coin_n >= coin_all && !flag(f)) { toast("EVERY COIN! A STAR!"); pop(p_x, p_y-320, POP_50); flag_set(f); coins_add(50); }
   else { toast("ALL CLEAR!    OF"); put_n(11, coin_n); put_n(17, coin_all); pop(p_x, p_y-320, POP_10); coins_add(10); }
 }

@@ -57,7 +57,7 @@ NAMES = ['NONE']+[f[0] for f in FOES]+['B_'+b[0] for b in BOSSES]+[o[0] for o in
 E = {n: i for i, n in enumerate(NAMES)}
 FIRST_STAY = E[STAYS[0][0]]
 # what a chest or a script can hand over
-ITEMS = ['NONE', 'KEY', 'BOLTS', 'TIN', 'CELL', 'CHIP', 'VOICE', 'CORE', 'GUN', 'TOOL', 'BIGKEY', 'SPARK', 'CONSENT', 'TINMAX', 'RELIC']
+ITEMS = ['NONE', 'KEY', 'BOLTS', 'TIN', 'CELL', 'CHIP', 'VOICE', 'CORE', 'GUN', 'TOOL', 'BIGKEY', 'SPARK', 'CONSENT', 'TINMAX', 'RELIC', 'HAT']
 I = {n: i for i, n in enumerate(ITEMS)}
 TOOLS = ['TETHER', 'FLARE', 'CHARGE', 'CRYO', 'GLIDE', 'ECHO', 'DASH', 'WRIT']
 GUNS = ['NAIL', 'SCATTER', 'STITCH', 'LANCE', 'LOBBER', 'ARC']

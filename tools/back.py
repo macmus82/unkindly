@@ -6,7 +6,7 @@ from px import enc
 W = 64
 PALS = {     # light, air, near, dark
  1: ('58a070', '183848', '205058', '0c2430'), 2: ('d8d8a0', '181838', '282858', '0c0c24'), 3: ('e87028', '381c20', '582c28', '200c14'), 4: ('a0d8d8', '386078', '4c7890', '284858'), 5: ('d8f0f8', '5888c0', '80b0e0', '4470a8'),
- 6: ('f8d048', '482058', '703070', '2c1040'), 7: ('b88840', '483020', '5c3c28', '301c14'), 8: ('c8c0a0', '283058', '404c80', '181c3c'), 9: ('38d8c8', '0c1028', '1c2448', '04061a')}
+ 6: ('f8d048', '482058', '703070', '2c1040'), 7: ('b88840', '483020', '5c3c28', '301c14'), 8: ('c8c0a0', '283058', '404c80', '181c3c'), 9: ('38d8c8', '0c1028', '1c2448', '04061a'), 10: ('50786c', '203830', '2a463c', '182c26')}
 class B:
     """a canvas that wraps round on every side"""
     def __init__(s): s.a = np.full((W, W), 1, np.int8)
@@ -93,7 +93,19 @@ def crown():        # everything anyone ever said, blinking
                 if r.random() < .34: b.dot(x+4+i*2, y+2+(i % 2), 0)
             if r.random() < .4: b.rect(x+13, y+3, 7, 1, 2)
     b.line(30, 0, 31, 30, 2); b.line(31, 30, 30, 63, 2); b.rect(61, 0, 1, 64, 2); return b
-DRAW = {1: orchard, 2: still, 3: works, 4: ward, 5: high, 6: carousel, 7: stacks, 8: court, 9: crown}
+def chalk():        # a blackboard: what was on it before shows through
+    b = B(); r = random.Random(3)
+    for y in (9, 27, 50): [b.dot(x, y+(x//9) % 2, 2) for x in range(64) if r.random() < .7]
+    for i in range(70): x, y = r.randrange(64), r.randrange(64); b.dots([(x, y), (x+1, y)], 2)
+    b.ring(14, 14, 7, 1, 0)      # the sun, and it smiles
+    for i in range(8): t = np.pi*i/4+.2; b.line(14+9*np.cos(t), 14+9*np.sin(t), 14+12*np.cos(t), 14+12*np.sin(t), 0)
+    b.dots([(12, 12), (16, 12), (11, 16), (12, 17), (13, 18), (14, 18), (15, 18), (16, 17), (17, 16)], 0)
+    for x, y, w in ((44, 12, 1), ): [b.dots([(x+int(c*np.cos(t)), y-int(4*np.sin(t))) for t in np.linspace(0, np.pi, 14)], 0) for c in (0,)]; [b.dots([(x+dx+int(round(5*np.cos(t))), y-int(round(4*np.sin(t)))) for t in np.linspace(0, np.pi, 16)], 0) for dx in (-8, 0, 8)]; b.rect(x-13, y+1, 27, 1, 0)      # a cloud
+    b.line(28, 52, 28, 42, 0); b.line(40, 52, 40, 42, 0); b.rect(28, 52, 13, 1, 0); b.line(26, 43, 34, 35, 0); b.line(42, 43, 34, 35, 0); b.rect(32, 47, 1, 5, 0); b.rect(36, 47, 1, 5, 0); b.rect(32, 46, 5, 1, 0); b.line(38, 38, 38, 34, 0); b.dots([(39, 32), (40, 31), (39, 30), (41, 29)], 0)      # a house, somebody is at home
+    b.ring(8, 38, 3, 1, 0); b.line(8, 41, 8, 48, 0); b.line(8, 48, 5, 53, 0); b.line(8, 48, 11, 53, 0); b.line(4, 43, 12, 43, 0); b.dots([(7, 37), (9, 37)], 0)      # who
+    b.dots([(56, 40), (55, 39), (54, 39), (53, 40), (53, 41), (54, 42), (55, 43), (56, 44), (57, 43), (58, 42), (59, 41), (59, 40), (58, 39), (57, 39)], 0)      # a heart
+    b.line(50, 60, 56, 60, 0); b.line(49, 57, 49, 60, 0); b.line(56, 57, 56, 60, 0); b.dots([(58, 56), (59, 56), (57, 56), (59, 57)], 0); b.line(50, 57, 57, 57, 0); return b
+DRAW = {1: orchard, 2: still, 3: works, 4: ward, 5: high, 6: carousel, 7: stacks, 8: court, 9: crown, 10: chalk}
 def picture(n): return np.clip(DRAW[n]().a, 0, 3)
 def data(n):
     p = picture(n); o = bytearray()

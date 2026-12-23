@@ -4,7 +4,7 @@
 #include "game.h"
 u8 p_no, no_cd, no_b, no_big, nerve, chain, chain_t, dim_t; static u16 chain_b;
 void no_press(void) BANKED { if (!no_cd && p_st != PS_DEAD && p_st != PS_FALL) p_no = CHIP(CH_BACK) ? 13 : 9; no_cd = 20; }
-void nerve_add(u8 n) BANKED { if (nk[NK_LOUD]) n <<= 1; nerve += n; if (nerve > NERVE) nerve = NERVE; hud_dirty |= 1; }
+void nerve_add(u8 n) BANKED { if (nk[NK_LOUD]) n <<= 1; if (HAT(H_WIG)) n <<= 1; nerve += n; if (nerve > NERVE) nerve = NERVE; hud_dirty |= 1; }
 static void said(void) {
   u8 i; if (nk[NK_RING]) { i = e_spawn(E_SHOCK, p_x, p_y, 2); if (i != NONE) EN(i)->t = 4; } if (CHIP(CH_OWL)) pl_heal(1);
   no_b = 34; if (p_no < 5) p_no = 5; if (p_inv < 14) p_inv = 14; hitstop = 5; p_heat = p_heat > 8 ? p_heat-8 : 0; if (p_over > 20) p_over = 20; if (g.nos < 9999) g.nos++; if (g.nos == 3) flag_set(FL_NO3); hud_dirty |= 1;
@@ -44,7 +44,7 @@ void no_tick(void) BANKED {
   if (no_big) refuse();
   if (dim_t && !--dim_t) pal_push(bg_lv, 8);
   if (nerve >= NERVE && !(tick & 7)) hud_dirty |= 1;
-  if (chain_t && !--chain_t) { if (chain >= 4) { static char m[] = "00 IN A ROW! +000"; u8 b; u16 v = (u16)chain*(NIGHT ? 3 : 3+M.lvl); if (v > 999) v = 999; coins_add(v); b = chain > 99 ? 99 : chain; m[0] = b > 9 ? '0'+b/10 : ' '; m[1] = '0'+b % 10; m[14] = '0'+v/100; v %= 100; m[15] = '0'+v/10; m[16] = '0'+v % 10; toast(m); sfx(SFX_COIN); } chain = 0; }
+  if (chain_t && !--chain_t) { if (chain >= 4) { static char m[] = "00 IN A ROW! +000"; u8 b; u16 v = (u16)chain*(NIGHT ? 3 : 3+M.lvl); if (HAT(H_PARTY)) v <<= 1; if (v > 999) v = 999; coins_add(v); b = chain > 99 ? 99 : chain; m[0] = b > 9 ? '0'+b/10 : ' '; m[1] = '0'+b % 10; m[14] = '0'+v/100; v %= 100; m[15] = '0'+v/10; m[16] = '0'+v % 10; toast(m); sfx(SFX_COIN); } chain = 0; }
 }
 /* ---------------------------------------------------------------- bits that fly off */
 #define MAXD 6

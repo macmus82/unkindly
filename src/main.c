@@ -148,7 +148,7 @@ static void job(gd_t *j, u8 bank, const u8 *src, u16 dst, u8 vbk, u8 n) NONBANKE
 /* source must be 16-byte aligned. Waits until everything is in place */
 void gdma(u8 bank, const u8 *src, u16 dst, u8 vbk, u16 blocks) NONBANKED { u8 n; while (blocks) { n = blocks > 48 ? 48 : (u8)blocks; job(&gj[1], bank, src, dst, vbk, n); src += (u16)n << 4; dst += (u16)n << 4; blocks -= n; } while (gj[1].n) vsync(); }
 u8 anim_dma(u8 bank, const u8 *src, u16 dst, u8 blocks) NONBANKED { if (gj[1].n) return 0; job(&gj[1], bank, src, dst, 1, blocks); return 1; }
-void hero_dma(u8 bank, const u8 *src, u16 dst, u8 blocks) NONBANKED { if (gj[0].n) return; job(&gj[0], bank, src, dst, 0, blocks); }
+u8 hero_dma(u8 bank, const u8 *src, u16 dst, u8 blocks) NONBANKED { if (gj[0].n) return 0; job(&gj[0], bank, src, dst, 0, blocks); return 1; }
 
 /* ---------------------------------------------------------------- sprites */
 static void oam_start(void) NONBANKED { oam_pg ^= 1; oam_p = (u8 *)((u16)oam_pg << 8); oam_n = 0; }

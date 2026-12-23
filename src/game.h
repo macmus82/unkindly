@@ -102,7 +102,7 @@ void vq_flush(void) NONBANKED;
 void gdma(u8 bank, const u8 *src, u16 dst, u8 vbk, u16 blocks) NONBANKED;
 u8 anim_dma(u8 bank, const u8 *src, u16 dst, u8 blocks) NONBANKED;      /* 0: something else is on its way, ask again */
 void mt_from(u8 bank, const u8 *p) NONBANKED;
-void hero_dma(u8 bank, const u8 *src, u16 dst, u8 blocks) NONBANKED;
+u8 hero_dma(u8 bank, const u8 *src, u16 dst, u8 blocks) NONBANKED;
 void frame_end(void) NONBANKED;
 void input(void) NONBANKED;
 void spr(u8 x, u8 y, u8 t, u8 a) NONBANKED;
@@ -148,6 +148,12 @@ void go(u8 map, u8 x, u8 y, u8 dir) BANKED; extern u8 go_map, go_x, go_y, go_d;
 /* player.c, side.c */
 void pl_reset(void) BANKED; void pl_update(void) BANKED; void pl_draw(void) BANKED; void pl_hurt(u8 dmg, u16 fx_, u16 fy_) BANKED; void pl_shots(void) BANKED; void pl_fire(void) BANKED; void pl_tool(void) BANKED; void pl_heal(u8 n) BANKED; void pl_recalc(void) BANKED;
 void sd_reset(void) BANKED; void pl_blast(u16 x, u16 y, u8 r, u8 dmg) BANKED; void pl_vent(void) BANKED; void sd_update(void) BANKED; void sd_plats(void) BANKED;
+/* Dot's hats: the one Wren is wearing is more[4], one more than its number */
+enum { H_PAPER, H_NIGHT, H_LAMP, H_NURSE, H_FROG, H_PARTY, H_TOP, H_WIG, H_BUNNY };
+#define hat_on g.more[4]
+#define HAT(n) (hat_on == (n)+1)
+#define ASLEEP (p_still > 39)      /* in the nightcap, standing quite still */
+extern u8 hat_now, p_still;
 extern u8 echo_x, echo_y, echo_t; extern u8 d_pow, d_guard;
 void pl_bat(u16 x, u16 y, u8 a) BANKED; extern i8 k_vx, k_vy;
 /* fly.c */

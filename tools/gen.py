@@ -3,7 +3,7 @@
 import sys, os, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
-import fonts, hero, things, foes, npcs, faces, ents, scr, bosses, pics, gen_music, world
+import fonts, hero, hats, things, foes, npcs, faces, ents, scr, bosses, pics, gen_music, world
 from px import rgb, enc, carr
 from tiles import skydata
 from pack import Pack, OUT
@@ -27,6 +27,7 @@ o, n = fonts.fontblock(); k, p = P.add(o); D('R_FONT_BANK', k); D('R_FONT', '((c
 D('CMAP', ','.join(map(str, fonts.cmap(blank))))
 o = fonts.vfont(); k, p = P.add(o); D('BANK_VFONT', k); D('VFONT', '((const u8 *)0x%X)' % p)
 o = faces.data(); k, p = P.add(o); D('BANK_FACES', k); D('FACES', '((const u8 *)0x%X)' % p)
+o = hats.data(); k, p = P.add(o); D('R_HAT_BANK', k); D('R_HAT', '((const u8 *)0x%X)' % p); D('NPC_DOT', npcs.NID['DOT']); D('HAT_PALS', ','.join(map(str, hats.PAL)))
 o = hero.data(); k, p = P.add(o); D('R_HERO_BANK', k); D('R_HERO', '((const u8 *)0x%X)' % p); [D(a, b) for a, b in hero.NAMES.items()]
 c5 = lambda c: (c[0] >> 3) | (c[1] >> 3) << 5 | (c[2] >> 3) << 10
 op = [c5(c) for pal in OB for c in pal]; hp = [rgb(h) for h in ('101830', '885020', 'e8a030', 'f8e8a0')]; o = b''.join(bytes([v & 255, v >> 8]) for v in op+hp); k, p = P.add(o); D('R_OPAL_BANK', k); D('R_OPAL', '((const u8 *)0x%X)' % p); D('R_HPAL', '((const u8 *)0x%X)' % (p+64))
@@ -43,7 +44,7 @@ for t in tsl:
     if n: print('  %s: %d tiles given back' % (t.name, n))
 tsrec = []; stat = []
 for t in tsl:
-    tl, nt, mt, kinds, und, pal, an = t.pack(); body = tl+mt+an+kinds+und+pal; k, p = P.add(body, t.name); q = p+len(tl); tsrec.append('{%d,%d,%d,%d,%d,%d,%d,%d,%d}' % (k, p, nt, q, q+2048+len(an), q+2048+len(an)+256, q+2048+len(an)+512, q+2048, {None: 0, 'cloud': 58, 'void': 60}[t.sky])); stat.append((t.name, len(t.tl), len(t.ml)))
+    tl, nt, mt, kinds, und, pal, an = t.pack(); body = tl+mt+an+kinds+und+pal; k, p = P.add(body, t.name); q = p+len(tl); tsrec.append('{%d,%d,%d,%d,%d,%d,%d,%d,%d}' % (k, p, nt, q, q+2048+len(an), q+2048+len(an)+256, q+2048+len(an)+512, q+2048, getattr(t, 'far_bank', 0) or {None: 0, 'cloud': 58, 'void': 60}[t.sky])); stat.append((t.name, len(t.tl), len(t.ml)))
 maprec = []; w16 = lambda v: bytes([v & 255, v >> 8])
 for M in MAPS.values():
     h, w = M.m.shape; cells = bytes(int(v) for v in M.m.ravel()); en = b''.join(bytes((e[0], e[1], e[2], e[3]))+w16(e[4])+w16(e[5])+w16(e[6]) for e in M.ents); ro = b''.join(bytes(r[:6])+w16(r[6]) for r in M.rooms)
@@ -56,9 +57,8 @@ for M in MAPS.values():
     assert i <= 11, (M.name, 'too many sprite sheets', M.sheets); assert len(M.ents) <= 255 and len(M.rooms) <= 64 and len(M.exits) < 60, (M.name, len(M.ents), len(M.rooms))
     maprec.append('{%d,%d,%d,%d,%s,%d,%d, %d,%d,%d,%d,%d, %d,%d,%d,%d, %d,%d,%d,%d,%d,{%s},"%s"}' % (M.mode, w & 255, h, tsid[M.ts.name], gen_music.MID(M.mus), M.dk, k, p, p1, p2, p3, p4, len(M.ents), len(M.rooms), len(M.exits), len(M.patches), M.region-1, M.dng, M.cond, M.lvl, (scr.ORDER.index(M.script)+1 if M.script else 0), ','.join(map(str, slots)), M.title))
 # ---- what slides behind the side stages: a bank each
-for r in range(1, 10):
-    k, p = P.add(back.data(r), 'back%d' % r, bank=48+r); assert p == 0x4000
-D('R_BACK_BANK', 49)
+for r in range(1, 11):
+    k, p = P.add(back.data(r), 'back%d' % r, bank=48+r if r < 10 else 80); assert p == 0x4000
 for st, b in (('cloud', 58), ('void', 60)):      # and what lies under the last two regions: two banks each
     for i, v in enumerate(skydata(st)): k, p = P.add(v, st+str(i), bank=b+i); assert p == 0x4000
 # ---- region maps for the menu: 64 tiles each, land in three greys
@@ -96,11 +96,11 @@ D('N_CHIPS', len(CHIPS)); sm = places.START; D('START_MAP', mids[sm[0]]); D('STA
 sid = lambda n: scr.ORDER.index(n)+1
 for n in ('REST',): D('SCR_'+n, sid('rest'))
 for n in ('KEY', 'TIN', 'CELL', 'CELL4', 'CORE', 'BIGKEY', 'TINMAX'): D('SCR_I_'+n, sid('i_'+n.lower()))
-for n, f in (('CHIP0', 'i_chip0'), ('VOICE0', 'i_voice0'), ('GUN0', 'i_gun0'), ('TOOL0', 'i_tool0'), ('CONSENT0', 'i_consent0'), ('RELIC0', 'i_relic0')): D('SCR_I_'+n, sid(f))
+for n, f in (('CHIP0', 'i_chip0'), ('VOICE0', 'i_voice0'), ('GUN0', 'i_gun0'), ('TOOL0', 'i_tool0'), ('CONSENT0', 'i_consent0'), ('RELIC0', 'i_relic0'), ('HAT0', 'i_hat0')): D('SCR_I_'+n, sid(f))
 D('FL_MOTH', world.flag('moth')); D('FL_TRAM8', world.flag('tram8'))
 for n in story.CFLAGS: D('FL_'+n.upper(), world.flag(n))
 for n in story.CSCR: D('SCR_'+n.upper(), sid(n))
-STARS = [world.flag('star%d' % i) for i in range(1, 28)]; assert STARS == list(range(STARS[0], STARS[0]+27)); D('FL_STAR1', STARS[0])
+for n, a, b in (('star', 1, 36), ('chalk', 1, 9), ('hat', 1, 9)): q = [world.flag('%s%d' % (n, i)) for i in range(a, b+1)]; assert q == list(range(q[0], q[0]+len(q))), n; D('FL_%s1' % n.upper(), q[0])
 D('CREDITS', ','.join('"%s"' % s for s in story.CREDITS)+',0')
 res = ['#ifndef RES_H', '#define RES_H', '#include "fmt.h"', '#include "names_snd.h"', '#define BANK_TAB 15', 'extern const map_t maps[]; extern const sheet_t sheets[], pics[]; extern const tset_t tsets[]; extern const etype_t etab[]; extern const far_t scripts[], quests[], files[]; extern const shop_t shops[][6]; extern const npc_t npcs[];']+H+['#endif']
 def put(fn, s):
@@ -115,7 +115,7 @@ put('npctab.c', '#include "game.h"\nconst npc_t npcs[] = {'+','.join('{%d,%d}' %
 st = lambda n, l: 'static const char *const %s[] = {%s};\n' % (n, ','.join('"%s"' % s for s in l)); up = lambda l: [s.upper().replace('"', "'") for s in l]
 from fieldmap import NAMES
 trams = [places.TRAMS.get(r, (0, 0, 0)) for r in range(1, 9)]
-put('text.h', st('regions', up(NAMES[i] for i in range(1, 10)))+st('gunn', up(g[0] for g in story.GUNTXT))+st('gund', up(g[1] for g in story.GUNTXT))+st('chipn', up(c[1] for c in CHIPS))+st('chipd', up(c[3] for c in CHIPS))+'static const uint8_t chipc[] = {%s};\n' % ','.join(str(c[2]) for c in CHIPS)+st('itemn', up(story.ITEMTXT[n][0] for n in ITEMS))+st('itemd', up(story.ITEMTXT[n][1] for n in ITEMS))+st('goals', up(g for _, g in story.GOALS))+'static const uint16_t goal_f[] = {%s};\n#define N_GOALS %d\n#define N_QUESTS %d\n' % (','.join(str(world.flag(f)) for f, _ in story.GOALS), len(story.GOALS), len(scr.QUESTS))+'static const uint8_t tram_m[] = {%s}, tram_x[] = {%s}, tram_y[] = {%s};\n' % tuple(','.join(str(mids.get('r%d' % (i+1), 0) if j == 0 else t[j-1]) for i, t in enumerate(trams)) for j in range(3)))
+put('text.h', st('regions', up(NAMES[i] for i in range(1, 10)))+st('gunn', up(g[0] for g in story.GUNTXT))+st('gund', up(g[1] for g in story.GUNTXT))+st('chipn', up(c[1] for c in CHIPS))+st('chipd', up(c[3] for c in CHIPS))+'static const uint8_t chipc[] = {%s};\n' % ','.join(str(c[2]) for c in CHIPS)+st('itemn', up(story.ITEMTXT[n][0] for n in ITEMS))+st('itemd', up(story.ITEMTXT[n][1] for n in ITEMS))+st('hatn', up(n for n, t in story.story_dot.HATS))+st('hatd', up(t for n, t in story.story_dot.HATS))+st('goals', up(g for _, g in story.GOALS))+'static const uint16_t goal_f[] = {%s};\n#define N_GOALS %d\n#define N_QUESTS %d\n' % (','.join(str(world.flag(f)) for f, _ in story.GOALS), len(story.GOALS), len(scr.QUESTS))+'static const uint8_t tram_m[] = {%s}, tram_x[] = {%s}, tram_y[] = {%s};\n' % tuple(','.join(str(mids.get('r%d' % (i+1), 0) if j == 0 else t[j-1]) for i, t in enumerate(trams)) for j in range(3)))
 assert len(scr.QUESTS) <= 48; assert len(npcs.NPCS) < 64
 assert list(MAPS)[:len(world.V1['maps'])] == world.V1['maps'] and sorted(scr.QID, key=scr.QID.get)[:len(world.V1['quests'])] == world.V1['quests'], 'a saved game would lose its way'
 import json; json.dump(dict(flags=world.FL, scripts=scr.ORDER, maps=list(MAPS), quests=scr.QID, seen=places.SEEN['count']), open(OUT+'/names.json', 'w'))

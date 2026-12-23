@@ -25,7 +25,9 @@ void obj_ai(void) BANKED {
       if (asked(22)) { if (!side) { if (adx > ady) E.dir = dx > 0 ? 3 : 2; else E.dir = dy > 0 ? 0 : 1; } else E.dir = dx > 0 ? 3 : 2; pend_scr = E.b | ((u16)E.c << 8); E.cool = 100; }
       if ((E.a & 64) && dist > 24) { if (E.t) { E.t--; k = E.c; e_walk(); E.c = k; } else if (!E.cool) { i = rnd() & 3; E.dir = i; E.t = 24; E.vx = i == 3 ? 7 : i == 2 ? -7 : 0; E.vy = i == 0 ? 7 : i == 1 ? -7 : 0; if (E.vx > 0 && HI(E.x) > E.kn+1) E.vx = -7, E.dir = 2; if (E.vx < 0 && HI(E.x) < E.kn-1) E.vx = 7, E.dir = 3; E.cool = 60+(rnd() & 63); } }
       if (E.cool) { if (!--E.cool && !(E.a & 64)) E.dir = 0; }
-      E.fr = E.dir == 1 ? 3 : E.dir == 0 ? ((ticks+(E.kn << 4)) & 32 ? 1 : 0) : 2; if (E.dir == 2) E.att |= 0x20; else E.att &= 0xDF; body(); break;
+      E.fr = E.dir == 1 ? 3 : E.dir == 0 ? ((ticks+(E.kn << 4)) & 32 ? 1 : 0) : 2; if (E.dir == 2) E.att |= 0x20; else E.att &= 0xDF; body();
+      if ((E.a & 63) == NPC_DOT) { i16 x = (i16)((E.x >> 4)-camx)+8, y = (i16)((E.y >> 4)-camy)-29; if (E.fr == 3) E.fr = 0; if (dist < 200) { spr_w(x, y, E.tile+12, (E.att & 8) | 4); spr_w(x+8, y, E.tile+14, (E.att & 8) | 4); } }      /* and the door she has drawn */
+      break;
     case E_SIGN: case E_TRAM: case E_REST: case E_CHEST:
       body();
       if (E.type == E_CHEST) { E.fr = E.st ? 1 : 0; if (!E.st && (side ? adx < 13 && ady < 18 && p_st != PS_DEAD : asked(18))) { E.st = 1; pend_item = E.b; pend_val = E.c; pend_flag = rec_flag(E.src); sfx(SFX_CHEST); } }

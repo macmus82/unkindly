@@ -12,6 +12,8 @@ def v1():
         elif l and l[0] != '#': k.extend(l.split())
     return o
 V1 = v1(); FL = {n: FBASE+i for i, n in enumerate(V1['flags'])}
+for _n, _k in (('star', 36), ('chalk', 9), ('hat', 9)):      # these are counted through by the engine
+    for _i in range(1, _k+1): FL.setdefault('%s%d' % (_n, _i), FBASE+len(FL))
 def flag(name):
     """every permanent fact in the game gets a number"""
     if name not in FL: FL[name] = FBASE+len(FL)

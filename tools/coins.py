@@ -5,7 +5,7 @@ import hashlib, json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); FILE = os.path.join(HERE, 'coins.json'); RULES = 5
 FOES = 'tzsurpxlengcyqGaENPF'
 def load(): return json.load(open(FILE)) if os.path.exists(FILE) else {}
-def key(rows, tools, dk, joy): return hashlib.sha1(repr((RULES, rows, tools, dk, joy)).encode()).hexdigest()[:16]
+def key(rows, tools, dk, joy, extra=()): return hashlib.sha1(repr((RULES, rows, tools, dk, joy)+((extra,) if extra else ())).encode()).hexdigest()[:16]
 def body(x, y): return x >> 8, (y-110) >> 8
 def ways(rows, tools, dk, start, targets):
     """the way to every target: [(x, y, 1 ground / 0 air / 2 ladder or line)] each five frames"""
@@ -41,13 +41,14 @@ def jumps(tr):
 def clear(rows, tools):
     """what is in the way but will be opened by the time somebody runs through"""
     return [''.join('.' if (c == 'X' and tools & 4) or (c == 'W' and tools & 2) or c in 'LC' else ('i' if tools & 8 else '~') if c == '%' else c for c in r) for r in rows]
-def lay(rows, tools, dk, ends, joy=False):
-    """-> dict: coins [(x, y)], joy (x, y) or None"""
+def lay(rows, tools, dk, ends, joy=False, extra=()):
+    """-> dict: coins [(x, y)], joy (x, y) or None. extra: coins somebody has thought about already"""
     a, b = ends; W, H = len(rows[0]), len(rows); cl = clear(rows, tools); pr = [(x, y) for y, r in enumerate(rows) for x, c in enumerate(r) if c in '*$']
     w = ways(cl, tools, dk, (a[0]+1, a[1], 1), [b]+pr); assert 0 in w; main = w[0]; got = {}
     free = lambda x, y: 1 < x < W-2 and 0 < y < H-1 and rows[y][x] == '.' and cl[y][x] == '.'
     def put(x, y, why): free(x, y) and got.setdefault((x, y), why)
     near = lambda x, y, r: any((x+i, y+j) in got for i in range(-r, r+1) for j in range(-2, 3))
+    for x, y in extra: put(x, y, 'own')
     def idle(j):
         """a hop on flat ground, over nothing: only the search's way of killing time"""
         (x0, y0), (x1, y1) = j[0], j[-1]; y0 = max(y0, y1); return all(y0+1 < H and rows[y0+1][x] in '#=B?iS' and rows[y0][x] in '.o*'+FOES for x in range(max(0, min(x0, x1)), min(W, max(x0, x1)+1)))
@@ -87,24 +88,24 @@ def lay(rows, tools, dk, ends, joy=False):
         r = ways(cl, tools, dk, (a[0]+1, a[1], 1), pts[i:i+190]); ok |= {pts[i+k] for k in r}
     return dict(coins=[list(q) for q in pts if q in ok], joy=list(star) if star else None, lost=len(pts)-len(ok))
 _all = None
-def of(cid, rows, tools, dk, ends, joy=False):
+def of(cid, rows, tools, dk, ends, joy=False, extra=()):
     global _all
     if _all is None: _all = load()
-    k = key(rows, tools, dk, joy); r = _all.get(str(cid))
+    k = key(rows, tools, dk, joy, extra); r = _all.get(str(cid))
     if not r or r['key'] != k:
         import prove
-        prove.compile(); r = dict(lay(rows, tools, dk, ends, joy), key=k); _all[str(cid)] = r; json.dump(_all, open(FILE, 'w'), separators=(',', ':'), sort_keys=True); print('coins for', cid, len(r['coins']), 'out of reach', r['lost'], flush=True)
+        prove.compile(); r = dict(lay(rows, tools, dk, ends, joy, extra), key=k); _all[str(cid)] = r; json.dump(_all, open(FILE, 'w'), separators=(',', ':'), sort_keys=True); print('coins for', cid, len(r['coins']), 'out of reach', r['lost'], flush=True)
     return r
 def warm(jobs):
-    """several stages at once. jobs: (cid, rows, tools, dk, ends, joy)"""
+    """several stages at once. jobs: (cid, rows, tools, dk, ends, joy, extra)"""
     global _all
     from concurrent.futures import ThreadPoolExecutor; import prove
     if _all is None: _all = load()
-    todo = [j for j in jobs if _all.get(str(j[0]), {}).get('key') != key(*j[1:4], j[5])]
+    todo = [j for j in jobs if _all.get(str(j[0]), {}).get('key') != key(*j[1:4], j[5], j[6])]
     if not todo: return
     prove.compile()
     with ThreadPoolExecutor(8) as ex:
-        for j, r in zip(todo, ex.map(lambda j: lay(*j[1:]), todo)): _all[str(j[0])] = dict(r, key=key(*j[1:4], j[5])); print('coins for', j[0], len(r['coins']), 'out of reach', r['lost'], flush=True)
+        for j, r in zip(todo, ex.map(lambda j: lay(*j[1:]), todo)): _all[str(j[0])] = dict(r, key=key(*j[1:4], j[5], j[6])); print('coins for', j[0], len(r['coins']), 'out of reach', r['lost'], flush=True)
     json.dump(_all, open(FILE, 'w'), separators=(',', ':'), sort_keys=True)
 if __name__ == '__main__':
     sys.path.insert(0, HERE); import build, story, places

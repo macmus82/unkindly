@@ -54,13 +54,16 @@ def shift(f, go=0):
         es = g.ents(); fo = [e for e in es if e['type'] < E['GLOVE'] and e['hp'] and not g.pb.memory[0xC400+32*e['i']+21] & 32]; b = next((e for e in es if TY[e['type']] in ['B_'+x for x in HN]), None)
         if outs and g.n-lastpic > 60*7: lastpic = g.n; ims.append(g.shot())
         if b and g.g16('boss_max'): g.fight_step(TY[b['type']][2:], es, b); continue
+        if os.environ.get('V') and g.n-t0 > 3600 and (g.n-t0)//600 != getattr(g, 'vv', 0): g.vv = (g.n-t0)//600; print((g.n-t0)//60, 'Wren', g.px, g.py, g.state(), [(TY[e['type']], int(e['x']), int(e['y']), e['hp'], list(g.pb.memory[0xC400+32*e['i']:0xC400+32*e['i']+32])) for e in es if e['type'] < E['GLOVE']], flush=True)
         px, py = g.px, g.py; it = [e for e in es if TY[e['type']] in ('HEART', 'COIN')]
         if fo:
             e = min(fo, key=lambda e: math.hypot(e['x']-px, e['y']-py)); hz = [(q['x'], q['y'], 26) for q in fo]
             sh = g.shots(); near = min((math.hypot(s[0]+s[2]*3/16-px, s[1]+s[3]*3/16-py+5) for s in sh), default=99)
             if near < 17 and not g.g('no_cd') and g.g('p_inv') < 2: g.run(1, ''); g.run(3, 'b'); g.run(1, ''); continue
             no_st = TY[e['type']] in ('SENTRY', 'GAZE', 'BOLTER', 'PRICKLE')
-            if g.g('p_over') and not no_st: g.step((e['x'], e['y']), stomp=True, hazards=[q for q in hz if (q[0], q[1]) != (e['x'], e['y'])])
+            tot = sum(q['hp'] for q in fo), len(fo)      # nothing gets through a shield in a corner: jump on it
+            if tot != getattr(g, 'tot', 0): g.tot = tot; g.tot_n = g.n
+            if (g.g('p_over') or (g.n-g.tot_n) % 900 > 420) and not no_st: g.step((e['x'], e['y']), stomp=True, hazards=[q for q in hz if math.hypot(q[0]-e['x'], q[1]-e['y']) > 14])
             else: g.step((e['x'], e['y']), hazards=hz, near=30, far=60)
         elif it and h < g.sv('hpmax'): e = min(it, key=lambda e: math.hypot(e['x']-px, e['y']-py)); g.step((e['x'], e['y']), goto=(e['x'], e['y']), shoot=False)
         else: g.step((160, 128), goto=(160, 128), shoot=False)

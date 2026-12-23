@@ -48,5 +48,5 @@ def button(i):
         for y in range(9, 4, -1):
             if rows[y+1][m-d] == '#' and all(rows[y-k][m-d+j] == '.' for k in range(4) for j in (-1, 0, 1)): return m-d, y
     raise SystemExit('c%d: no room for the button' % i)
-coins.warm([(i, *CONDS[i], i in JOY) for i in CONDS])
-for i in CONDS: toys(i, i in JOY, button(i))
+coins.warm([(i, *CONDS[i], i in JOY, ()) for i in CONDS])
+for i in CONDS: toys(i, i in JOY, [button(i)] if button(i) else [])

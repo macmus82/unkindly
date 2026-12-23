@@ -35,7 +35,7 @@ static u8 plat_under(u16 oy) {
   for (i = 0; i < MAXE; i++, e++) { if (e->type != E_PLAT || e->fr == NONE) continue; top = e->y-256; d = (i16)(p_x-e->x); if (d < -310 || d > 310) continue; if (p_y >= top && oy <= top+80) return i; }
   return NONE;
 }
-static void hurt_fall(void) { u8 h = 4; p_x = safe_x; p_y = safe_y; p_vx = p_vy = 0; p_st = PS_WALK; p_inv = 0; ride = NONE; pl_hurt(h, p_x, p_y); if (p_st == PS_HURT) p_st = PS_WALK; p_vy = 0; p_inv = p_st == PS_DEAD ? 0 : 90; p_gnd = 1; }
+static void hurt_fall(void) { u8 h = 4; p_x = safe_x; p_y = safe_y; p_vx = p_vy = 0; p_st = PS_WALK; p_inv = 0; ride = NONE; if (HAT(H_FROG)) sfx(SFX_FROG); else pl_hurt(h, p_x, p_y); if (p_st == PS_HURT) p_st = PS_WALK; p_vy = 0; p_inv = p_st == PS_DEAD ? 0 : 90; p_gnd = 1; }
 static void stomps(void) {
   u8 i, dx; i16 dy;
   for (i = 0; i < MAXE; i++) {
@@ -43,7 +43,7 @@ static void stomps(void) {
     dx = e_sx[i] > p_sx ? e_sx[i]-p_sx : p_sx-e_sx[i]; if (dx > EN(i)->w+6) continue;
     dy = (i16)(EN(i)->y-p_y); if (EN(i)->fl & EF_BOSS) dy -= (i16)EN(i)->w << 4; if (dy < 60 || dy > 290) continue;
     if (EN(i)->fl & EF_NOSTOMP) { pl_hurt(EN(i)->dmg, EN(i)->x, EN(i)->y); return; }
-    e_hit(i, 4+(g.lv >> 2)+(CHIP(CH_BOOTS) ? 4 : 0), 1); p_vy = (joy & J_A) ? -PH_JUMP : -48; pl_vent(); hitstop = 3; hopped(p_x, p_y-320); fx(FX_STAR, p_x, p_y); if (CHIP(CH_QUAKE)) pl_blast(p_x, p_y, 24, 4+(g.lv >> 1)); return;
+    e_hit(i, 4+(g.lv >> 2)+(CHIP(CH_BOOTS) ? 4 : 0), 1); p_vy = (joy & J_A) ? -PH_JUMP : -48; if (HAT(H_PAPER)) p_vy -= 22; pl_vent(); hitstop = 3; hopped(p_x, p_y-320); fx(FX_STAR, p_x, p_y); if (CHIP(CH_QUAKE)) pl_blast(p_x, p_y, 24, 4+(g.lv >> 1)); return;
   }
 }
 static void head(u16 y) {      /* something overhead was hit */
@@ -79,7 +79,7 @@ void sd_update(void) BANKED {
   u8 k, d, mx, i; i8 w = 0, tgt;
   pl_common(); if (jb) jb--; if (coy) coy--;
   p_sx = (u8)((p_x >> 4)-camx); p_sy = (u8)((p_y >> 4)-camy);
-  if (AUTO) { if (camx > auto_x) auto_x = camx; if (tick & 1) auto_x++; if (auto_x > (M.w ? (u16)M.w << 4 : 4096)-160) auto_x = (M.w ? (u16)M.w << 4 : 4096)-160; if ((p_x >> 4) < auto_x+6) { p_x = (auto_x+6) << 4; if (wall(p_x+80, p_y-100)) { pl_hurt(99, p_x, p_y); } } }
+  if (AUTO) { if (camx > auto_x) auto_x = camx; if ((tick & 1) || M.cond > 27) auto_x++; if (auto_x > (M.w ? (u16)M.w << 4 : 4096)-160) auto_x = (M.w ? (u16)M.w << 4 : 4096)-160; if ((p_x >> 4) < auto_x+6) { p_x = (auto_x+6) << 4; if (wall(p_x+80, p_y-100)) { pl_hurt(99, p_x, p_y); } } }
   if (p_st == PS_DEAD) { p_t++; return; }
   if (p_st == PS_HOOK) { pl_hook(); return; }
   if (p_st == PS_DASH) { p_vx = (i8)(COS(dash_n)*9 >> 3); p_vy = 0; if (p_vx == 0) p_vx = p_dir == 3 ? 72 : -72; i = p_vx > 0 ? 16 : 0; step_x(p_vx); k = kind_at(p_x, p_y-100);
@@ -94,7 +94,7 @@ void sd_update(void) BANKED {
     return; }
   if (p_st == PS_HURT) { if (k_vx) step_x(k_vx > 0 ? 20 : -20); if (p_vy < 60) p_vy += 4; if (fall_step()) { p_gnd = 1; p_vy = 0; } if (p_st == PS_HURT && !--p_t) { p_st = PS_WALK; k_vx = 0; p_vx = 0; } return; }
   /* legs */
-  d = joy & 15; mx = p_slow ? 14 : run_t >= PH_RUNUP ? PH_RUN+(CHIP(CH_BOOTSP) ? 3 : 0) : PH_WALK; k = p_gnd ? kind_at(p_x, p_y+16) : 0;
+  d = joy & 15; mx = p_slow ? 14 : run_t >= PH_RUNUP ? PH_RUN+(CHIP(CH_BOOTSP) ? 3 : 0)+(HAT(H_BUNNY) ? 3 : 0) : PH_WALK; k = p_gnd ? kind_at(p_x, p_y+16) : 0;
   tgt = (d & J_RIGHT) ? (i8)mx : (d & J_LEFT) ? -(i8)mx : 0;
   if (tgt) { if (run_t < 255) run_t++; if (tgt > 0 ? p_vx < 0 : p_vx > 0) run_t = 0; if (!((joy & J_B) && 0)) p_dir = tgt > 0 ? 3 : 2; if (++step_t >= (run_t > PH_RUNUP ? 4 : 6)) { step_t = 0; p_walk = (p_walk+1) & 3; } } else { run_t = 0; if (p_gnd) p_walk = 0; }
   if (k == K_ICE || k == K_FROZEN) { if (tick & 1) { if (p_vx < tgt) p_vx++; else if (p_vx > tgt) p_vx--; } }

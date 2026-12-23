@@ -100,7 +100,8 @@ static void look_far(void) {      /* somebody else is more interesting: an echo,
   dx = x; dy = y; m = mag(x); n = mag(y); adx = m; ady = n;
   if (m < n) { u8 q = m; m = n; n = q; } n >>= 1; m += n; dist = m < n ? 255 : m;
 }
-#define LOOK() { if ((E.fl & EF_ALLY) || (echo_t && !side)) look_far(); else look_me(); }
+static void look_no(void) { look_me(); dx = dx < 0 ? 200 : -200; dy = 0; adx = 200; ady = 0; dist = 255; }      /* she is asleep, poor thing: they tiptoe away */
+#define LOOK() { if (ASLEEP && !(E.fl & (EF_ALLY | EF_BOSS))) look_no(); else if ((E.fl & EF_ALLY) || (echo_t && !side)) look_far(); else look_me(); }
 void look(void) BANKED { LOOK() }
 static void touch(void) {
   u8 ax, ay; if (E.fl & (EF_NOHIT | EF_ALLY) || E.stun) return;

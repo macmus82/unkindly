@@ -6,6 +6,16 @@ static const u8 gun_t0[8] = { 0, 2, 4, 2, 0, 6, 8, 6 }, gun_a[8] = { 0, 0, 0, 0x
 /* three specks that run from Wren the way Moth is pointing */
 static void specks(void) { u8 i, r; for (i = 0; i < 3; i++) { r = (u8)((tick >> 1)+(i << 2)+(i << 3)) % 36; if (r > 5) spr_w((i16)((p_x >> 4)-camx)-4+(i16)((i16)way_cx*r >> 6), (i16)((p_y >> 4)-camy)-16+(i16)((i16)way_cy*r >> 6), T_DOT, 6); } }
 static const u8 wk[4] = { 0, 1, 0, 2 };
+/* a hat sits on top of everything, hops with every step and lifts when she falls. Its picture goes where a thing that this kind of map never has would be */
+u8 hat_now = NONE; static u8 lift; static const u8 hat_pal[9] = { HAT_PALS };
+static void hat(i16 x, i16 y, u8 f, u8 a) {
+  u8 k = 0, t = side ? T_BLOCK : T_PLAT, p = hat_pal[hat_on-1];
+  if (f == HF_LIE) { x -= 11; y += 7; a = 0; } else if (f == HF_CLIMB || f == HF_JUMPU || (f >= HF_U && f < HF_S)) k = 1; else if ((f >= HF_S && f < HF_JUMPD) || f == HF_JUMPS) k = 2;
+  if (f == HF_HOLD || f == HF_D+1 || f == HF_D+2 || f == HF_U+1 || f == HF_U+2 || f == HF_S+1 || f == HF_S+2) y--;
+  if (side ? !p_gnd && p_vy > 14 : p_vz < -6 && p_z > 0) { if (lift < 5) lift++; } else lift = 0; y -= lift;
+  k += (u8)(hat_on-1)*3; if (k != hat_now) { if (hero_dma(R_HAT_BANK, R_HAT+((u16)k << 6), 0x8000+((u16)t << 4), 4)) hat_now = k; if (hat_now == NONE || (u8)(hat_now-k+2) > 4) return; }
+  if (a) { spr_w(x, y, t+2, p | a); spr_w(x+8, y, t, p | a); } else { spr_w(x, y, t, p); spr_w(x+8, y, t+2, p); }
+}
 void pl_draw(void) BANKED {
   i16 x = (i16)((p_x >> 4)-camx), y = (i16)((p_y >> 4)-camy), z = p_z > 0 ? p_z >> 4 : 0; u8 f, a = 0, i, n;
   p_sx = (u8)x; p_sy = (u8)y;
@@ -19,9 +29,9 @@ void pl_draw(void) BANKED {
   else if (z > 2 && !p_base) f = p_dir == 0 ? HF_JUMPD : p_dir == 1 ? HF_JUMPU : HF_JUMPS;
   else f = (p_dir == 0 ? HF_D : p_dir == 1 ? HF_U : HF_S)+wk[p_walk];
   if (p_dir == 2 && p_st != PS_CLIMB && f != HF_D && f != HF_U) a = 0x20;
-  if (f != fr_now) { fr_now = f; hero_dma(R_HERO_BANK, R_HERO+((u16)f << 7), 0x8000, 8); }
+  if (f != fr_now && hero_dma(R_HERO_BANK, R_HERO+((u16)f << 7), 0x8000, 8)) fr_now = f;
   if (p_inv & 4 && p_st != PS_DEAD) goto gun;
-  x -= 8; y -= 13+z;
+  x -= 8; y -= 13+z; if (hat_on) hat(x, y-8, f, a);
   if (p_fire && (p_aim == 6 || p_aim == 5 || p_aim == 7)) ; else if (p_fire) spr_w(x+8+gun_x[p_aim], y+13+gun_y[p_aim], T_GUN+gun_t0[p_aim], gun_a[p_aim] | 4);
   if (a) { spr_w(x, y, 6, 1 | a); spr_w(x+8, y, 4, 1 | a); spr_w(x, y, 2, a); spr_w(x+8, y, 0, a); }
   else { spr_w(x, y, 4, 1); spr_w(x+8, y, 6, 1); spr_w(x, y, 0, 0); spr_w(x+8, y, 2, 0); }

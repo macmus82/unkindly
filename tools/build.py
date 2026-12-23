@@ -209,17 +209,18 @@ def brick():
 class Side(TS):
     room = 112
     def __init__(s, n):
-        a = ST[n]; hx = lambda h, k: ''.join('%02x' % max(0, min(255, int(int(h[i:i+2], 16)*k))) for i in (0, 2, 4)); g = a['pals']; air = {1: '183848', 2: '181838', 3: '381c20', 4: '386078', 5: '5888c0', 6: '482058', 7: '483020', 8: '283058', 9: '0c1028'}[n]; s.n = n; s.air = air
-        body = {1: ('a0d850', '806038', '302018'), 2: ('98a8d8', '485890', '10143c'), 3: ('e8a860', '885038', '200c10'), 4: ('f8f8f8', '88b0c8', '204058'), 5: ('c0e890', '907860', '302838'), 6: ('f8d858', 'c84878', '300c38'), 7: ('f0d8a0', '906038', '201008'), 8: ('f8f0d0', '7880b0', '14183c'), 9: ('70f0e0', '384880', '04081c')}[n]
+        a = ST[n if n < 10 else 1]; hx = lambda h, k: ''.join('%02x' % max(0, min(255, int(int(h[i:i+2], 16)*k))) for i in (0, 2, 4)); g = a['pals']; air = {1: '183848', 2: '181838', 3: '381c20', 4: '386078', 5: '5888c0', 6: '482058', 7: '483020', 8: '283058', 9: '0c1028', 10: '203830'}[n]; s.n = n; s.air = air
+        body = {1: ('a0d850', '806038', '302018'), 2: ('98a8d8', '485890', '10143c'), 3: ('e8a860', '885038', '200c10'), 4: ('f8f8f8', '88b0c8', '204058'), 5: ('c0e890', '907860', '302838'), 6: ('f8d858', 'c84878', '300c38'), 7: ('f0d8a0', '906038', '201008'), 8: ('f8f0d0', '7880b0', '14183c'), 9: ('70f0e0', '384880', '04081c'), 10: ('88b0a0', '2c4c40', 'f0f0e0')}[n]
         TS.__init__(s, 'side%d' % n, [list(back.PALS[n]), [body[0], air, body[1], body[2]], [g[2][0], air, g[2][2], g[2][3]], ['f8e8b8', air, 'b87840', '381c10'], ['f8f0a0', air, 'e8a830', '602808'], ['f8f8f8', air, '98a0b8', '202038']])
+        if n == 10: s.pals[2] = ['b0d8f8', air, '5088b8', 'e8f8f8']; s.pals[3] = ['f8e8a0', air, 'e09050', 'f8d8b0']; s.pals[5] = ['f8f8f8', air, 'f08098', 'f8f8f8']
         for f in range(4):
             l = liqf(a['liq'] if a['liq'] in ('lava', 'water', 'ink') else 'water', f)
             for i in range(4): s.anim[i][f] = l[(i >> 1)*8:(i >> 1)*8+8, (i & 1)*8:(i & 1)*8+8]; s.anim[4+i][f] = beltf(f, i)
         for i in range(16): s.raw([s.far(i & 3, i >> 2, q) for q in range(4)], 'FLOOR')      # cells 0-15: the picture behind, by place. A hole in the map is filled the same way (set_cell)
         co = [coin(f) for f in range(4)]; br = brick(); cut = lambda a, i: a[(i >> 1)*8:(i >> 1)*8+8, (i & 1)*8:(i & 1)*8+8]
         s.gold = [[cut(co[f], i) for f in range(4)] for i in range(4)]+[[cut(br, i)]*4+[cut(co[f], i) for f in range(4)] for i in range(4)]
-        s.plain = 0; s.lava = a['liq'] == 'lava'; assert s.raw([(-9-i, 4) for i in range(4)], 'COIN', 0) == 16 and s.raw([(-13-i, 4) for i in range(4)], 'BRICK', 0) == 17      # the engine knows these two by number
-        s.body = {1: 'dirt', 2: 'tile', 3: 'brick', 4: 'tile', 5: 'rock', 6: 'check', 7: 'book', 8: 'tile', 9: 'wire'}[n]
+        s.far_bank = 48+n if n < 10 else 80; s.plain = 0; s.lava = a['liq'] == 'lava'; assert s.raw([(-9-i, 4) for i in range(4)], 'COIN', 0) == 16 and s.raw([(-13-i, 4) for i in range(4)], 'BRICK', 0) == 17      # the engine knows these two by number
+        s.body = {1: 'dirt', 2: 'tile', 3: 'brick', 4: 'tile', 5: 'rock', 6: 'check', 7: 'book', 8: 'tile', 9: 'wire', 10: 'chalk'}[n]
     @staticmethod
     def far(cx, cy, q): return -100-((cx*2+(q & 1))*8+cy*2+(q >> 1)), 0
     def bg(s, x, y, h): return (y & 3) << 2 | (x & 3)
@@ -239,6 +240,7 @@ class Side(TS):
         elif s.body == 'check': b[0:8, 0:8] = 3; b[8:, 8:] = 3
         elif s.body == 'book': b[3::4] = 3; b[:, 7] = 3; b[1, 1:6] = 0; b[9, 9:14] = 0
         elif s.body == 'wire': b[:] = 3; b[4, :] = 2; b[4:12, 6] = 2; b[11, 6:] = 2; b[3:6, 5:8] = 0
+        elif s.body == 'chalk': yy, xx = np.mgrid[0:16, 0:16]; b = np.where((xx+yy) % 8 == 0, 0, 2); b[(yy*7+xx*3) % 11 == 0] = 2; a = np.where(m, b, 1); a[m & (d < 1.5)] = 3; return s.cell(a, 1, 'WALL')      # a white line round it, and scribbled full
         a = np.where(m, b, 1); a[m & (d < 1.5)] = 3
         if not nb[0][1]: yy = np.mgrid[0:16, 0:16][0]; a[m & (yy >= 1) & (yy < 4) & (d >= 1.5)] = 0; a[4][m[4]] = 3
         return s.cell(a, 1, 'WALL')
@@ -289,23 +291,24 @@ def sset(n):
 SK = {'=': 'thru', '^': 'spike', 'w': 'spiked', 'B': 'brick', '?': 'qblock', 'S': 'spring', 'i': 'ice', 'C': 'crate', 'Y': 'glass', 'X': 'crack', 'W': 'web', 'Q': 'post', 'L': 'lock', '<': 'beltl', '>': 'beltr', 'A': 'arrow'}
 SE = {'*': 'SPARK', 'm': 'PLAT 0 64', 'M': 'PLAT 0 96', 'v': 'PLAT 1 56', 'f': 'PLAT 2', 'b': 'BLADE 0 6', 'd': 'BLADE 1 6', 'j': 'JET 0 0', 'J': 'JET 1 4', 'o': 'COIN', 'h': 'HEART', 'k': 'KEY',
       't': 'TENDER', 'z': 'BUZZER', 's': 'SENTRY', 'u': 'USHER', 'r': 'ROLLER', 'p': 'SPITTER', 'x': 'TICK', 'l': 'LULLER', 'e': 'WELDER', 'n': 'NURSE', 'g': 'DOSE', 'c': 'BOLTER', 'y': 'JACK', 'q': 'INDEXER', 'G': 'GAVEL', 'a': 'BAILIFF', 'E': 'GAZE', 'H': None, 'N': 'HOPPER', 'P': 'PRICKLE', '(': 'CANNON 0', ')': 'CANNON 1', 'T': 'PISTON', 'F': 'LEAPER'}
-def toys(cid, joy=False, button=None):
+def toys(cid, joy=False, button=(), extra=(), stars=()):
     """coins along the proved way through (tools/coins.py), a bell at both ends, maybe the star, maybe the button that turns bricks into coins"""
     import coins
-    rows, tools, dk, ends = CONDS[cid]; M = MAPS['c%d' % cid]; r = coins.of(cid, rows, tools, dk, ends, joy)
+    rows, tools, dk, ends = CONDS[cid]; M = MAPS['c%d' % cid]; r = coins.of(cid, rows, tools, dk, ends, joy, tuple(extra))
     for x, y in r['coins']: assert rows[y][x] == '.'; M.m[y, x] = 16
     for (x, y), d in zip(ends, (1, -1)):
         for i in range(5): M.m[y-i, x+3*d] = M.ts.place(M.ts.spec('pole' if i < 4 else 'polet' if d < 0 else 'poletr'), x+3*d, y-i)
         M.m[y-4, x+4*d] = M.ts.place(M.ts.spec('arml' if d < 0 else 'armr'), x+4*d, y-4); M.ent(x+4*d, y-3, 'BELL')
     if r['joy']: M.ent(*r['joy'], 'JOY')
-    if button: assert rows[button[1]][button[0]] == '.' and rows[button[1]+1][button[0]] in '#=', (cid, button); M.m[button[1], button[0]] = M.ts.bg(*button, 0); M.ent(*button, 'PSW')
+    for x, y in stars: M.m[y, x] = M.ts.bg(x, y, 0); M.ent(x, y, 'JOY')
+    for x, y in button: assert rows[y][x] == '.' and rows[y+1][x] in '#=', (cid, x, y); M.m[y, x] = M.ts.bg(x, y, 0); M.ent(x, y, 'PSW')
 CONDS = {}      # id -> (rows, tools Wren has by then, wind and dark bits, ends), for tools/prove.py
 TOOLS_AT = {1: 0, 2: 1, 3: 3, 4: 7, 5: 15, 6: 31, 7: 63, 8: 127, 9: 255}
-def conduit(cid, n, rows, dk=0, lvl=0, tools=None, mus='CONDUIT', title='', chest=None):
+def conduit(cid, n, rows, dk=0, lvl=0, tools=None, mus='CONDUIT', title='', chest=None, region=None):
     """rows: text, all the same length. H ladder, # ground, ~ water; the left and right edge open where the row above the ground is free"""
     ts = sset(n); H = len(rows); W = len(rows[0]); assert W <= 256 and H <= 16 and all(len(r) == W for r in rows), (cid, W, H, set(map(len, rows))); m = np.zeros((H, W), int)
     solid = lambda y, x: not (0 <= x < W) or y >= H or (y >= 0 and rows[y][x] == '#')
-    M = Map('c%d' % cid, 'SIDE', ts, m, n, mus, title, cond=cid, lvl=lvl, dk=dk)
+    M = Map('c%d' % cid, 'SIDE', ts, m, region or n, mus, title, cond=cid, lvl=lvl, dk=dk)
     for y in range(H):
         for x in range(W):
             c = rows[y][x]; m[y, x] = ts.bg(x, y, H)

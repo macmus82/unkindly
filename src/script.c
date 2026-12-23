@@ -90,7 +90,8 @@ void script_run(u16 id) BANKED {
       case 32: g.bolts += rd16(); if (g.bolts > 9999) g.bolts = 9999; hud_dirty = 1; sfx(SFX_COIN); break;
       case 33: gain_xp(rd()); break;
       case 34: box_close(); break;
-      case 35: a = rd(); if (box_on) box_close(); night_go(a); break;
+      case 36: a = rd(); q = (const u8 *)rd16(); if (hat_on == a+1) pc = q; break;      /* people notice a hat */
+    case 35: a = rd(); if (box_on) box_close(); night_go(a); break;
     }
   }
 }
@@ -111,6 +112,7 @@ void item_get(u8 k, u8 v) BANKED {
     case I_CONSENT: g.consents++; s = SCR_I_CONSENT0+v; break;
     case I_TINMAX: if (g.tinmax < 9) g.tinmax++; g.tins = g.tinmax; s = SCR_I_TINMAX; break;
     case I_RELIC: s = SCR_I_RELIC0+v; break;
+    case I_HAT: flag_set(FL_HAT1+v); g.more[4] = v+1; s = SCR_I_HAT0+v; break;
   }
   sfx(big ? SFX_GET : SFX_ITEM); p_fr = HF_HOLD; hud_dirty = 2; for (i = 0; i < 20; i++) world_frame(); if (s) script_run(s); p_fr = 0;
 }

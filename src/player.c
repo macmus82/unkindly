@@ -16,7 +16,7 @@ static const i8 d8x[8] = { 1, 1, 0, -1, -1, -1, 0, 1 }, d8y[8] = { 0, 1, 1, 1, 0
 
 void pl_recalc(void) BANKED { d_pow = 8+(g.lv >> 1)+(CHIP(CH_SHARP) ? 2 : 0)+(CHIP(CH_EDGE) && g.hp <= (g.hpmax >> 2) ? 5 : 0); d_guard = CHIP(CH_PLATE) ? 1 : 0; }
 void pl_reset(void) BANKED { u8 i; p_z = p_vz = 0; p_vx = p_vy = 0; p_st = PS_WALK; p_t = 0; p_inv = 40; p_base = 0; p_fire = 0; p_near = 0; hs = 0; p_heat = 0; p_over = 0; p_cold = 0; p_slow = 0; p_gnd = 1; cd = tcd = 0; echo_t = 0; k_vx = k_vy = 0; fr_now = NONE; p_hold = 0; jbuf = 0; for (i = 0; i < MAXB; i++) b_t[i] = 0; for (i = 0; i < 6; i++) fz_n[i] = 0; p_aim = face_aim[p_dir]; }
-void pl_heal(u8 n) BANKED { g.hp += n; if (g.hp > g.hpmax) g.hp = g.hpmax; hud_dirty = 1; pl_recalc(); }
+void pl_heal(u8 n) BANKED { if (HAT(H_NURSE)) n <<= 1; g.hp += n; if (g.hp > g.hpmax) g.hp = g.hpmax; hud_dirty = 1; pl_recalc(); }
 /* that would have been the end, but something says otherwise */
 static u8 spared(void) {
   if (CHIP(CH_SECOND) && !(p_hold & 128)) { p_hold |= 128; g.hp = 1; toast("SECOND WIND!"); return 1; }
@@ -235,7 +235,7 @@ void pl_hook(void) BANKED { hook(); }
 void pl_vent(void) BANKED { vent(); }
 
 /* ---------------------------------------------------------------- walking, seen from above */
-static void respawn(void) { p_x = safe_x; p_y = safe_y; p_z = 0; p_vz = 0; p_st = PS_WALK; p_inv = 0; p_vx = p_vy = 0; if (g.hp > 2) { u8 s = d_guard; d_guard = 0; g.hp -= 2; d_guard = s; p_inv = 70; sfx(SFX_HURT); hud_dirty = 1; } else { p_inv = 0; if (god) p_inv = 60; else if (spared()) p_inv = 70; else { g.hp = 0; p_st = PS_DEAD; p_t = 0; sfx(SFX_DIE); music(0); } hud_dirty = 1; } }
+static void respawn(void) { p_x = safe_x; p_y = safe_y; p_z = 0; p_vz = 0; p_st = PS_WALK; p_inv = 0; p_vx = p_vy = 0; if (HAT(H_FROG)) { p_inv = 70; sfx(SFX_FROG); } else if (g.hp > 2) { u8 s = d_guard; d_guard = 0; g.hp -= 2; d_guard = s; p_inv = 70; sfx(SFX_HURT); hud_dirty = 1; } else { p_inv = 0; if (god) p_inv = 60; else if (spared()) p_inv = 70; else { g.hp = 0; p_st = PS_DEAD; p_t = 0; sfx(SFX_DIE); music(0); } hud_dirty = 1; } }
 static void stomps(void) {
   u8 i, dx, dy;
   for (i = 0; i < MAXE; i++) {
@@ -243,7 +243,7 @@ static void stomps(void) {
     dx = e_sx[i] > p_sx ? e_sx[i]-p_sx : p_sx-e_sx[i]; dy = (u8)(p_sy+(EN(i)->z > 0 ? 0 : 0)); { u8 ey = (u8)((EN(i)->y >> 4)-camy); dy = ey > p_sy ? ey-p_sy : p_sy-ey; }
     if (dx > EN(i)->w+6 || dy > EN(i)->w+5 || p_z > (EN(i)->z > 0 ? EN(i)->z : 0)+230) continue;
     if (EN(i)->fl & EF_NOSTOMP) { pl_hurt(EN(i)->dmg, EN(i)->x, EN(i)->y); return; }
-    dx = 3+(g.lv >> 2)+(CHIP(CH_BOOTS) ? 4 : 0); if (nk[NK_BOOT]) dx <<= nk[NK_BOOT]; e_hit(i, dx, 1); p_vz = (joy & J_A) ? 38 : 28; vent(); hitstop = 4; hopped(p_x, p_y-(u16)p_z-160); fx(FX_STAR, p_x, p_y-(u16)p_z); if (CHIP(CH_QUAKE)) pl_blast(p_x, p_y, 26, 4+(g.lv >> 1)); return;
+    dx = 3+(g.lv >> 2)+(CHIP(CH_BOOTS) ? 4 : 0); if (nk[NK_BOOT]) dx <<= nk[NK_BOOT]; e_hit(i, dx, 1); p_vz = (joy & J_A) ? 38 : 28; if (HAT(H_PAPER)) p_vz += 9; vent(); hitstop = 4; hopped(p_x, p_y-(u16)p_z-160); fx(FX_STAR, p_x, p_y-(u16)p_z); if (CHIP(CH_QUAKE)) pl_blast(p_x, p_y, 26, 4+(g.lv >> 1)); return;
   }
 }
 void pl_update(void) BANKED {
@@ -264,7 +264,7 @@ void pl_update(void) BANKED {
   }
   if (p_st == PS_HURT) { if (k_vx) move_x(k_vx); if (k_vy) move_y(k_vy); if (!--p_t) { p_st = PS_WALK; k_vx = k_vy = 0; } }
   else {
-    d = dir_of[joy & 15]; sp = p_slow ? 10 : CHIP(CH_BOOTSP) ? 24 : 20;
+    d = dir_of[joy & 15]; sp = p_slow ? 10 : CHIP(CH_BOOTSP) ? 24 : 20; if (HAT(H_BUNNY)) sp += 4;
     if (d != NONE) {
       if (d & 1) sp = sp-(sp >> 2)-(sp > 20 ? 1 : 0); ax = d8x[d]*sp; ay = d8y[d]*sp;
       if (!(joy & J_B) && !p_fire) { if (!(d & 1)) p_dir = d == 0 ? 3 : d == 2 ? 0 : d == 4 ? 2 : 1; else if (d8x[d] > 0 ? p_dir == 2 : p_dir == 3) p_dir ^= 1; else if (d8y[d] > 0 ? p_dir == 1 : p_dir == 0) p_dir ^= 1; p_aim = d; }

@@ -36,14 +36,17 @@ static void p_map(void) {
   }
   txt_pal = 7; for (i = 0; i < N_GOALS; i++) if (!flag(goal_f[i])) break; t6(1, 12, "NEXT:"); txt_pal = 7; para(13, goals[i < N_GOALS ? i : N_GOALS-1], 5);
 }
+/* the next hat she owns after this one, 0: none (takes it off) */
+static u8 hat_next(u8 n) { for (; n < 9; n++) if (flag(FL_HAT1+n)) return n+1; return 0; }
 static void p_gear(void) {
   u8 i; t6(1, 2, "LEVEL"); txt_pal = 7; num(7, 2, g.lv, 2); if (g.lv < 30) { t6(10, 2, "NEXT"); txt_pal = 7; num(15, 2, xp_need()-g.xp, 5); } else t6(10, 2, "THE TOP");
   t6(1, 3, "HP"); txt_pal = 7; num(4, 3, g.hp, 3); h(7, 3, cmap_slash, 7); num(8, 3, g.hpmax, 3); t6(12, 3, "HEAT"); txt_pal = 7; num(17, 3, g.heatmax, 2);
   for (i = 0; i < 6; i++) { if (g.guns & bit8[i]) { h(3, 5+i, IC_GUN+i, 6); txt_pal = g.gun == i ? 6 : 7; txt(5, 5+i, gunn[i]); t6(16, 5+i, "LV"); txt_pal = 7; num(18, 5+i, g.gunlv[i], 1); } else t7(5, 5+i, "---"); }
+  blank(11, 12); if (hat_on) { h(3, 11, T_BAR+8, 6); t6(5, 11, hatn[hat_on-1]); } else t7(5, 11, hat_next(0) ? "NO HAT" : "---");
   h(3, 12, T_ITIN, 6); t7(5, 12, "EAT A TIN"); txt_pal = 7; num(17, 12, g.tins, 1); h(18, 12, cmap_slash, 7); num(19, 12, g.tinmax, 1);
   txt_pal = 6; for (i = 0; i < 8; i++) h(1+(i << 1), 17, HAS(i) ? IC_TOOL+i : T_BLANK, 7);
 }
-static void gear_txt(void) { txt_pal = 7; if (sel < 6) { if (g.guns & bit8[sel]) para(14, gund[sel], 3); else blank(14, 17); } else para(14, "HEALS 24. HOLD SELECT TO EAT ONE ANYWHERE.", 3); }
+static void gear_txt(void) { txt_pal = 7; if (sel < 6) { if (g.guns & bit8[sel]) para(14, gund[sel], 3); else blank(14, 17); } else if (sel == 6) para(14, hat_on ? hatd[hat_on-1] : hat_next(0) ? "A: PUT ON A HAT." : "A HEAD WITH NO HAT ON IT. NOT YET.", 3); else para(14, "HEALS 24. HOLD SELECT TO EAT ONE ANYWHERE.", 3); }
 static u8 n_own;
 static u8 used(void) { u8 i, s = 0; for (i = 0; i < N_CHIPS; i++) if (CHIP(i)) s += chipc[i]; return s; }
 static void p_chips(void) {
@@ -86,7 +89,7 @@ void menu(void) BANKED {
     if (joyp & (J_LEFT | J_RIGHT)) { page = joyp & J_RIGHT ? (page+1) % TABS : (page+TABS-1) % TABS; sel = top = 0; sfx(SFX_MOVE); build(); continue; }
     switch (page) {
       case 0: if (M.mode == M_DUNGEON && M.dng != NONE) break; if (aim) spr(8+way_x-4, 32+way_y-9-((tick >> 3) & 1), T_WAY, 0x4A); if (tick & 16) { if (M.mode == M_FIELD) { x = HI(p_x); y = HI(p_y); } else { x = g.lastx; y = g.lasty; } spr(8+x-4, 32+y-8, T_DOT, 6); } break;
-      case 1: if (updown(7)) gear_txt(); cursor(12, sel == 6 ? 88 : 32+(sel << 3)); if (joyp & J_A) { if (sel < 6 && (g.guns & bit8[sel])) { g.gun = sel; sfx(SFX_OK); build(); } else if (sel == 6 && g.tins && g.hp < g.hpmax) { g.tins--; pl_heal(CHIP(CH_FEAST) ? 40 : 24); sfx(SFX_HEAL); build(); } else sfx(SFX_NO); } break;
+      case 1: if (updown(8)) gear_txt(); cursor(12, 32+(sel << 3)); if (joyp & J_A) { if (sel < 6 && (g.guns & bit8[sel])) { g.gun = sel; sfx(SFX_OK); build(); } else if (sel == 6 && hat_next(0)) { hat_on = hat_next(hat_on); sfx(hat_on ? SFX_OK : SFX_NO); build(); } else if (sel == 7 && g.tins && g.hp < g.hpmax) { g.tins--; pl_heal(CHIP(CH_FEAST) ? 40 : 24); sfx(SFX_HEAL); build(); } else sfx(SFX_NO); } break;
       case 2: if (!n_own) break; if (updown(n_own)) { if (sel < top) top = sel; if (sel > top+8) top = sel-8; p_chips(); txt_pal = 7; para(14, chipd[own[sel]], 3); } cursor(4, 24+((sel-top) << 3)); if (joyp & J_A) { k = own[sel]; if (CHIP(k)) { g.chon[k >> 3] &= ~bit8[k & 7]; sfx(SFX_NO); } else if (used()+chipc[k] <= g.cpmax) { g.chon[k >> 3] |= bit8[k & 7]; sfx(SFX_OK); } else { sfx(SFX_DRY); t6(1, 17, "NOT ENOUGH POINTS"); break; } pl_recalc(); p_chips(); } break;
       case 3: if (!n_job) break; if (updown(n_job)) { if (sel < top) top = sel; if (sel > top+JROWS-1) top = sel-(JROWS-1); p_jobs(); job_txt(); } cursor(12, 16+((sel-top) << 3)); break;
       case 4: if (updown(N_FILES)) { if (sel < top) top = sel; if (sel > top+FROWS-1) top = sel-(FROWS-1); p_files(); file_txt(); } cursor(12, 24+((sel-top) << 3)); if (pic_t != NONE) { x = pic_t+((tick & 16) >> 2); spr(140, 44, x, pic_a); spr(148, 44, x+2, pic_a); } break;
@@ -98,7 +101,7 @@ out:
 }
 /* ---------------------------------------------------------------- buying things */
 void shop(u8 id) BANKED {
-  shop_t it[6]; u8 i, n; u16 pr; const char *s; fade_out(); ALT; wy_n = 0; bg_lv = 8; sel = 0; if (id != 99) far_copy(BANK_TAB, &shops[id], it, sizeof(it));
+  shop_t it[6]; u8 i, n; u16 pr; const char *s; fade_out(); ALT; wy_n = 0; bg_lv = 8; sel = 0; if (id != 99) { far_copy(BANK_TAB, &shops[id], it, sizeof(it)); if (HAT(H_TOP)) for (i = 0; i < 6; i++) it[i].p -= it[i].p >> 2; }
 again:
   PAGE_CLEAR(); t7(2, 0, id == 99 ? "WORKBENCH" : "FOR SALE"); h(12, 0, T_IBOLT, 7); num(13, 0, g.bolts, 4); for (i = 0; i < 20; i++) h(i, 1, T_LINE, 7); n = 0;
   if (id == 99) { t6(1, 12, "CORES"); txt_pal = 7; num(7, 12, g.cores, 2); for (i = 0; i < 6; i++) if (g.guns & bit8[i]) { t7(3, 3+n, gunn[i]); t6(12, 3+n, "LV"); txt_pal = 7; num(14, 3+n, g.gunlv[i], 1); own[n++] = i; } }
