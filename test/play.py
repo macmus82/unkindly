@@ -48,7 +48,7 @@ class Play(Bot):
     def M(s): return MAPS[s.map]
     def cursor(s):
         o = s.pb.memory[0xFE00:0xFEA0]; return any(o[i+2] == 246 and 16 < o[i] < 160 for i in range(0, 160, 4))
-    def state(s): return ' '.join('%s=%d' % (k, s.g(k)) for k in ('mapid', 'side', 'p_st', 'p_gnd', 'go_map', 'box_on', 'wy_n', 'room_state', 'hitstop', 'boss_max', 'lv_up', 'p_hide'))+' z=%d pf=%d' % (s.z, s.pf)
+    def state(s): return ' '.join('%s=%d' % (k, s.g(k)) for k in ('mapid', 'side', 'p_st', 'p_gnd', 'go_map', 'box_on', 'wy_n', 'room_state', 'hitstop', 'boss_max', 'p_hide'))+' z=%d pf=%d' % (s.z, s.pf)
     def settle(s, ans=None, lim=1200):
         """goes along with whatever is being said or shown until Wren can walk again"""
         ans = list(ans if ans is not None else s.plan_ans); calm = 0; s.asked = 0; stuck = 0
@@ -583,12 +583,19 @@ class Play(Bot):
             return True
         return False
     def live(s, j): return next((e for e in s.ents() if e['src'] == j), None)
+    def other(s, k):
+        """the rest of what a script can ask about: see many() in src/script.c"""
+        if k == 'kite': return s.tool('GLIDE')
+        if k == 'again': return s.sv('ngp')
+        if k == 'deeper': return s.sv('more', 1)
+        if k == 'floors': return sum(bool(s.fl(FL['dead_'+b])) for b in ('BOUNTY', 'LULL', 'NINETY', 'MERCY', 'BAROM', 'JOLLY', 'CURATOR', 'EVEN'))
+        return s.sv('medal', int(k[-1])-1)      # mail1 .. mail4
     def answers(s, name, eff):
         """which answers lead to these effects? walks the script's text with the flags as they are now"""
         L = [l.strip() for l in scr.SCR[name].strip().split('\n') if l.strip() and not l.strip().startswith('//')]; lab = {l[1:].strip(): i for i, l in enumerate(L) if l[0] == ':'}; want = {('flag', e[1]) if e[0] == 'flag' else ('quest', e[1], e[2]) if e[0] == 'quest' else ('ending', e[1]) if e[0] == 'ending' else None for e in eff}-{None}; best = [(-1, [], False)]
         have = {'voices': 'voices', 'sparks': 'sparks', 'cores': 'cores', 'consents': 'consents', 'cells': 'cells', 'level': 'lv', 'tins': 'tins'}
         def run(i, ch, got, on, depth):
-            pay = False
+            down = 0
             while i < len(L) and depth < 9:
                 l = L[i]; i += 1
                 if l[0] == ':': continue
@@ -605,7 +612,7 @@ class Play(Bot):
                 elif c == 'ifq':
                     if s.sv('q', scr.QID[r[0]]) < int(r[2]): i = to
                 elif c == 'ifless':
-                    v = s.sv('keys', 9) if r[0] == 'keys' else s.sv(have[r[0]])
+                    v = s.sv('keys', 9) if r[0] == 'keys' else s.other(r[0]) if r[0] not in have else s.sv(have[r[0]])
                     if v < int(r[1]): i = to
                 elif c == 'pay':
                     if s.sv('bolts') < int(r[0]): s.poor = int(r[0]); i = to
@@ -614,7 +621,8 @@ class Play(Bot):
                 elif c == 'on': got.add(('flag', r[0])); on.add(r[0])
                 elif c == 'quest': got.add(('quest', r[0], 255 if r[1] == 'done' else int(r[1])))
                 elif c == 'ending': got.add(('ending', int(r[0]))); break
-            n = len(got & want)
+                elif c == 'night': down = .5; break      # not tonight: x_night.py does that
+            n = len(got & want)-down
             if n > best[0][0]: best[0] = (n, ch, True)
         s.poor = 0; run(0, [], set(), set(), 0); return best[0][1]
     def done(s, eff):

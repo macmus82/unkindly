@@ -1,7 +1,7 @@
 /* Machines that mean you well: what they do, how they get hit, and what they shoot. */
 #pragma bank 4
 #include "game.h"
-u8 s_t[MAXS], s_k[MAXS]; u16 s_x[MAXS], s_y[MAXS]; i8 s_vx[MAXS], s_vy[MAXS]; u16 boss_hp, boss_max; u8 boss_i, alert_t, lv_up, hush /* the way out stays shut until the beaten one has spoken */; static u8 start;
+u8 s_t[MAXS], s_k[MAXS]; u16 s_x[MAXS], s_y[MAXS]; i8 s_vx[MAXS], s_vy[MAXS]; u16 boss_hp, boss_max; u8 boss_i, alert_t, hush /* the way out stays shut until the beaten one has spoken */; static u8 start;
 static u16 tx, ty; __at(0xC0CA) u8 e_tr[MAXE];
 /* shot kinds */
 enum { S_ROUND, S_NEEDLE, S_GAS, S_LOB, S_FLAME, S_NOTE };
@@ -134,7 +134,7 @@ void foe_ai(void) BANKED {
       else { if (E.z > 40) E.z -= 12; if (!--E.t) { E.st = 0; E.cool = 70+(rnd() & 63); } }
       if (side) { E.z = 0; if (E.st == 0) { E.vy = SIN((tick >> 1) & 31) >> 3; } E.y += E.vy; } e_walk(); E.dir = E.vx > 0 ? 3 : 2; anim2(2); break;
     case E_SENTRY:
-      E.fr = E.cool < 20 ? 1 : 0; if (E.a == 3) E.hp = 14;      /* Percy, who can take it */
+      E.fr = E.cool < 20 ? 1 : 0; if (E.a == 3) E.hp = 250;      /* Percy, who can take it */
       if (!E.cool && dist < 110) { E.cool = 80; if (E.a == 0 || E.a == 3) fire(aim(), 26, S_ROUND); else if (E.a == 1) { a = (E.b++ & 1) ? 4 : 0; for (i = 0; i < 4; i++) { fire(a, 24, S_ROUND); a += 8; } } else for (a = 0; a < 32; a += 4) fire(a, 22, S_ROUND); } break;
     case E_USHER:
       if (side) { patrol(7); } else { if (!(tick & 31)) face(); if (E.st == 0) { toward(8); if (dist < 40 && !E.cool) { E.st = 1; E.t = 18; } } else { E.vx = E.vy = 0; if (E.t) { if (!--E.t) { E.t2 = 14; toward(40); } } else if (E.t2) { E.vx = E.a ? E.vx : E.vx; toward(38); if (!--E.t2) { E.st = 0; E.cool = 90; } } } e_walk(); }
@@ -205,7 +205,8 @@ void ents_update(void) BANKED {
     if (EN(i)->type) {
       e_load(i); f = E.fl;
       if (roam && E.src != NONE && !(f & EF_BOSS) && ((u8)(HI(E.x)-cx) > 24 || (u8)(HI(E.y)-cy) > 22)) { ent_doze(E.src); EN(i)->type = 0; e_sx[i] = NONE; }
-      else { if (E.ai == A_SKY) sky_ai(); else if (f & EF_OBJ) obj_ai(); else if (E.ai == A_BOSS2) boss2_ai(); else if (f & EF_BOSS) boss_ai(); else { foe_ai(); if (e_tr[i]) { if (e_tr[i] == TR_SWIFT && (tick & 1) && E.type) { foe_ai(); n_foes--; } if (E.type) tr_tick(i); } }
+      else { if (E.ai == A_SKY) sky_ai(); else if (f & EF_OBJ) obj_ai(); else if (E.ai == A_BOSS2) boss2_ai(); else if (f & EF_BOSS) boss_ai(); else foe_ai();
+        if (e_tr[i] && !(f & (EF_OBJ | EF_BOSS)) && E.type) { if (e_tr[i] == TR_SWIFT && (tick & 1)) { u8 q = n_foes; if (E.ai == A_SKY) sky_ai(); else foe_ai(); n_foes = q; } if (E.type) tr_tick(i); }
         e_draw(); e_store(i); }
     }
     if (++i == MAXE) i = 0;

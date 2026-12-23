@@ -37,7 +37,7 @@ static void p_map(void) {
   txt_pal = 7; for (i = 0; i < N_GOALS; i++) if (!flag(goal_f[i])) break; t6(1, 12, "NEXT:"); txt_pal = 7; para(13, goals[i < N_GOALS ? i : N_GOALS-1], 5);
 }
 static void p_gear(void) {
-  u8 i; t6(1, 2, "LEVEL"); txt_pal = 7; num(7, 2, g.lv, 2); t6(10, 2, "NEXT"); txt_pal = 7; num(15, 2, xp_need()-g.xp, 5);
+  u8 i; t6(1, 2, "LEVEL"); txt_pal = 7; num(7, 2, g.lv, 2); if (g.lv < 30) { t6(10, 2, "NEXT"); txt_pal = 7; num(15, 2, xp_need()-g.xp, 5); } else t6(10, 2, "THE TOP");
   t6(1, 3, "HP"); txt_pal = 7; num(4, 3, g.hp, 3); h(7, 3, cmap_slash, 7); num(8, 3, g.hpmax, 3); t6(12, 3, "HEAT"); txt_pal = 7; num(17, 3, g.heatmax, 2);
   for (i = 0; i < 6; i++) { if (g.guns & bit8[i]) { h(3, 5+i, IC_GUN+i, 6); txt_pal = g.gun == i ? 6 : 7; txt(5, 5+i, gunn[i]); t6(16, 5+i, "LV"); txt_pal = 7; num(18, 5+i, g.gunlv[i], 1); } else t7(5, 5+i, "---"); }
   h(3, 12, T_ITIN, 6); t7(5, 12, "EAT A TIN"); txt_pal = 7; num(17, 12, g.tins, 1); h(18, 12, cmap_slash, 7); num(19, 12, g.tinmax, 1);

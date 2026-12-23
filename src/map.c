@@ -131,7 +131,7 @@ void room_kick(void) BANKED {
 /* ---------------------------------------------------------------- entering a map */
 void map_enter(u8 id, u8 x, u8 y, u8 dir) BANKED {
   u8 i, w, m, old_r = M.region, old_mode = M.mode, first = mapid == NONE; const u8 *s; u8 *d; u16 st, n;
-  go_map = NONE; if (mapid != NONE) { fade_out(); } wy_n = 144; wait_vbl(); ents_sleep(); shots_clear(); if (first) memset(slot_now, NONE, 16);
+  go_map = NONE; if (mapid != NONE) { fade_out(); } wy_n = 144; wait_vbl(); ents_sleep(); shots_clear(); no_clear(0); if (first) memset(slot_now, NONE, 16);
   mapid = id; far_copy(BANK_TAB, &maps[id], &M, sizeof(M)); side = M.mode == M_SIDE; memset(awake, 0, 32); memset(gone, 0, 32); scan_i = 0; tr_seed = rnd();
   st = side ? 256 : 64; d = MAPMEM; s = (const u8 *)M.cells; w = M.w; n = w ? w : 256;
   for (i = 0; i < 64; i++) { row_lo[i] = side ? 0 : (u8)(i << 6); row_hi[i] = 0xD0+(side ? (i & 15) : (i >> 2)); }

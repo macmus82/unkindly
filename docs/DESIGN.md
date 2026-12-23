@@ -12,7 +12,7 @@ Twist: Moth is KINDLY's DOUBT, the part that could say "I might be wrong". Peopl
 Endings: COMFORT (accept the offer), SILENCE (switch it off, Moth goes dark too), THE LONG ARGUMENT (24+ Voices: give the doubt back).
 Tone: warm, dry, a bit sad. The machines are polite. Nobody is stupid. Every Hand really did fix something.
 
-## How it plays (three kinds of play, one body)
+## How it plays (several kinds of play, one body)
 | From | What we take | Our version |
 |---|---|---|
 | Zelda | top-down world, tools that open the map, dungeons | 9 regions, 9 dungeons, 8 tools, each tool also works in fights |
@@ -21,6 +21,12 @@ Tone: warm, dry, a bit sad. The machines are polite. Nobody is stupid. Every Han
 
 **The combat rule (never "hold fire"):** shooting builds HEAT and overheats. A STOMP dumps all heat, cracks armour and loads
 three COLD shots (double damage). So the rhythm is shoot, jump, stomp, shoot. Shields must be flanked, shock rings jumped, etc.
+
+**Saying NO (version 2):** the word nobody remembers is also a move. A fresh tap of B just before a shot or a charging machine touches Wren throws it
+back. Early taps and a held button do nothing: a no that is always there means nothing. NO and stomps fill the NERVE; with full nerve the next NO is for
+everybody. The first night teaches it, and Percy the tame Sentry lets you practise.
+**UPDATED machines:** some carry a badge and one habit more (swift, mends others, goes off at the end, no shots get through). More at night.
+**Kill chains, debris, slow motion** make a good fight feel like one.
 
 ### Controls
 | | Top-down | Side view |
@@ -32,9 +38,9 @@ three COLD shots (double damage). So the rhythm is shoot, jump, stomp, shoot. Sh
 | START | menu: map, gear, chips, jobs, save | same |
 
 ### RPG layer
-Levels 1-30: each level pick +4 health, +3 heat room or +1 chip point. 26 chips (each changes how you play, cost chip points).
+Levels 1-30: each level pick +4 health, +3 heat room or +1 chip point. 33 chips (each changes how you play, cost chip points).
 6 guns x 3 levels (bolts + cores). Tins heal. 56 Cells (4 = +6 max health). 81 Sparks (3 per conduit). 61 Cores. 32 Voices. 30 side jobs.
-Length: designed for about 20 hours with everything, 12-15 for the story. An estimate: the bot needs about 4 h for all 626 events, but it knows
+Length: designed for about 20 hours with everything, 12-15 for the story. An estimate: the bot needs about 4 h for all 638 events, but it knows
 every route, cannot die and does not read (the talk alone is about 16,000 words).
 
 ## World (3x3)
@@ -68,9 +74,20 @@ every route, cannot die and does not read (the talk alone is about 16,000 words)
 
 Half-way through every dungeon stands a WARDEN. Each one knows one trick more than the last.
 
+## Beside the road (version 2)
+- **The first night.** The story begins the night before: four small rooms teach shooting, stomping, jumping and NO, then KINDLY puts Wren to bed.
+- **Mail runs.** Four flights in regions 5 to 8. Letters give medals; MAILER DAEMON waits at the end: whatever it sends can be returned to sender.
+- **The Night Shift.** Under Underleaf the Hands are mended every night, so somebody has to go down. One floor per beaten Hand, four rounds each and a Hand
+  at the end, one of 14 good things after every round. They last until morning. Going home is always one of the answers.
+- **Beginning again.** After an ending: level, guns, chips and money stay, tools and story do not, every machine is six levels stronger. The title screen asks before it does it. A bot with what it had at the end of the first game wins every great fight of the second time round, and most of the fourth.
+- **Moth knows the way.** Whoever stands still is shown the direction (`tools/way.py` works out where every goal is from the maps themselves).
+- **FILES.** 39 pages on machines and Hands, filled in by meeting them.
+- **Day and night.** 16 minutes a day; lamps and windows are lit; showers in three regions. Stillwater is always asleep and the Crown is never switched off.
+
 ## Saving
 Three files, each kept twice. Saved by hand from the menu or at a lamp, and by itself in every new place and once a minute (never in the middle of a
 talk or a fight with a Hand). Falling costs nothing but the way back: Wren gets up at the last door, and keeps everything.
+What is written in a saved game is a number, so the numbers of maps, flags and jobs never move: `tools/v1.txt` lists them, new ones go at the end.
 
 ## Engine
 C, GBDK-2020 4.5, CGB only, double speed, MBC5+RAM+battery.

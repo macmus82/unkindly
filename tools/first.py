@@ -58,10 +58,10 @@ R.room(0, 1, '''
 ####::####
 #...a:...#
 #...::...#
-#...b:...#
+#...::...#
 #________#
-#...c:...#
-####::####''', a='SENTRY', b='TRIG first4 2', c='TRIG first3 2', lock=1, kill=1)
+#...cb...#
+####::####''', a='SENTRY', b='TRIG first4 3', c='TRIG first3 3', lock=1, kill=1)      # both at the way in: whoever shoots the Sentry from this side of the ditch, or walks along the wall, must not miss how to say NO
 R.room(0, 0, '''
 ##########
 ####..####
@@ -70,7 +70,7 @@ R.room(0, 0, '''
 #...cd...#
 #...::...#
 #...e:...#
-####DD####''', a='TENDER', b='TENDER', c='BUZZER', d='+TRIG first6 31', e='TRIG first5 2', kill=1, lock=1)
+####DD####''', a='TENDER', b='TENDER', c='BUZZER', d='+TRIG first6 31', e='TRIG first5 3', kill=1, lock=1)
 M = R.done(); M.start = (4, 29)
 for x, y in ((1, 26), (7, 26), (1, 29), (7, 28)):
     for j, r in enumerate(t.tree()):

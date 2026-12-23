@@ -21,7 +21,7 @@ g.svw('opt', g.sv('opt') & ~0x70); to_title(); ims.append(g.shot()); menu()
 g.tap('d', 6); g.tap('d', 6); g.tap('a', 40); ims.append(g.shot()); g.tap('a', 20); g.tap('a', 150)      # no ending yet: the third line is BACK; then carry on
 for _ in range(30): g.tap('a', 6) if g.g('box_on') else g.run(5, '')
 ok('without an ending there is no second time', g.sv('lv') == keep['lv'] and g.sv('ngp') == 0 and g.map == 'r2', g.map)
-g.svw('opt', g.sv('opt') | 0x40); to_title(); menu(); g.tap('d', 6); ims.append(g.shot()); g.tap('a', 200); ims.append(g.shot())
+g.svw('opt', g.sv('opt') | 0x40); to_title(); menu(); g.tap('d', 6); ims.append(g.shot()); g.tap('a', 30); ims.append(g.shot()); g.tap('a', 40); ok('it asks first', g.g('wy_n') == 104, g.g('wy_n')); [g.tap('u', 6) for _ in range(g.g('slot'))]; menu(); g.tap('d', 6); g.tap('a', 30); g.tap('d', 6); ims.append(g.shot()); g.tap('a', 200); ims.append(g.shot())
 for i in range(500):
     if g.map == 'in1' and not g.g('box_on') and g.flag('intro') and i > 60: break
     if i in (6, 12): ims.append(g.shot())

@@ -1,7 +1,7 @@
 /* The people of the world: a small bytecode machine, the talking window with real letter widths, and handing things over. */
 #pragma bank 10
 #include "game.h"
-extern u16 pend_scr; extern u8 pend_shop, pend_item, lv_up;
+extern u16 pend_scr; extern u8 pend_shop, pend_item;
 u8 box_on; static u8 sb, face_now, pen, line, col, col0, ink, nudged; static const u8 *pc; static u8 gl[9]; 
 __at(0xC5C0) u8 tpx[32];      /* two tiles being written */
 void cam_nudge(i8 d) BANKED;

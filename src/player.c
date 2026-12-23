@@ -17,6 +17,12 @@ static const i8 d8x[8] = { 1, 1, 0, -1, -1, -1, 0, 1 }, d8y[8] = { 0, 1, 1, 1, 0
 void pl_recalc(void) BANKED { d_pow = 8+(g.lv >> 1)+(CHIP(CH_SHARP) ? 2 : 0)+(CHIP(CH_EDGE) && g.hp <= (g.hpmax >> 2) ? 5 : 0); d_guard = CHIP(CH_PLATE) ? 1 : 0; }
 void pl_reset(void) BANKED { u8 i; p_z = p_vz = 0; p_vx = p_vy = 0; p_st = PS_WALK; p_t = 0; p_inv = 40; p_base = 0; p_fire = 0; p_near = 0; hs = 0; p_heat = 0; p_over = 0; p_cold = 0; p_slow = 0; p_gnd = 1; cd = tcd = 0; echo_t = 0; k_vx = k_vy = 0; fr_now = NONE; p_hold = 0; jbuf = 0; for (i = 0; i < MAXB; i++) b_t[i] = 0; for (i = 0; i < 6; i++) fz_n[i] = 0; p_aim = face_aim[p_dir]; }
 void pl_heal(u8 n) BANKED { g.hp += n; if (g.hp > g.hpmax) g.hp = g.hpmax; hud_dirty = 1; pl_recalc(); }
+/* that would have been the end, but something says otherwise */
+static u8 spared(void) {
+  if (CHIP(CH_SECOND) && !(p_hold & 128)) { p_hold |= 128; g.hp = 1; toast("SECOND WIND!"); return 1; }
+  if (nk[NK_LAST]) { nk[NK_LAST]--; g.hp = g.hpmax >> 1; nerve = NERVE; toast("NOT YET."); sfx(SFX_GET); return 1; }
+  return 0;
+}
 void pl_hurt(u8 dmg, u16 fx_, u16 fy_) BANKED {
   u8 a;
   if (p_inv || p_st == PS_DEAD || p_st == PS_DASH || p_st == PS_FALL || god) return;
@@ -26,9 +32,7 @@ void pl_hurt(u8 dmg, u16 fx_, u16 fy_) BANKED {
   if (nk[NK_COAT]) dmg = dmg > nk[NK_COAT] ? dmg-nk[NK_COAT] : 1;
   if (nk[NK_SPITE]) nq = 1;
   if (dmg >= g.hp) {
-    if (CHIP(CH_SECOND) && !(p_hold & 128)) { p_hold |= 128; g.hp = 1; dmg = 0; toast("SECOND WIND!"); }
-    else if (nk[NK_LAST]) { nk[NK_LAST]--; g.hp = g.hpmax >> 1; dmg = 0; nerve = NERVE; toast("NOT YET."); sfx(SFX_GET); }
-    else { g.hp = 0; p_st = PS_DEAD; p_t = 0; sfx(SFX_DIE); music(0); hud_dirty = 1; return; }
+    if (!spared()) { g.hp = 0; p_st = PS_DEAD; p_t = 0; sfx(SFX_DIE); music(0); hud_dirty = 1; return; }
   } else g.hp -= dmg;
   if (!CHIP(CH_STEADY)) nerve >>= 1; sfx(SFX_HURT); shake = 8; hitstop = 3; p_inv = CHIP(CH_CALM) ? 110 : 64; hud_dirty = 1; hs = 0;
   a = angle((i8)((i16)(p_x-fx_) >> 5), (i8)((i16)(p_y-fy_) >> 5)); k_vx = COS(a) >> 1; k_vy = SIN(a) >> 1; p_st = PS_HURT; p_t = side ? 14 : 9; if (side) { p_vy = -34; p_gnd = 0; }
@@ -87,12 +91,12 @@ void pl_bat(u16 x, u16 y, u8 a) BANKED {
   b_k[j] = B_NO; b_t[j] = 60; b_dmg[j] = (u8)((u16)12*d_pow >> 3); b_hit[j] = NONE; b_vx[j] = (i8)((i16)COS(a)*84 >> 6); b_vy[j] = (i8)((i16)SIN(a)*84 >> 6); b_x[j] = x; b_y[j] = y; b_vz[j] = 0; b_z[j] = 0;
 }
 void pl_fire(void) BANKED {
-  const gun_t *q = &guns[g.gun]; u8 a, d, lv = g.gunlv[g.gun], h; i8 k;
+  const gun_t *q = &guns[g.gun]; u16 d; u8 a, lv = g.gunlv[g.gun], h; i8 k;
   if (cd) return;
   if (p_over) { if (joyp & J_B) sfx(SFX_DRY); return; }
   cd = q->rate; if (CHIP(CH_QUICK) && cd > 4) cd -= cd >> 2; for (h = nk[NK_FAST]; h; h--) if (cd > 4) cd -= cd >> 2;
-  d = (u8)((u16)q->dmg*d_pow >> 3); if (lv > 1) d += (d >> 2)+1; if (lv > 2) d += (d >> 2)+1; if (CHIP(CH_GLASS)) d <<= 1; for (h = nk[NK_HOT]; h; h--) d += (d >> 2)+1;
-  if (p_cold) { d <<= 1; p_cold--; h = 0; } else { h = q->heat; if (lv > 2) h -= h >> 2; if (CHIP(CH_VENT)) h -= (h+2) >> 2; if (nk[NK_COLD]) h -= nk[NK_COLD] > 1 ? h >> 1 : (h+1) >> 2; }
+  d = (u16)q->dmg*d_pow >> 3; if (lv > 1) d += (d >> 2)+1; if (lv > 2) d += (d >> 2)+1; if (CHIP(CH_GLASS)) d <<= 1; for (h = nk[NK_HOT]; h; h--) d += (d >> 2)+1;
+  if (p_cold) { d <<= 1; if (d > 240) d = 240; p_cold--; h = 0; } else { if (d > 240) d = 240; h = q->heat; if (lv > 2) h -= h >> 2; if (CHIP(CH_VENT)) h -= (h+2) >> 2; if (nk[NK_COLD]) h -= nk[NK_COLD] > 1 ? h >> 1 : (h+1) >> 2; }
   p_heat += h; heat_d = 36; if (p_heat >= g.heatmax) { p_heat = g.heatmax; p_over = CHIP(CH_COOL) ? 60 : 100; sfx(SFX_STEAM); fx(FX_PUFF, p_x, p_y-200); if (CHIP(CH_BURST)) { for (k = 0; k < 8; k++) bullet(B_PELLET, k << 2, 60, d+2, 12); } }
   p_fire = 22; hud_dirty = 1; a = snap(p_aim << 2, p_sx, p_sy); sfx(q->sfx);
   if (g.gun == 1) { bullet(B_PELLET, a, q->spd, d, q->life); bullet(B_PELLET, (a+2) & 31, q->spd, d, q->life); bullet(B_PELLET, (a+30) & 31, q->spd, d, q->life); if (lv > 1) { bullet(B_PELLET, (a+4) & 31, q->spd-8, d, q->life); bullet(B_PELLET, (a+28) & 31, q->spd-8, d, q->life); } }
@@ -231,7 +235,7 @@ void pl_hook(void) BANKED { hook(); }
 void pl_vent(void) BANKED { vent(); }
 
 /* ---------------------------------------------------------------- walking, seen from above */
-static void respawn(void) { p_x = safe_x; p_y = safe_y; p_z = 0; p_vz = 0; p_st = PS_WALK; p_inv = 0; p_vx = p_vy = 0; if (g.hp > 2) { u8 s = d_guard; d_guard = 0; g.hp -= 2; d_guard = s; p_inv = 70; sfx(SFX_HURT); hud_dirty = 1; } else { p_inv = 0; if (god) p_inv = 60; else { g.hp = 0; p_st = PS_DEAD; p_t = 0; sfx(SFX_DIE); music(0); } hud_dirty = 1; } }
+static void respawn(void) { p_x = safe_x; p_y = safe_y; p_z = 0; p_vz = 0; p_st = PS_WALK; p_inv = 0; p_vx = p_vy = 0; if (g.hp > 2) { u8 s = d_guard; d_guard = 0; g.hp -= 2; d_guard = s; p_inv = 70; sfx(SFX_HURT); hud_dirty = 1; } else { p_inv = 0; if (god) p_inv = 60; else if (spared()) p_inv = 70; else { g.hp = 0; p_st = PS_DEAD; p_t = 0; sfx(SFX_DIE); music(0); } hud_dirty = 1; } }
 static void stomps(void) {
   u8 i, dx, dy;
   for (i = 0; i < MAXE; i++) {

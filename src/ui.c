@@ -1,7 +1,7 @@
 /* The status strip, short messages, tool wheel, level-up, title and endings. */
 #pragma bank 8
 #include "game.h"
-extern u8 lv_up; u16 xp_need(void) BANKED;
+u16 xp_need(void) BANKED;
 u8 hud_dirty; static u8 bar_hp = 255, bar_heat = 255, was_toast; 
 static void h(u8 x, u8 y, u8 t, u8 p) { vq(0x9C00 | ((u16)y << 5) | x, t, 0x80 | p); }
 static const u16 hud_pal2[4] = { 0x1862, 0x5D28, 0x7F0C, 0x7FFF };
@@ -66,10 +66,10 @@ u8 title(void) BANKED {
     save_get(s); y = (g.opt & 0x70) ? 1 : 0;      /* whoever has seen an ending may begin again with everything Wren has learnt */
     blank(0, 5); txt(3, 1, "CARRY ON"); if (y) { txt_pal = 6; txt(3, 2, "SAY IT AGAIN"); num(16, 2, g.ngp+2, 1); txt_pal = 7; } txt(3, 2+y, "START AGAIN"); txt(3, 3+y, "BACK"); vq_flush(); r = 0;
     for (;;) { input(); if (joyp & J_DOWN) { r = r == 2+y ? 0 : r+1; sfx(SFX_MOVE); } if (joyp & J_UP) { r = r ? r-1 : 2+y; sfx(SFX_MOVE); } spr(12, 108+(r << 3), T_CURS, 6); frame_end(); if (joyp & (J_A | J_START)) break; if (joyp & J_B) { r = 2+y; break; } }
-    sfx(SFX_OK); if (r == 2+y) continue; if (r == 0) break; if (y && r == 1) { ng_plus(); break; }
-    blank(0, 5); txt(3, 1, "ARE YOU SURE?"); txt(3, 2, "NO"); txt(3, 3, "YES, FORGET IT"); vq_flush(); r = 0;
+    sfx(SFX_OK); if (r == 2+y) continue; if (r == 0) break; y = y && r == 1;
+    blank(0, 5); txt(3, 1, "ARE YOU SURE?"); txt(3, 2, "NO"); txt(3, 3, y ? "YES, ONCE MORE" : "YES, FORGET IT"); vq_flush(); r = 0;
     for (;;) { input(); if (joyp & (J_DOWN | J_UP)) { r ^= 1; sfx(SFX_MOVE); } spr(12, 116+(r << 3), T_CURS, 6); frame_end(); if (joyp & (J_A | J_START)) break; if (joyp & J_B) { r = 0; break; } }
-    sfx(SFX_OK); if (!r) continue; new_game(); break;
+    sfx(SFX_OK); if (!r) continue; if (y) ng_plus(); else new_game(); break;
   }
   fade_out(); p_hide = 0; mapid = NONE; return 1;
 }

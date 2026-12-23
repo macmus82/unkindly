@@ -6,7 +6,7 @@ u8 p_no, no_cd, no_b, no_big, nerve, chain, chain_t, dim_t; static u16 chain_b;
 void no_press(void) BANKED { if (!no_cd && p_st != PS_DEAD && p_st != PS_FALL) p_no = CHIP(CH_BACK) ? 13 : 9; no_cd = 20; }
 void nerve_add(u8 n) BANKED { if (nk[NK_LOUD]) n <<= 1; nerve += n; if (nerve > NERVE) nerve = NERVE; hud_dirty |= 1; }
 static void said(void) {
-  u8 i; if (nk[NK_RING]) { i = e_spawn(E_SHOCK, p_x, p_y, 1); if (i != NONE) EN(i)->t = 4; } if (CHIP(CH_OWL)) pl_heal(1);
+  u8 i; if (nk[NK_RING]) { i = e_spawn(E_SHOCK, p_x, p_y, 2); if (i != NONE) EN(i)->t = 4; } if (CHIP(CH_OWL)) pl_heal(1);
   no_b = 34; if (p_no < 5) p_no = 5; if (p_inv < 14) p_inv = 14; hitstop = 5; p_heat = p_heat > 8 ? p_heat-8 : 0; if (p_over > 20) p_over = 20; if (g.nos < 9999) g.nos++; if (g.nos == 3) flag_set(FL_NO3); hud_dirty |= 1;
   if (nerve >= NERVE) { nerve = 0; no_big = 1; } else { nerve_add(CHIP(CH_VOICE) ? 6 : 4); sfx(SFX_REFUSE); }
 }
@@ -30,10 +30,12 @@ u8 no_boss(void) BANKED { said(); p_inv = 40; k_vx = pdx > 0 ? 34 : -34; k_vy = 
 /* the big one: every shot on the screen is gone, and everybody has heard it */
 static void refuse(void) {
   u8 i; no_big = 0; for (i = 0; i < MAXS; i++) if (s_t[i]) { s_t[i] = 0; if (i < 6) fx(FX_STAR, s_x[i], s_y[i]); }
-  for (i = 0; i < MAXE; i++) if (EN(i)->type && e_sx[i] != NONE && !(EN(i)->fl & (EF_OBJ | EF_ALLY))) { e_hit(i, 14+g.lv+(g.lv >> 1), 8); if (EN(i)->type && !(EN(i)->fl & EF_BOSS) && EN(i)->stun < 90) EN(i)->stun = 90; }
+  for (i = 0; i < MAXE; i++) if (EN(i)->type && e_sx[i] != NONE && !(EN(i)->fl & (EF_OBJ | EF_ALLY))) { e_hit(i, 14+g.lv+(g.lv >> 1), 8); if (EN(i)->type && !(EN(i)->fl & (EF_BOSS | EF_OBJ)) && EN(i)->stun < 90) EN(i)->stun = 90; }
   i = e_spawn(E_SHOCK, p_x, p_y, 1); if (i != NONE) EN(i)->t = 4; shake = 18; hitstop = 9; no_b = 60; p_inv = 50; sfx(SFX_NOBIG); dim_t = 16; pal_push(2, 8);
 }
 static u8 bu_t[3]; static u16 bu_x[3], bu_y[3];      /* what is about to go off, one after the other: a blast inside a blast inside a blast would be too much for the stack */
+/* nothing half said is taken along: to another map, or (all) to another game */
+void no_clear(u8 all) BANKED { bu_t[0] = bu_t[1] = bu_t[2] = 0; no_big = p_no = dim_t = 0; if (all) nerve = chain = chain_t = 0; }
 /* once a frame, from both views */
 void no_tick(void) BANKED {
   if (p_no) p_no--; if (no_cd) no_cd--; if (no_b) no_b--;

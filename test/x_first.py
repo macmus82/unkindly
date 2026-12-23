@@ -38,7 +38,7 @@ for i in range(400):
     g.tap('a', 8)
 ok('the story begins at night', g.map == 'p0', '%d s' % ((g.n-n0)/60)); read(); g.run(30, ''); ims.append(g.shot()); hp = g.sv('hp')
 to(4, 27); g.run(3, ''); g.run(4, 'u'); g.run(120, 'ub'); ok('the bushes can be shot', to(4, 22), g.pos); g.run(40, ''); ims.append(g.shot())
-to(4, 20); ims.append(g.shot()); ok('two Tenders', fight(stomp=True), len(foes())); g.run(30, ''); ok('the gate opens', to(4, 15), g.pos); read()
+to(4, 20); ims.append(g.shot()); ok('two Tenders', fight(stomp=True), len(foes())); g.run(30, ''); ok('the gate opens', to(5, 15), g.pos); g.run(40, 'r'); read(); g.run(4, ''); read(); g.run(4, ''); ok('how to say NO comes before the first shot', g.flag('t_first3') and g.flag('t_first4') and foes(), g.pos)
 to(4, 14); ims.append(g.shot()); g.run(20, 'ua'); g.run(26, 'u'); ok('over the ditch', g.pos[1] < 13, g.pos); read(); n1 = g.sv('nos'); ok('the Sentry', fight(no=True), '%d times NO' % (g.sv('nos')-n1)); ims.append(g.shot()); ok('somebody said no', g.sv('nos') > n1)
 g.run(30, ''); ok('up to the hole in the hedge', to(4, 6), g.pos); read(); ims.append(g.shot()); ok('everybody else', fight(), len(foes()))
 d = g.sv('deaths')

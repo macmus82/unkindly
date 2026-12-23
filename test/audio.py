@@ -13,6 +13,6 @@ def stats(x):
 def boot(): g = SB(rate=R); g.run(260, ''); return g
 def song(n): g = boot(); g.w('want_song', n); g.run(30); x = rec(g, 60*30); save('song%02d' % n, x); return n, stats(x)
 def sfx(n): g = boot(); g.w('want_song', 0); g.run(30); g.w('sfx_req', n); g.w('sfx_pri', 255); x = rec(g, 50); save('sfx%02d' % n, x); return n, stats(x)
-f, r = (song, range(1, 21)) if what == 'songs' else (sfx, range(1, 52))
+f, r = (song, range(1, 23)) if what == 'songs' else (sfx, range(1, 54))
 with ThreadPoolExecutor(3) as ex:
     for n, s in ex.map(f, r): print('%s %2d  %s' % (what, n, s))

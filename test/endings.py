@@ -12,9 +12,9 @@ def main():
         for i in range(40): g.run(12, ''); ims.append(g.shot())
         g.new(); last = None
         for i in range(700):
-            if g.map == 'in1' and not g.g('box_on') and i > 30 and g.g('wy_n') > 100: break
+            if g.map == 'p0' and not g.g('box_on') and g.fl(FL['t_first']): ims.append(g.shot()); break
             g.run(6, ''); im = g.shot(); b = im.tobytes()
-            if i % 12 == 0: ims.append(im)
+            if i % 7 == 0: ims.append(im)
             g.tap('a', 4, 3)
         keep = []; [keep.append(im) for im in ims if not keep or im.tobytes() != keep[-1].tobytes()]; sheet(keep[:60], out+'/title.png', 6); print('title and intro:', len(keep), 'pictures'); return
     ev = events(); n = next(i for i, e in enumerate(ev) if any(x[0] == 'ending' for x in e[1])); pretend(g, ev, n); g.w('god', 1); e = 2 if what == 'few' else int(what)

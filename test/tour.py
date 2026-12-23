@@ -11,7 +11,8 @@ for m in sys.argv[2:]:
         for k in H.order: x, y = H.exitat[k][0]; spots.append((x, y-1))
     else: spots = [(x, y) for y in range(8, 64, 12) for x in range(8, 64, 12)]
     for x, y in spots:
-        g.goto(m, x, y, 0)
+        g.svw('more', 0, 3); g.svw('xp', 0); g.svw('hp', g.sv('hpmax')); g.goto(m, x, y, 0)
+        if g.map != m: g.tap('a', 60); g.goto(m, x, y, 0)      # it was asked something
         if g.map != m: bad.append((m, x, y, g.map)); g.run(60, '')
         g.talk(5); g.run(20, ''); ims.append(g.shot())
 print(sys.argv[2:], len(ims), 'pictures', bad)

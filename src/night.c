@@ -20,7 +20,7 @@ static void h(u8 x, u8 y, u8 c, u8 p) { vq(0x9C00 | ((u16)y << 5) | x, c, 0x80 |
 static void row(u8 y) { u8 x; for (x = 0; x < 20; x++) h(x, y, T_BLANK, 7); }
 static u8 floors(void) { u8 i, n = 0; for (i = 0; i < 8; i++) if (flag(n_dead[i])) n = i+1; else break; return n; }      /* the lift goes as far down as Wren has been */
 u8 night_floors(void) BANKED { return floors(); }
-static void ring(void) { u8 i = e_spawn(E_SHOCK, p_x, p_y, 1); if (i != NONE) EN(i)->t = 2; }
+static void ring(void) { u8 i = e_spawn(E_SHOCK, p_x, p_y, 2); if (i != NONE) EN(i)->t = 2; }
 
 /* ---------------------------------------------------------------- the lift */
 void night_go(u8 deep) BANKED {

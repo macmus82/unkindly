@@ -35,7 +35,8 @@ void obj_ai(void) BANKED {
       break;
     case E_TRIG:                     /* a = reach in cells */
       E.fr = NONE; if (E.a > 30) { k = 250; hush = 10; if (E.st < 50) { E.st++; break; } } else k = (E.a ? E.a : 1) << 3;      /* over 30 is the whole room, after a moment's quiet */
-      if (adx < k && ady < k+4 && p_st == PS_WALK && (p_z <= 0 || side)) { pend_scr = E.b | ((u16)E.c << 8); f = rec_flag(E.src); if (f != NOFLAG) flag_set(f); sleep_dead(E.src); E.type = 0; hush = 0; } break;
+      if (adx < k && ady < k+4 && p_st == PS_WALK && (p_z <= 0 || side) && !pend_scr) {      /* two at once: one after the other */
+        pend_scr = E.b | ((u16)E.c << 8); f = rec_flag(E.src); if (f != NOFLAG) flag_set(f); sleep_dead(E.src); E.type = 0; hush = 0; } break;
     case E_HEART: case E_COIN: case E_TIN: case E_KEY: case E_SPARK: case E_CELL: case E_VOICE: case E_CHIPI: case E_CORE: case E_CONSENT: case E_RELIC:
       if (E.st == 2) { if (side) { E.vy = E.vy < 40 ? E.vy+3 : 40; if (!(kfl[kind_at(E.x, E.y+E.vy)] & F_SIDE)) E.y += E.vy; else E.vy = 0; } else { E.z += E.vz; if (E.vz > -30) E.vz -= 2; if (E.z <= 0) { E.z = 0; E.vz = E.vz < -10 ? -E.vz >> 1 : 0; } } if (!(tick & 1) && !--E.t2) { E.type = 0; return; } if (E.t2 < 50) E.fr = (tick & 4) ? NONE : 0; }
       if ((E.type == E_HEART || E.type == E_COIN) && CHIP(CH_MAGNET) && dist < 70) { E.x += dx > 0 ? 28 : -28; E.y += dy > 0 ? 28 : -28; }
@@ -61,7 +62,12 @@ void obj_ai(void) BANKED {
     case E_PLAT: spr_w((i16)((E.x >> 4)-camx)-16, (i16)((E.y >> 4)-camy)-16+(E.st == 1 && (E.a & 2) ? tick & 1 : 0), T_PLAT, 4); if (E.fr != NONE) { spr_w((i16)((E.x >> 4)-camx)-8, (i16)((E.y >> 4)-camy)-16, T_PLAT+2, 4); spr_w((i16)((E.x >> 4)-camx), (i16)((E.y >> 4)-camy)-16, T_PLAT+2, 4); spr_w((i16)((E.x >> 4)-camx)+8, (i16)((E.y >> 4)-camy)-16, T_PLAT, 0x24); } break;
     case E_SHOCK:                    /* a ring on the ground: jump it */
       E.fr = NONE; E.t += E.a ? 5 : 2; k = E.t; for (i = (tick & 1) ? 2 : 0; i < 32; i += 4) spr_w((i16)((E.x >> 4)-camx)+(COS(i)*k >> 6)-4, (i16)((E.y >> 4)-camy)-(side ? 14 : 8)+(side ? 0 : (SIN(i)*k >> 6)), E.a ? T_SPARKI : T_SPARK, E.a ? 4 : 6);
-      if (E.a) { if (E.t > 110) E.type = 0; break; }      /* Wren's own */
+      if (E.a) {                     /* Wren's own. 2: whoever it reaches is hurt, once (b and c remember who) */
+        if (E.a == 2) for (i = 0; i < MAXE; i++) { u8 *w = i < 8 ? &E.b : &E.c, q = bit8[i & 7], x, y; ent_t *e = EN(i);
+          if (!e->type || (e->fl & (EF_OBJ | EF_ALLY)) || e_sx[i] == NONE || (*w & q)) continue;
+          x = (u8)((E.x >> 4)-camx); y = (u8)((E.y >> 4)-camy); x = x > e_sx[i] ? x-e_sx[i] : e_sx[i]-x; y = y > e_sy[i] ? y-e_sy[i] : e_sy[i]-y; if (x < y) { u8 z = x; x = y; y = z; } y >>= 1; if (x > 150 || x+y > k) continue;
+          *w |= q; e_hit(i, 4+(g.lv >> 1), 8); if (e->type && !(e->fl & (EF_BOSS | EF_OBJ)) && e->stun < 40) e->stun = 40; }
+        if (E.t > 110) E.type = 0; break; }
       if (side) { if (ady < 10 && adx < k && adx > k-10) pl_hurt(E.dmg, E.x, E.y); } else if (p_z < 60) { u16 d2 = (u16)adx*adx+(u16)ady*ady, r0 = k > 6 ? k-6 : 0; if (d2 < (u16)(k+4)*(k+4) && d2 > r0*r0) pl_hurt(E.dmg, E.x, E.y); }
       if (E.t > 70) E.type = 0; break;
     case E_BLADE:                    /* runs back and forth. a: 0 across, 1 up and down; b = distance in half cells */

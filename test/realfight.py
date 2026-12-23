@@ -1,12 +1,19 @@
 """Fights the great fights with exactly what the bot had on it in a whole playthrough: its level, health, gun and chips. Nothing is given, nothing is topped up.
-  python realfight.py PLAYDIR 1 [2 ... 9]     PLAYDIR is what play.py filled from start to end"""
+  python realfight.py PLAYDIR 1 [2 ... 9] [again1|again2|again3]     PLAYDIR is what play.py filled from start to end.
+  again: the second, third, fourth time round, with what Wren had at the very end of the first"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from play import *
-ev = events(); src = sys.argv[1]
-for n in map(int, sys.argv[2:]):
+ev = events(); src = sys.argv[1]; ng = max([int(a[5:]) for a in sys.argv if a.startswith('again')], default=0)
+def grown(g):
+    b = pickle.load(open('%s/%d.pkl' % (src, len(ev)), 'rb'))[0]
+    for k in ('lv', 'hpmax', 'heatmax', 'cpmax', 'gun', 'guns', 'gunlv', 'chips', 'chon'):
+        o, z = SV[k]
+        for i in range({'gunlv': 6, 'chips': 5, 'chon': 5}.get(k, z)): g.pb.memory[g.a('g')+o+i] = b[o+i]
+    g.svw('ngp', ng)
+for n in [int(a) for a in sys.argv[2:] if a.isdigit()]:
     i = next(i for i, e in enumerate(ev) if e[0] and e[0][0] == 'b%d' % n and any(x[0] == 'flag' and x[1].startswith('dead_') for x in e[1])); won = 0
     for k in range(3):
-        g = Play(); load(g, src, i//20*20); g.settle(); g.run(1+17*k, ''); g.svw('hp', g.sv('hpmax')); g.w('god', 0); g.goto('b%d' % n, *MAPS['b%d' % n].start, 1); g.run(30, 'u')
+        g = Play(); load(g, src, i//20*20); ng and grown(g); g.settle(); g.run(1+17*k, ''); g.svw('hp', g.sv('hpmax')); g.w('god', 0); g.goto('b%d' % n, *MAPS['b%d' % n].start, 1); g.run(30, 'u')
         for _ in range(200):
             if g.g('box_on'): g.adv(2, 'a'); g.adv(3, '')
             elif g.g16('boss_max'): break

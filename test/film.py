@@ -1,5 +1,6 @@
 """Films real play, picture and sound, on the accurate core. The bot plays; its health is topped up.
-python film.py OUT.mp4 CLIP [CLIP ...]     CLIP = title:<seconds> | <event>:<skip s>:<length s>[:map,x,y]     (events are numbered as in play.py)
+python film.py OUT.mp4 CLIP [CLIP ...]     CLIP = title:<seconds> | <event>:<skip s>:<length s>[:map,x,y[,minutes on the clock]] | first:<skip>:<length>     (events are numbered as in play.py)
+     | fly:<1-4>:<skip>:<length> | night:<floor>:<skip>:<length>     (a mail run, the night shift: flown and fought by x_fly.py and x_night.py)
 python film.py look OUT.png CLIP ...       only a picture every second, to choose from. Needs SAMEBOY_LIB and SAMEBOY_BOOT"""
 import sys, os, subprocess, tempfile, wave; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, sameboy
@@ -22,11 +23,34 @@ class Actor(SB, Play):
     def run(s, n=1, keys=None, render=False):
         if keys is not None: s.hold(keys)
         s.go(n); s.n += n
+def guest(name, args, letter, sink, wait, left, started):
+    """films another test at work: it gets a console that shows every picture to us. The clip counts from the first map whose name begins with that letter"""
+    import runpy
+    class Seen(SB):
+        def __init__(s, *a, **k): SB.__init__(s, rate=R); s.on = False; s.wait = int(wait*FPS); s.left = int(left*FPS); s.fire_t = 0; s.keys = ''; s.seen = []; s.lag = 3
+        def run(s, n=1, keys=None, render=False):
+            if keys is not None: s.hold(keys)
+            s.n += n
+            for i in range(n):
+                L.m_run(s.m, 1)
+                if not s.on: s.on = i == 0 and (s.map or '-')[0] == letter; continue
+                if s.wait > 0: s.wait -= 1; continue
+                if s.left == int(left*FPS): started(s)
+                sink(np.ctypeslib.as_array(L.m_px(s.m), (144, 160, 4))[..., :3]); s.left -= 1
+                if s.left <= 0: raise Done
+    old = sameboy.SB, sys.argv, sys.stdout; sameboy.SB = Seen; sys.argv = [name]+args; sys.stdout = open(os.devnull, 'w')
+    try: runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), name), run_name='guest')
+    except SystemExit: pass
+    finally: sameboy.SB, sys.argv, sys.stdout = old
 def play(c, sink, ev, started):
-    t = c.split(':'); g = Actor()
+    t = c.split(':')
+    if t[0] in ('fly', 'night'): return guest('x_%s.py' % t[0], [t[1], 'sameboy', 'god'], t[0][0], sink, float(t[2]), float(t[3]), started)
+    g = Actor()
     if t[0] == 'title': g.go(150); g.sink = sink; g.left = int(float(t[1])*FPS); started(g); g.go(99999)
-    n = int(t[0]); pretend(g, ev, n); g.w('god', 1)
-    if len(t) > 3: m, x, y = t[3].split(','); g.goto(m, int(x), int(y)); 
+    if t[0] == 'first': n = 1; g.begin(sleep=False)
+    else: n = int(t[0]); pretend(g, ev, n)
+    g.w('god', 1)
+    if len(t) > 3: m, x, y, *h = t[3].split(','); h and g.svw('hours', int(h[0])); g.goto(m, int(x), int(y))
     g.settle(); g.wait = int(float(t[1])*FPS)
     g.sink = sink; g.left = int(float(t[2])*FPS); started(g)
     for q in range(n, n+30):

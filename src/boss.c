@@ -14,6 +14,7 @@ void b_harm(u8 dmg) BANKED {
 }
 void boss_hit(u8 i, u8 dmg, u8 how) BANKED {
   ent_t *e = EN(i); if (!boss_max || e->st == B_DYING) return;
+  if (dmg > 160) dmg = 160;      /* half as much again still fits a byte */
   if (e->type == E_GLOVE) {      /* a glove on the ground can be stomped: that hurts */
     if (e->st == G_REST && (how == 1 || how == 2)) { dmg = (dmg << 1)+4; e->st = G_LIMP; e->t = 90; e->flash = 12; sfx(SFX_CRACK); fx(FX_BOOM, e->x, e->y-60); }
     else if (e->st == G_REST || e->st == G_LIMP) { dmg = (dmg+1) >> 1; e->flash = 6; sfx(SFX_HIT); }
@@ -54,9 +55,9 @@ u8 b_dying(void) BANKED {
   }
   return 1;
 }
-void b_touch(void) BANKED { u8 r = E.w+4; if (E.stun || E.z > 200) return; if (adx < r && ady < r && (side || p_z < 160)) { if (p_no) { u8 d = no_boss(); if (E.pad != 1) b_harm(d); return; } pl_hurt(E.dmg, E.x, E.y); } }
+void b_touch(void) BANKED { u8 r = E.w+4; if (E.stun || E.z > 200) return; if (adx < r && ady < r && (side || p_z < 160)) { if (p_no && !p_inv) { u8 d = no_boss(); if (E.pad != 1) b_harm(d); return; } pl_hurt(E.dmg, E.x, E.y); } }      /* once: after that it cannot hurt for a while, and is not hurt by it either */
 /* a glove, on its way. A no in time leaves it limp */
-static void slap(void) { if (p_no) { b_harm(no_boss()); E.st = G_LIMP; E.t = 90; E.z = 0; E.flash = 12; sfx(SFX_CRACK); } else pl_hurt(E.dmg, E.x, E.y); }
+static void slap(void) { if (p_no && !p_inv) { b_harm(no_boss()); E.st = G_LIMP; E.t = 90; E.z = 0; E.flash = 12; sfx(SFX_CRACK); } else pl_hurt(E.dmg, E.x, E.y); }
 void b_to(u16 x, u16 y, u8 s) BANKED {      /* glide toward a point */
   i16 a = (i16)(x-E.x), b = (i16)(y-E.y); while (a > 120 || a < -120 || b > 120 || b < -120) { a >>= 1; b >>= 1; }
   { u8 q = angle((i8)a, (i8)b); if ((a | b) == 0) return; E.x += (i8)((i16)COS(q)*s >> 6); E.y += (i8)((i16)SIN(q)*s >> 6); }

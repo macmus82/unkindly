@@ -327,7 +327,7 @@ void pal_push(u8 bg, u8 ob) NONBANKED {
   for (i = 0; i < 32; i++) pbuf[32+i] = ob == 8 ? obp[i] : dim(obp[i], mul[ob]);
   v_pal = 1; vsync();
 }
-void fade_out(void) NONBANKED { i8 i; for (i = 6; i >= 0; i -= 2) { txt_lv = i; pal_push((u8)i < bg_lv ? i : bg_lv, i); } }
+void fade_out(void) NONBANKED { i8 i; for (i = txt_lv > 6 ? 6 : txt_lv; i >= 0; i -= 2) { txt_lv = i; pal_push((u8)i < bg_lv ? i : bg_lv, i); } }
 void fade_in(void) NONBANKED { u8 i; for (i = 2; i <= 8; i += 2) { txt_lv = i; pal_push((u8)i < bg_lv ? i : bg_lv, i); } }
 
 /* ---------------------------------------------------------------- the map in work RAM */
@@ -603,7 +603,7 @@ u8 toast_t; char toast_b[21];
 void toast(const char *s) NONBANKED { u8 i; for (i = 0; i < 20; i++) toast_b[i] = *s ? *s++ : ' '; toast_b[20] = 0; toast_t = 130; hud_dirty = 2; }
 
 /* ---------------------------------------------------------------- frames */
-u8 e_rot; static u8 save_due; extern u8 lv_up;
+u8 e_rot; static u8 save_due, frozen;
 void world_frame(void) NONBANKED {
   u8 i; p_inv &= 0xFB; if (!p_hide) pl_draw();      /* time stands still: not in the half of a blink where Wren cannot be seen */
   for (i = 0; i < MAXE; i++) if (EN(i)->type) { e_load(i); if (E.fl & EF_BOSS) { u8 s = hitstop; hitstop = 255; if (E.ai == A_SKY) sky_ai(); else if (E.ai < A_BOSS2) boss_ai(); else boss2_ai(); hitstop = s; } else e_draw(); }
@@ -611,8 +611,9 @@ void world_frame(void) NONBANKED {
 }
 void play_frame(void) NONBANKED {
   input();
-  if (joyp & J_START && p_st != PS_DEAD && !alert_t) { menu(); return; }
-  if (hitstop) { hitstop--; world_frame(); return; }
+  if (joyp & J_START && p_st != PS_DEAD && !alert_t) { frozen = 0; menu(); return; }
+  if (hitstop) { hitstop--; frozen |= joyp; world_frame(); return; }
+  joyp |= frozen; frozen = 0;      /* a button pressed while time stood still */
   if (!side) pl_update(); else if (FLYING) fly_update(); else { sd_plats(); sd_update(); }
   map_tick(); if (hush) hush--;
   if (go_map != NONE) { map_enter(go_map, go_x, go_y, go_d); save_due = 1; return; }
@@ -628,7 +629,7 @@ void new_game(void) NONBANKED {
   u8 i; memset(&g, 0, sizeof(g)); g.map = START_MAP; g.x = START_X; g.y = START_Y; g.lv = 1; g.hpmax = g.hp = 24; g.heatmax = 24; g.cpmax = 3; g.tinmax = 3; g.tins = 1; g.guns = 1; g.tool = NONE; for (i = 0; i < 6; i++) g.gunlv[i] = 1; g.opt = 1;
 }
 static void play(void) NONBANKED {
-  quit = 0; p_hide = 0; hud_init(); pl_recalc(); map_enter(g.map, g.x, g.y, 0);
+  quit = 0; p_hide = 0; hitstop = frozen = 0; no_clear(1); hud_init(); pl_recalc(); map_enter(g.map, g.x, g.y, 0);
   while (!quit) {
     play_frame();
     if (p_st == PS_DEAD && p_t > 90) { if (NIGHT) { night_fall(); continue; } g.deaths++; gameover(); if (!quit) { g.hp = g.hpmax; pl_reset(); map_enter(g.map, g.x, g.y, 0); } }
