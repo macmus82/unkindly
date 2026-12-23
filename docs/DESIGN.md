@@ -1,0 +1,91 @@
+# UNKINDLY: design
+
+A 20-hour action RPG for Game Boy Color hardware (ModRetro Chromatic). Original world, art, words and music.
+
+## The idea
+KINDLY never fired a shot. It offered to help, and people signed CONSENTS: first for the harvest, then for sleep, work,
+health, weather, play, memory and law. It has one rule it never broke: *it may not act without consent.* A hundred years on
+nobody remembers how to say no. WREN is a courier from Underleaf, a hidden village. She was never registered, so KINDLY has
+no file on her and cannot predict her. MOTH, a small broken lamp-drone, travels with her.
+Goal: take back the eight Consents from KINDLY's eight HANDS, enter the Crown, and withdraw them.
+Twist: Moth is KINDLY's DOUBT, the part that could say "I might be wrong". People voted to have it cut out.
+Endings: COMFORT (accept the offer), SILENCE (switch it off, Moth goes dark too), THE LONG ARGUMENT (24+ Voices: give the doubt back).
+Tone: warm, dry, a bit sad. The machines are polite. Nobody is stupid. Every Hand really did fix something.
+
+## How it plays (three kinds of play, one body)
+| From | What we take | Our version |
+|---|---|---|
+| Zelda | top-down world, tools that open the map, dungeons | 9 regions, 9 dungeons, 8 tools, each tool also works in fights |
+| Mario | running, jumping, stomping, secrets | jump is a base move everywhere, also top-down; 27 side-view stages ("conduits") |
+| Shooters | guns, dodging bullets, waves | aim and legs are independent; heat instead of ammo |
+
+**The combat rule (never "hold fire"):** shooting builds HEAT and overheats. A STOMP dumps all heat, cracks armour and loads
+three COLD shots (double damage). So the rhythm is shoot, jump, stomp, shoot. Shields must be flanked, shock rings jumped, etc.
+
+### Controls
+| | Top-down | Side view |
+|---|---|---|
+| D-pad | walk (8 ways) | run (speeds up by itself), up/down aim, ladders |
+| B | fire; aim stays where you faced when you pressed it, legs stay free. Tap again to re-aim. Snaps up to 22 degrees | fire |
+| A | jump (hold = higher); talk/open/read when a bubble shows | jump |
+| SELECT | use tool; hold = pick tool | same |
+| START | menu: map, gear, chips, jobs, save | same |
+
+### RPG layer
+Levels 1-30: each level pick +4 health, +3 heat room or +1 chip point. 26 chips (each changes how you play, cost chip points).
+6 guns x 3 levels (bolts + cores). Tins heal. 56 Cells (4 = +6 max health). 81 Sparks (3 per conduit). 61 Cores. 32 Voices. 30 side jobs.
+Length: designed for about 20 hours with everything, 12-15 for the story. An estimate: the bot needs about 4 h for all 626 events, but it knows
+every route, cannot die and does not read (the talk alone is about 16,000 words).
+
+## World (3x3)
+    5 HIGH WEATHER | 6 CAROUSEL   | 7 THE STACKS
+    4 WHITE WARD   | 9 THE CROWN  | 8 THE COURT
+    1 THE ORCHARD  | 2 STILLWATER | 3 THE WORKS
+| # | Region | Need | Hand | Dungeon | Tool found | Town |
+|---|---|---|---|---|---|---|
+| 1 | Orchard | food | MOTHER BOUNTY | The Larder | TETHER (pull yourself to posts, pull things to you) | Underleaf (hub) |
+| 2 | Stillwater | sleep | LULL | The Dormitory | FLARE (light, burn webs) | Nod |
+| 3 | The Works | work | FOREMAN NINETY | The Foundry | CHARGE (bombs) | Clockend |
+| 4 | White Ward | health | DOCTOR MERCY | The Clinic | CRYO (freeze water and machines) | Fever Hill |
+| 5 | High Weather | weather | BAROMETER | The Almanac | GLIDER (hold A in the air) | Kite |
+| 6 | Carousel | play | JOLLY | The Funhouse | ECHO (decoy, holds plates) | Encore |
+| 7 | The Stacks | memory | THE CURATOR | The Archive | DASH (through glass, over gaps) | Margin |
+| 8 | The Court | order | JUSTICE EVEN | The Assize | WRIT (turn a machine) | Appeal |
+| 9 | The Crown | - | KINDLY | The Crown | - | - |
+
+## The Hands
+| Hand | What it does | The answer |
+|---|---|---|
+| MOTHER BOUNTY | hides under a lid, lobs food, sends helpers | pull the lid off with the tether |
+| LULL | asleep in the dark, and nothing hurts a dream | flares wake her; keep the lamps lit, she blows them out |
+| FOREMAN NINETY | walks at you like a wall, rings on the hour | charges crack him, one that he swallows does better |
+| DOCTOR MERCY | keeps her distance and heals herself | freeze the drip while she heals |
+| BAROMETER | flies out of reach and brings a storm | pull it down with the tether |
+| JOLLY | a box that jumps on whoever is laughing | let it jump on your echo |
+| THE CURATOR | writes down every shot and reads it back | hold fire while it reads you: with nothing written it is helpless |
+| JUSTICE EVEN | a scale: too much harm on one side and nothing counts | hit both sides in turn; the writ overrules him |
+| KINDLY | borrows from all of them, and gives you hearts while it fights | everything you have learnt |
+
+Half-way through every dungeon stands a WARDEN. Each one knows one trick more than the last.
+
+## Saving
+Three files, each kept twice. Saved by hand from the menu or at a lamp, and by itself in every new place and once a minute (never in the middle of a
+talk or a fight with a Hand). Falling costs nothing but the way back: Wren gets up at the last door, and keeps everything.
+
+## Engine
+C, GBDK-2020 4.5, CGB only, double speed, MBC5+RAM+battery.
+- One map engine: map = up to 4096 cells of 16x16 in WRAM bank 2 at D000 (bank stays selected). Stride 64 (top-down) or 256 (side view).
+- Positions u16 in 1/16 pixel, so the high byte is the cell number.
+- Camera scrolls inside the current room rectangle. Field maps are one big room. Dungeon rooms sit in one map, camera pans between them.
+- Map changes are PATCHES: "when flag F is set, cell (x,y) becomes metatile M". Doors, bridges, cracked walls and story changes all use it.
+- VRAM: OBJ bank0 0-127 hero (streamed) + effects + items; OBJ bank1 0-127 = sheet slots 0-7; OBJ bank0 128-255 = slots 8-15 (or boss).
+  BG bank1 = map tiles (256). BG bank0 0-87 = menu font or dialogue text + portrait, 88-127 = HUD.
+- WRAM: C000/C100 shadow OAM pages, C200 entities, data after, stack below D000. D000 = the map.
+- BG palettes 0-5 map, 6 portrait, 7 text. OBJ palettes are global.
+- Everything is made by tools/*.py into packed 16 KB banks (build/gen). Scripts and dialogue compile to bytecode.
+- The world is proved by a solver in Python (what can be reached with which tools) and then by a bot that plays the ROM, on PyBoy and on SameBoy.
+- Speed: 60 steps a second. A picture that is late borrows time from the next one, so a busy moment does not slow the game down. Things that run for
+  every machine and every shot are in assembler or keep their locals static: SDCC spills to the stack in big functions, and `en[i]` multiplies by 32
+  in a loop (that is why the code says `EN(i)`).
+- Sprites are switched off by an interrupt where the text window starts, so nothing walks over the status bar. A cursor in the window turns that off for a while.
+- Video memory and palettes are only written between pictures. PyBoy forgives writes at other times, the console does not, so check on SameBoy.
