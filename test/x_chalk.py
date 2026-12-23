@@ -12,7 +12,7 @@ for n in want:
     g.goto('r%d' % n, x, y+1, 1); g.w('god', 1); g.settle(); g.frames(20); pic(); g.plan_ans = [0]
     def talk(ans):
         """A, and then whatever it takes until she has finished"""
-        g.goto('r%d' % n, x, y+1, 1) if g.map[0] != 'r' else None; g.hold('u'); g.frames(2); g.hold('a'); g.frames(3); g.hold(''); g.frames(6)
+        g.goto('r%d' % n, x, y+1, 1) if g.map[0] != 'r' or abs(g.g16('p_y')/256-y-1.7) > .8 else None; g.hold('u'); g.frames(2); g.hold('a'); g.frames(3); g.hold(''); g.frames(6)
         for t in range(900):
             if g.g('go_map') != 255 or g.map[0] == 'c': break
             if not g.g('box_on') and g.g('wy_n') >= 128 and not g.g('p_hide') and t > 8: break

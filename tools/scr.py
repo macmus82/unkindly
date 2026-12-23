@@ -98,6 +98,7 @@ def compile1(name, text, maps, mus, sfx):
         elif c == 'close': o.append(34)
         elif c == 'night': o += bytes((35, int(r[0])))
         elif c == 'ifhat': o += bytes((36, ['paper', 'nightcap', 'lamp', 'nurse', 'frog', 'party', 'tophat', 'wig', 'bunny', 'odd'].index(r[0]))); to(L)
+        elif c == 'ifmail': o.append(37); to(L)      # something in the letterbox that nobody has read
         else: raise SystemExit('script %s: %s' % (name, l))
     o.append(0)
     for p, l in ref:

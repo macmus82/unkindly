@@ -66,4 +66,4 @@ SHOPS = [
  [('TIN', 0, 20, None), ('CHIP', 'LUCK', 60, 's0_luck'), ('CHIP', 'BOOTS', 90, 's0_boots'), ('CELL', 0, 120, 's0_cell'), ('KEY', 0, 80, 's0_key')],
 ]
 CREDITS = ['*UNKINDLY', '', 'A GAME ABOUT', '', 'SAYING NO, NICELY.', '', '', '*WORLD AND WORDS', '', 'MADE FOR CHROMATIC', '', '*MACHINES', '', 'MEANT WELL']
-import story1, story_mail, story_dot, story_odd
+import story1, story_mail, story_dot, story_odd, story_post

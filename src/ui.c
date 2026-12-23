@@ -53,7 +53,7 @@ void gameover(void) BANKED {
   for (i = 0;; i++) { input(); if (joyp & (J_UP | J_DOWN)) { s ^= 1; sfx(SFX_MOVE); } spr(28, 92+(s << 4), T_CURS, 6); frame_end(); if (joyp & (J_A | J_START)) break; }
   sfx(SFX_OK); fade_out(); p_hide = 0; if (s) { g.hp = g.hpmax; save_put(); quit = 1; }
 }
-void name_card(void) BANKED { if (M.name[0]) { toast(M.name); if (side && M.cond != NONE && flag(FL_STAR1+M.cond-1)) toast_b[19] = '*'; } }
+void name_card(void) BANKED { if (M.mode == M_FIELD && !M.region && mail()) { toast("MAIL FOR YOU AT HOME"); return; } if (M.name[0]) { toast(M.name); if (side && M.cond != NONE && flag(FL_STAR1+M.cond-1)) toast_b[19] = '*'; } }
 u8 title(void) BANKED {
   u8 s = 0, r = 0, i, ok[3], y; music(MUS_TITLE); wy_n = 0; bg_lv = 8; font_load(); PAGE_CLEAR(); for (i = 0; i < 4; i++) bgp[24+i] = hud_pal2[i]; far_copy(R_OPAL_BANK, R_HPAL, bgp+28, 8);
   p_hide = 1; picture(0); wy_n = 104;

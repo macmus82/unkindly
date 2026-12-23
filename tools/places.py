@@ -9,4 +9,5 @@ import night     # and the night shift after them
 import first     # and the first night after that, although it is where everybody begins
 import chalk     # what Dot has drawn
 import odds      # and who is hiding
+import story_hats      # and what everybody says about hats
 link()

@@ -91,6 +91,7 @@ void script_run(u16 id) BANKED {
       case 33: gain_xp(rd()); break;
       case 34: box_close(); break;
       case 36: a = rd(); q = (const u8 *)rd16(); if (hat_on == a+1) pc = q; break;      /* people notice a hat */
+      case 37: q = (const u8 *)rd16(); if (mail()) pc = q; break;
     case 35: a = rd(); if (box_on) box_close(); night_go(a); break;
     }
   }

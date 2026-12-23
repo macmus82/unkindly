@@ -75,7 +75,7 @@ def race():
 def shy():
     o = odd(); d = [q for q in 'lrud' if all(g.kind(int(o['x'])//16+u*i, int(o['y'])//16+v*i) == 0 for i in (1, 2, 3) for u, v in [dict(l=(-1, 0), r=(1, 0), u=(0, -1), d=(0, 1))[q]])]
     k = d[0]; u, v = dict(l=(-1, 0), r=(1, 0), u=(0, -1), d=(0, 1))[k]; g.w16('p_x', int((o['x']+u*42)*16)); g.w16('p_y', int((o['y']+v*42)*16)); g.run(5, dict(l='r', r='l', u='d', d='u')[k]); g.run(4, '')
-    f = odd(); g.run(40, ''); ok('  it stands still while she looks', odd()['st'] == 1 and odd()['x'] == f['x']); ims.append(g.shot()); g.run(4, k); g.run(20, ''); ims.append(g.shot())
+    f = odd(); [(g.run(2, ''), quiet()) for _ in range(20)]; ok('  it stands still while she looks', odd()['st'] == 1 and odd()['x'] == f['x']); ims.append(g.shot()); g.run(4, k); g.run(20, ''); ims.append(g.shot())
     for i in range(300):
         o = odd()
         if not o or o['st'] == 200: return
@@ -89,17 +89,17 @@ def ask():
         else: g.run(1, '')
 def peek(): o = odd(); walk(o['x'], o['y'], 500, 3, lambda: (odd() or {'st': 200})['st'] == 200)
 PLAY = dict(BUSH=bush, TRAIL=trail, BALLOONS=balloons, RACE=race, SHY=shy, ASK=ask, PEEK=peek)
-def near(n):      # some way off, on ground that leads there
+def near(n, far=6):      # some way off, on ground that leads there
     M = build.MAPS['r%d' % (n//4+1)]; ax, ay = odds.AT[n]; r = places.RG[n//4+1]; ok_ = lambda x, y: int(r.f.kind[int(r.m[y, x])]) == 0; D = {(ax, ay): 0}; Q = [(ax, ay)]
     for c in Q:
-        if D[c] == 6: return c
+        if D[c] == far: return c
         for u, v in ((1, 0), (0, 1), (-1, 0), (0, -1)):
             e = c[0]+u, c[1]+v
             if e not in D and ok_(*e) and not any((q[0], q[1]) == e for q in M.ents): D[e] = D[c]+1; Q.append(e)
     return Q[-1]
 SOL = {E[k] for k in ('NPC', 'SIGN', 'TRAM', 'REST', 'CHEST', 'SWITCH', 'LAMP')}; box = []
 for N in nums:
-    what = story_odd.ODDS[N][0]; m = 'r%d' % (N//4+1); BOD = {(e[0], e[1]) for e in build.MAPS[m].ents if e[2] in SOL}; c = near(N); g.goto(m, *c, 0); g.run(40, ''); quiet(); o = odd()
+    what = story_odd.ODDS[N][0]; m = 'r%d' % (N//4+1); BOD = {(e[0], e[1]) for e in build.MAPS[m].ents if e[2] in SOL}; c = near(N, 9 if what == 'SHY' else 6); g.goto(m, *c, 0); g.run(40, ''); quiet(); o = odd()
     if not o: ok('%d %s is there' % (N+1, what), False, c, odds.AT[N]); continue
     ims.append(g.shot()); f0 = g.n
     try: PLAY[what]()

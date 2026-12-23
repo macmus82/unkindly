@@ -199,7 +199,7 @@ extern u8 in_x, coin_n, coin_all; extern u16 joy_t, psw_t; void toys_in(void) BA
 extern volatile u8 pj_n; extern u16 pj[4];      /* one sprite palette, sent in the next vblank: number+1 */
 enum { POP_2, POP_5, POP_10, POP_20, POP_30, POP_50, POP_UP, POP_OK };
 /* odd.c */
-void odd_ai(void) BANKED; void odd_more(void) BANKED; u8 odds(void) BANKED; u8 odd_hint(void) BANKED; void moth_sense(void) BANKED;
+void odd_ai(void) BANKED; void odd_more(void) BANKED; u8 odds(void) BANKED; u8 odd_hint(void) BANKED; void moth_sense(void) BANKED; u8 mail(void) BANKED;
 /* ui.c, menu.c, script.c */
 void hud_init(void) BANKED; void hud_update(void) BANKED; void toast(const char *s) NONBANKED; extern u8 hud_dirty, toast_t; extern char toast_b[21];
 void menu(void) BANKED; u8 title(void) BANKED; void levelup(void) BANKED; void gameover(void) BANKED; void toolpick(void) BANKED; void shop(u8 id) BANKED; void trams_menu(void) BANKED; void chapter(void) BANKED; void credits(u8 end) BANKED; void picture(u8 n) BANKED;

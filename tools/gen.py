@@ -97,12 +97,12 @@ sid = lambda n: scr.ORDER.index(n)+1
 for n in ('REST',): D('SCR_'+n, sid('rest'))
 for n in ('KEY', 'TIN', 'CELL', 'CELL4', 'CORE', 'BIGKEY', 'TINMAX'): D('SCR_I_'+n, sid('i_'+n.lower()))
 for n, f in (('CHIP0', 'i_chip0'), ('VOICE0', 'i_voice0'), ('GUN0', 'i_gun0'), ('TOOL0', 'i_tool0'), ('CONSENT0', 'i_consent0'), ('RELIC0', 'i_relic0'), ('HAT0', 'i_hat0')): D('SCR_I_'+n, sid(f))
-for n in ('oddshy', 'oddask', 'oddhome'): D('SCR_'+n.upper(), sid(n))
+for n in ('oddshy', 'oddask', 'oddhome', 'post'): D('SCR_'+n.upper(), sid(n))
 D('SCR_ODD1', sid('odd0')); assert [sid('odd%d' % i)-sid('odd0') for i in range(36)] == list(range(36))
 D('FL_MOTH', world.flag('moth')); D('FL_TRAM8', world.flag('tram8'))
 for n in story.CFLAGS: D('FL_'+n.upper(), world.flag(n))
 for n in story.CSCR: D('SCR_'+n.upper(), sid(n))
-for n, a, b in (('star', 1, 36), ('chalk', 1, 9), ('hat', 1, 10), ('odd', 1, 36)): q = [world.flag('%s%d' % (n, i)) for i in range(a, b+1)]; assert q == list(range(q[0], q[0]+len(q))), n; D('FL_%s1' % n.upper(), q[0])
+for n, a, b in (('star', 1, 36), ('chalk', 1, 9), ('hat', 1, 10), ('odd', 1, 36), ('ltr', 1, 40)): q = [world.flag('%s%d' % (n, i)) for i in range(a, b+1)]; assert q == list(range(q[0], q[0]+len(q))), n; D('FL_%s1' % n.upper(), q[0])
 D('CREDITS', ','.join('"%s"' % s for s in story.CREDITS)+',0')
 res = ['#ifndef RES_H', '#define RES_H', '#include "fmt.h"', '#include "names_snd.h"', '#define BANK_TAB 15', 'extern const map_t maps[]; extern const sheet_t sheets[], pics[]; extern const tset_t tsets[]; extern const etype_t etab[]; extern const far_t scripts[], quests[], files[]; extern const shop_t shops[][6]; extern const npc_t npcs[];']+H+['#endif']
 def put(fn, s):

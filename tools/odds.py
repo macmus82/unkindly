@@ -4,7 +4,8 @@ from collections import deque
 from build import MAPS
 from fieldmap import RG
 from ents import NAMES, FOES
-import story_odd
+from world import flag
+import story_odd, story_post
 FOE = {f[0] for f in FOES}; BODY = ('NPC', 'SIGN', 'TRAM', 'REST', 'CHEST', 'SWITCH', 'LAMP'); D4 = ((1, 0), (0, 1), (-1, 0), (0, -1))
 AT = []; WAY = []
 def region(n):
@@ -61,6 +62,8 @@ def region(n):
         M.ent(*best[1], 'ODD %d %d @odd%d' % (story_odd.GAMES.index(g), k, k+1))
 for n in range(1, 10): region(n)
 MAPS['in1'].ent(46, 6, 'ODD 7')      # and this is where they all live afterwards
+BOX = (17, 47); r = RG[1]; assert int(r.f.kind[int(r.m[BOX[1], BOX[0]])]) == 0; r.m[BOX[1], BOX[0]] = r.f.spec('mbox'); r.occ[BOX[1], BOX[0]] = True; MAPS['r1'].ent(*BOX, 'ODD 8')      # Wren's letterbox, by her door
 def header():
     s = '#define N_ODDS 36\n'+''.join('static const u8 way%d[][2] = {%s};\n' % (i, ','.join('{%d,%d}' % c for c in w)) for i, w in enumerate(WAY) if w)
+    s += '#define N_MAIL %d\nstatic const u16 mail_c[] = {%s};\n' % (story_post.N, ','.join(str(flag(c)) for c, _ in story_post.LETTERS))
     return s+'static const u8 (*const odd_way[])[2] = {%s};\nstatic const u8 odd_n[] = {%s};\nstatic const u8 odd_at[][2] = {%s};\n' % (','.join('way%d' % i if w else '0' for i, w in enumerate(WAY)), ','.join(str(len(w)) for w in WAY), ','.join('{%d,%d}' % c for c in AT))

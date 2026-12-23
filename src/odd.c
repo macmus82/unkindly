@@ -91,12 +91,20 @@ static void home(void) {
   me(); if (dist < 22 && p_st == PS_WALK && p_z <= 0 && (p_dir == 0 ? dy < 2 : p_dir == 1 ? dy > -2 : p_dir == 2 ? dx > -2 : dx < 2)) { p_near = cur_e+1; if (p_hold & 1) { p_hold &= 0xFE; pend_scr = SCR_ODDHOME; } }
   odd_more();
 }
+/* the letterbox by Wren's door: is there anything in it that she has not read? */
+u8 mail(void) BANKED { u8 i; for (i = 0; i != N_MAIL; i++) if (!flag(FL_LTR1+i) && flag(mail_c[i])) return 1; return 0; }
+static void box(void) {
+  if (!(tick & 63) || !E.st) { E.st = 1; E.hp = mail(); } E.fr = NONE;
+  if (dist < 23 && p_st == PS_WALK && p_z <= 0 && (p_dir == 1 ? dy > 0 && adx < 12 : p_dir == 2 ? dx > 0 && ady < 12 : p_dir == 3 ? dx < 0 && ady < 12 : dy < 0 && adx < 12)) { p_near = cur_e+1; if (p_hold & 1) { p_hold &= 0xFE; E.st = 0; pend_scr = SCR_POST; return; } }
+  odd_more();
+}
 /* the rest of the picture: the crowd, the balloons, the arrow at the end of the race. It stays there while people talk */
 void odd_more(void) BANKED {
   static u8 i, n, k, t; static i16 x, y; const u8 *w; sx = (i16)((E.x >> 4)-camx); sy = (i16)((E.y >> 4)-camy);
   if (E.a == 3) { if (E.st == 1) for (i = 0; i != 3; i++) if (E.t2 & bit8[i]) { where_b(i); spr_w(bx-4, by-8, T_BALLN, 8 | col[i]); } return; }
   if (E.a == 4) { if (E.st && E.st < 4) {      /* when it is off the screen it waits at the edge, on the side one has to run to */
     w = odd_way[E.b][odd_n[E.b]-1]; x = (i16)(((u16)w[0] << 4)+8-camx); y = (i16)(((u16)w[1] << 4)+13-camy)-22; if (x < 6) x = 6; else if (x > 154) x = 154; if (y < 2) y = 2; else if (y > 108) y = 108; spr_w(x-4, y-((tick >> 3) & 1), T_WAY, 0x4A); } return; }
+  if (E.a == 8) { if (E.st && E.hp) spr_w(sx-4, sy-31-((tick >> 3) & 3 ? 0 : 1), T_BANG, 0x0E); return; }
   if (E.a != 7) return; n = E.hp;
   if (n > 17) n = 17;
   for (i = 1; i < n; i++) {
@@ -109,7 +117,7 @@ void odd_ai(void) BANKED {
   if (E.st == 200) { cheer(); return; }
   switch (E.a) {
     case 0: E.fr = NONE; if (!(tick & 31)) fx(FX_SPARK, E.x+(rnd() & 63)-32, E.y-20-(rnd() & 63)); if (dist < 90 && !((u8)ticks)) sfx(SFX_GIGGLE); if (dist < 13) found(); break;
-    case 1: bush(); break; case 2: trail(); break; case 3: balloons(); break; case 4: race(); break; case 5: shy(); break; case 6: ask(); break;
+    case 1: bush(); break; case 2: trail(); break; case 3: balloons(); break; case 4: race(); break; case 5: shy(); break; case 6: ask(); break; case 8: box(); break;
     default: home();
   }
 }

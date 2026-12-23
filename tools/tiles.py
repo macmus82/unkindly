@@ -332,6 +332,7 @@ class Field(TS):
             c.p[:] = 5
             for x, y in ((3, 3), (11, 5), (5, 11), (12, 12)): c.dots([(x-1, y), (x+1, y), (x, y-1), (x, y+1)], 0); c.dot(x, y, 2); c.dot(x, y+2, 3)
             return s.cell(a, 5)
+        if k == 'mbox': c.rect(7, 10, 2, 5, 3); c.rect(5, 14, 6, 1, 3); c.box(2, 3, 12, 8, 3, 2); c.dots([(2, 3), (13, 3)], 1); c.rect(3, 4, 10, 1, 0); c.rect(4, 6, 8, 2, 3); c.rect(5, 7, 5, 1, 0); return s.cell(a, 5, 'WALL')
         if k == 'rug': c.box(0, 0, 16, 16, 3, 2); c.box(2, 2, 12, 12, 0); return s.cell(a, 5)
         if k == 'pillar': c.disc(7.5, 13.5, 7, 2, 3); c.rect(3, 2, 10, 11, 0); c.rect(3, 2, 1, 12, 3); c.rect(12, 2, 1, 12, 3); c.rect(6, 3, 1, 10, 2); c.rect(9, 3, 1, 10, 2); c.box(1, 0, 14, 3, 3, 0); c.box(1, 12, 14, 3, 3, 0); return s.cell(a, 5, 'WALL')
         if k == 'barrel': c.disc(7.5, 12.5, 6, 2.4, 3); c.rect(2, 3, 12, 10, 2); c.rect(2, 3, 1, 10, 3); c.rect(13, 3, 1, 10, 3); c.rect(4, 4, 2, 9, 0); c.rect(2, 6, 12, 1, 3); c.rect(2, 10, 12, 1, 3); c.disc(7.5, 3, 6, 2.4, 0, 3); return s.cell(a, 5, 'WALL')
