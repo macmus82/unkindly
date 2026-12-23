@@ -46,7 +46,7 @@ static u8 ask(void) {
   while (joy & (J_A | J_B)) { input(); world_frame(); }
   return s;
 }
-static u8 many(u8 k) { switch (k) { case 0: return g.voices; case 1: return g.sparks; case 2: return g.cores; case 3: return g.consents; case 4: return g.cells; case 5: return g.lv; case 6: return g.tins; case 8: return HAS(T_GLIDE) ? 1 : 0; case 9: case 10: case 11: case 12: return g.medal[k-9]; case 13: return night_floors(); case 14: return g.ngp; case 15: return g.more[1]; default: return g.keys[9]; } }
+static u8 many(u8 k) { switch (k) { case 0: return g.voices; case 1: return g.sparks; case 2: return g.cores; case 3: return g.consents; case 4: return g.cells; case 5: return g.lv; case 6: return g.tins; case 8: return HAS(T_GLIDE) ? 1 : 0; case 9: case 10: case 11: case 12: return g.medal[k-9]; case 13: return night_floors(); case 14: return g.ngp; case 15: return g.more[1]; case 16: return odds(); default: return g.keys[9]; } }
 void item_get(u8 k, u8 v) BANKED;
 void script_run(u16 id) BANKED {
   far_t t; u8 op, a, b; u16 f, n; const u8 *q, *r; u8 osb = sb; const u8 *opc = pc; u8 was = box_on;

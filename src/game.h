@@ -151,9 +151,9 @@ void sd_reset(void) BANKED; void pl_blast(u16 x, u16 y, u8 r, u8 dmg) BANKED; vo
 /* Dot's hats: the one Wren is wearing is more[4], one more than its number */
 enum { H_PAPER, H_NIGHT, H_LAMP, H_NURSE, H_FROG, H_PARTY, H_TOP, H_WIG, H_BUNNY };
 #define hat_on g.more[4]
-#define HAT(n) (hat_on == (n)+1)
+#define HAT(n) (hat_m & (1U << (n)))      /* what it does: the tenth hat does it all */
 #define ASLEEP (p_still > 39)      /* in the nightcap, standing quite still */
-extern u8 hat_now, p_still;
+extern u8 hat_now, p_still; extern u16 hat_m;
 extern u8 echo_x, echo_y, echo_t; extern u8 d_pow, d_guard;
 void pl_bat(u16 x, u16 y, u8 a) BANKED; extern i8 k_vx, k_vy;
 /* fly.c */
@@ -177,7 +177,7 @@ enum { TR_NONE, TR_SWIFT, TR_LAST, TR_HELP, TR_WARD };
 u8 e_spawn(u8 type, u16 x, u16 y, u8 a) BANKED;
 void ents_update(void) BANKED;
 void e_hit(u8 i, u8 dmg, u8 how) BANKED;     /* how: 0 shot, 1 stomp, 2 blast, 3 fire, 4 ice, 5 dash, 6 writ, 7 tether, 8 NO, 9 kicked into */
-void foe_ai(void) BANKED; void obj_ai(void) BANKED; void boss_ai(void) BANKED; void boss2_ai(void) BANKED;
+void foe_ai(void) BANKED; void obj_ai(void) BANKED; void obj_more(void) BANKED; void boss_ai(void) BANKED; void boss2_ai(void) BANKED;
 void shot(u16 x, u16 y, u8 ang, u8 spd, u8 k) BANKED;
 void shots_update(void) BANKED; void shots_clear(void) BANKED;
 void e_draw(void) NONBANKED;
@@ -198,6 +198,8 @@ extern u8 in_x, coin_n, coin_all; extern u16 joy_t, psw_t; void toys_in(void) BA
 #define C_BRICK 17
 extern volatile u8 pj_n; extern u16 pj[4];      /* one sprite palette, sent in the next vblank: number+1 */
 enum { POP_2, POP_5, POP_10, POP_20, POP_30, POP_50, POP_UP, POP_OK };
+/* odd.c */
+void odd_ai(void) BANKED; void odd_more(void) BANKED; u8 odds(void) BANKED; u8 odd_hint(void) BANKED; void moth_sense(void) BANKED;
 /* ui.c, menu.c, script.c */
 void hud_init(void) BANKED; void hud_update(void) BANKED; void toast(const char *s) NONBANKED; extern u8 hud_dirty, toast_t; extern char toast_b[21];
 void menu(void) BANKED; u8 title(void) BANKED; void levelup(void) BANKED; void gameover(void) BANKED; void toolpick(void) BANKED; void shop(u8 id) BANKED; void trams_menu(void) BANKED; void chapter(void) BANKED; void credits(u8 end) BANKED; void picture(u8 n) BANKED;

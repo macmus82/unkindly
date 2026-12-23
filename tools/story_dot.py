@@ -138,5 +138,5 @@ DOT: I was going to keep these. They're the best thing I've ever made. But you'r
  "DOT: Go on. I'll wait here. If it goes dark, I'll draw a window.",
  'It is still all here. So am I.', "You didn't miss *anything*. That's what I'm going to draw next. Somebody who didn't miss anything.")
 HATS = [('Paper Hat', 'Stomps throw you higher.'), ('Nightcap', "Stand still, and machines don't see you."), ("Miner's Lamp", 'No dark is dark.'), ("Nurse's Cap", 'Hearts and tins heal twice as much.'), ('Gerald', 'Falling into things does not hurt.'),
- ('Party Hat', 'Double pay for hops and kicks in a row.'), ('Top Hat', 'Shops take a quarter off.'), ("Judge's Wig", 'Every NO counts for two.'), ('Bunny Ears', 'You walk and run faster.')]
+ ('Party Hat', 'Double pay for hops and kicks in a row.'), ('Top Hat', 'Shops take a quarter off.'), ("Judge's Wig", 'Every NO counts for two.'), ('Bunny Ears', 'You walk and run faster.'), ('The Odd One', 'All nine hats at once. It giggles.')]
 for i, (n, t) in enumerate(HATS): script('i_hat%d' % i, '-: *%s.* %s' % (n, t))

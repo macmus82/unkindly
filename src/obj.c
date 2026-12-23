@@ -16,6 +16,14 @@ static void body(void) {          /* people and furniture push you out */
 }
 static u8 on_it(void) { u8 i, k; if (dist < 11 && p_z <= 0) return 1; k = kind_at(E.x, E.y); if (k == K_BLOCK) return 1; for (i = 0; i < MAXE; i++) { if (i == cur_e || !EN(i)->type) continue; if (EN(i)->type != E_ECHO && EN(i)->type != E_BOMB && (EN(i)->fl & EF_OBJ)) continue; if (HI(EN(i)->x) == HI(E.x) && HI(EN(i)->y) == HI(E.y) && EN(i)->z <= 0) return 1; } return 0; }
 
+/* what a thing is drawn with besides its own sprite. Also called while time stands still: when people talk, and in the blink after a hit */
+void obj_more(void) BANKED {
+  static i16 x, y; static u8 i, k; x = (i16)((E.x >> 4)-camx); y = (i16)((E.y >> 4)-camy);
+  if (E.type == E_PLAT) { spr_w(x-16, y-16+(E.st == 1 && (E.a & 2) ? tick & 1 : 0), T_PLAT, 4); if (E.fr != NONE) { spr_w(x-8, y-16, T_PLAT+2, 4); spr_w(x, y-16, T_PLAT+2, 4); spr_w(x+8, y-16, T_PLAT, 0x24); } }
+  else if (E.type == E_SHOCK) { k = E.t; for (i = (tick & 1) ? 2 : 0; i < 32; i += 4) spr_w(x+(COS(i)*k >> 6)-4, y-(side ? 14 : 8)+(side ? 0 : (SIN(i)*k >> 6)), E.a ? T_SPARKI : T_SPARK, E.a ? 4 : 6); }
+  else if (E.type == E_ODD) odd_more();
+  else if (E.type == E_NPC && (E.a & 63) == NPC_DOT) { y -= 29; x += 8; spr_w(x, y, E.tile+12, (E.att & 8) | 4); spr_w(x+8, y, E.tile+14, (E.att & 8) | 4); }
+}
 void obj_ai(void) BANKED {
   u8 i, k; u16 f;
   look_me();      /* the echo fools machines; plates, people and chests know Wren herself */
@@ -26,7 +34,7 @@ void obj_ai(void) BANKED {
       if ((E.a & 64) && dist > 24) { if (E.t) { E.t--; k = E.c; e_walk(); E.c = k; } else if (!E.cool) { i = rnd() & 3; E.dir = i; E.t = 24; E.vx = i == 3 ? 7 : i == 2 ? -7 : 0; E.vy = i == 0 ? 7 : i == 1 ? -7 : 0; if (E.vx > 0 && HI(E.x) > E.kn+1) E.vx = -7, E.dir = 2; if (E.vx < 0 && HI(E.x) < E.kn-1) E.vx = 7, E.dir = 3; E.cool = 60+(rnd() & 63); } }
       if (E.cool) { if (!--E.cool && !(E.a & 64)) E.dir = 0; }
       E.fr = E.dir == 1 ? 3 : E.dir == 0 ? ((ticks+(E.kn << 4)) & 32 ? 1 : 0) : 2; if (E.dir == 2) E.att |= 0x20; else E.att &= 0xDF; body();
-      if ((E.a & 63) == NPC_DOT) { i16 x = (i16)((E.x >> 4)-camx)+8, y = (i16)((E.y >> 4)-camy)-29; if (E.fr == 3) E.fr = 0; if (dist < 200) { spr_w(x, y, E.tile+12, (E.att & 8) | 4); spr_w(x+8, y, E.tile+14, (E.att & 8) | 4); } }      /* and the door she has drawn */
+      if ((E.a & 63) == NPC_DOT) { if (E.fr == 3) E.fr = 0; if (dist < 200) obj_more(); }
       break;
     case E_SIGN: case E_TRAM: case E_REST: case E_CHEST:
       body();
@@ -61,9 +69,9 @@ void obj_ai(void) BANKED {
     case E_BOMB: E.fr = (E.t < 30 && (tick & 2)) ? 1 : (E.t & 8) ? 1 : 0; if (side) { E.vy = E.vy < 50 ? E.vy+3 : 50; if (!(kfl[kind_at(E.x+E.vx, E.y-40)] & F_SIDE)) E.x += E.vx; if (!(kfl[kind_at(E.x, E.y+E.vy)] & F_SIDE)) E.y += E.vy; else { E.vy = 0; E.vx = 0; } } else if (E.z > 0) { E.z -= 16; } if (!--E.t) { u16 x = E.x, y = E.y; E.type = 0; EN(cur_e)->type = E_DOOR; pl_blast(x, y-(side ? 80 : 32), CHIP(CH_BLAST) ? 36 : 26, 14+g.lv); } break;
     case E_ECHO: E.fr = (tick & 2) ? NONE : 0; if (!E.t2-- || !echo_t) { fx(FX_PUFF, E.x, E.y-100); E.type = 0; } break;
     case E_SLIDER: i = E.dir; if (i == 0) E.y += 16; else if (i == 1) E.y -= 16; else if (i == 2) E.x -= 16; else E.x += 16; if (!--E.t) { k = kind_at(E.x, E.y); if (kfl[k] & F_HOLE) { cell_break(HI(E.x), HI(E.y)); sfx(SFX_FALL); } else { set_cell(HI(E.x), HI(E.y), E.a); sfx(SFX_CLANK); } E.type = 0; } break;
-    case E_PLAT: spr_w((i16)((E.x >> 4)-camx)-16, (i16)((E.y >> 4)-camy)-16+(E.st == 1 && (E.a & 2) ? tick & 1 : 0), T_PLAT, 4); if (E.fr != NONE) { spr_w((i16)((E.x >> 4)-camx)-8, (i16)((E.y >> 4)-camy)-16, T_PLAT+2, 4); spr_w((i16)((E.x >> 4)-camx), (i16)((E.y >> 4)-camy)-16, T_PLAT+2, 4); spr_w((i16)((E.x >> 4)-camx)+8, (i16)((E.y >> 4)-camy)-16, T_PLAT, 0x24); } break;
+    case E_PLAT: obj_more(); break;
     case E_SHOCK:                    /* a ring on the ground: jump it */
-      E.fr = NONE; E.t += E.a ? 5 : 2; k = E.t; for (i = (tick & 1) ? 2 : 0; i < 32; i += 4) spr_w((i16)((E.x >> 4)-camx)+(COS(i)*k >> 6)-4, (i16)((E.y >> 4)-camy)-(side ? 14 : 8)+(side ? 0 : (SIN(i)*k >> 6)), E.a ? T_SPARKI : T_SPARK, E.a ? 4 : 6);
+      E.fr = NONE; E.t += E.a ? 5 : 2; k = E.t; obj_more();
       if (E.a) {                     /* Wren's own. 2: whoever it reaches is hurt, once (b and c remember who) */
         if (E.a == 2) for (i = 0; i < MAXE; i++) { u8 *w = i < 8 ? &E.b : &E.c, q = bit8[i & 7], x, y; ent_t *e = EN(i);
           if (!e->type || (e->fl & (EF_OBJ | EF_ALLY)) || e_sx[i] == NONE || (*w & q)) continue;
@@ -78,6 +86,7 @@ void obj_ai(void) BANKED {
       E.fr = NONE; k = (u8)(ticks+(E.b << 4)) & 127; if (k < 56 && !(k & 3)) shot(E.x, E.y-100, E.a == 0 ? 8 : E.a == 1 ? 24 : E.a == 2 ? 16 : 0, 44, 4); break;
     case E_MARK: E.fr = (tick & 8) ? 1 : 0; if (E.a) { E.tile = T_MOTH; E.att = 6; } break;
     case E_JOY: case E_PSW: case E_BELL: toy_ai(); break;
+    case E_ODD: odd_ai(); break;
     case E_GOAL: E.fr = NONE; break;
     case E_DOOR: E.fr = NONE; break;
   }

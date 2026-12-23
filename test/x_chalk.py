@@ -29,7 +29,7 @@ for n in want:
     ok(name+T+' can be run', g.flag('chalk%d' % n), 'in %.0f s' % ((g.n-f0)/60), 'coins %d of %d' % (g.g('coin_n'), g.g('coin_all')), g.cell); pic()
     for t in range(6):
         if g.map[0] != 'c': break
-        g.hold('r'); g.frames(40); g.hold(''); g.settle()
+        g.hold('r'); [g.frames(1) for _ in range(40) if g.g('go_map') == 255 and g.map[0] == 'c']; g.hold(''); g.settle()
     ok(name+'the far door leads back to her', g.map == 'r%d' % n, g.map, g.cell); g.settle(); [g.flag('hat%d' % n) or (talk(0), os.environ.get('V') and print(g.state(), g.sv('lv'), g.sv('more', 3))) for _ in range(3)]; ok(name+'and she gives the hat', g.flag('hat%d' % n) and g.sv('more', 4) == n, g.sv('more', 4)); g.goto('r%d' % n, x, y+2, 0); g.frames(30); pic()
 o = [a for a in sys.argv[1:] if a.endswith('.png')]
 if o:

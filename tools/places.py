@@ -8,4 +8,5 @@ import sky      # the mail runs come last: a saved game knows its map by number
 import night     # and the night shift after them
 import first     # and the first night after that, although it is where everybody begins
 import chalk     # what Dot has drawn
+import odds      # and who is hiding
 link()

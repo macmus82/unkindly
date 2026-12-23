@@ -608,7 +608,7 @@ void toast(const char *s) NONBANKED { u8 i; for (i = 0; i < 20; i++) toast_b[i] 
 u8 e_rot; static u8 save_due, frozen;
 void world_frame(void) NONBANKED {
   u8 i; p_inv &= 0xFB; if (!p_hide) pl_draw();      /* time stands still: not in the half of a blink where Wren cannot be seen */
-  for (i = 0; i < MAXE; i++) if (EN(i)->type) { e_load(i); if (E.fl & EF_BOSS) { u8 s = hitstop; hitstop = 255; if (E.ai == A_SKY) sky_ai(); else if (E.ai < A_BOSS2) boss_ai(); else boss2_ai(); hitstop = s; } else e_draw(); }
+  for (i = 0; i < MAXE; i++) if (EN(i)->type) { e_load(i); if (E.fl & EF_BOSS) { u8 s = hitstop; hitstop = 255; if (E.ai == A_SKY) sky_ai(); else if (E.ai < A_BOSS2) boss_ai(); else boss2_ai(); hitstop = s; } else { if (E.fl & EF_OBJ) obj_more(); e_draw(); } }
   fx_draw(); juice(); pop_draw(); air_tick(); frame_end();
 }
 void play_frame(void) NONBANKED {

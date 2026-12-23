@@ -12,7 +12,8 @@ u8 way_find(void) BANKED {
   return way_x != NONE;
 }
 void way_tick(void) BANKED {
-  u8 a; if (joy || p_st != PS_WALK || boss_max || M.mode != M_FIELD || p_inv) { idle = way_on = 0; return; }
+  u8 a; if (!((u8)ticks & 127) && CHIP(CH_SCOUT)) moth_sense();
+  if (joy || p_st != PS_WALK || boss_max || M.mode != M_FIELD || p_inv) { idle = way_on = 0; return; }
   if (idle < 90) { idle++; return; } if (way_on & 63) { way_on++; return; }
   way_on = 0; g.lastx = HI(p_x); g.lasty = HI(p_y); if (!way_find()) return;
   a = angle((i8)(way_x-g.lastx), (i8)(way_y-g.lasty)); way_cx = COS(a); way_cy = SIN(a); way_on = 1;

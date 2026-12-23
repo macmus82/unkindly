@@ -7,7 +7,7 @@ static const u8 gun_t0[8] = { 0, 2, 4, 2, 0, 6, 8, 6 }, gun_a[8] = { 0, 0, 0, 0x
 static void specks(void) { u8 i, r; for (i = 0; i < 3; i++) { r = (u8)((tick >> 1)+(i << 2)+(i << 3)) % 36; if (r > 5) spr_w((i16)((p_x >> 4)-camx)-4+(i16)((i16)way_cx*r >> 6), (i16)((p_y >> 4)-camy)-16+(i16)((i16)way_cy*r >> 6), T_DOT, 6); } }
 static const u8 wk[4] = { 0, 1, 0, 2 };
 /* a hat sits on top of everything, hops with every step and lifts when she falls. Its picture goes where a thing that this kind of map never has would be */
-u8 hat_now = NONE; static u8 lift; static const u8 hat_pal[9] = { HAT_PALS };
+u8 hat_now = NONE; u16 hat_m; static u8 lift, hat_was; static const u8 hat_pal[10] = { HAT_PALS };
 static void hat(i16 x, i16 y, u8 f, u8 a) {
   u8 k = 0, t = side ? T_BLOCK : T_PLAT, p = hat_pal[hat_on-1];
   if (f == HF_LIE) { x -= 11; y += 7; a = 0; } else if (f == HF_CLIMB || f == HF_JUMPU || (f >= HF_U && f < HF_S)) k = 1; else if ((f >= HF_S && f < HF_JUMPD) || f == HF_JUMPS) k = 2;
@@ -18,7 +18,7 @@ static void hat(i16 x, i16 y, u8 f, u8 a) {
 }
 void pl_draw(void) BANKED {
   i16 x = (i16)((p_x >> 4)-camx), y = (i16)((p_y >> 4)-camy), z = p_z > 0 ? p_z >> 4 : 0; u8 f, a = 0, i, n;
-  p_sx = (u8)x; p_sy = (u8)y;
+  p_sx = (u8)x; p_sy = (u8)y; if (hat_was != hat_on) { hat_was = hat_on; hat_m = hat_on > 9 ? 0x1FF : hat_on ? 1U << (hat_on-1) : 0; }
   if (p_st == PS_FALL && !side) { if (p_t > 20) return; spr_w(x-8+(p_t >> 2), y-10+(p_t >> 2), T_PUFF+((p_t >> 3) << 2), 4); return; }
   if (side) y += 13-16;      /* the anchor is the soles of the feet there */
   if (p_st == PS_DEAD) f = p_t < 30 ? HF_HURT : HF_LIE;

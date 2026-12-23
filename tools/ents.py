@@ -49,7 +49,7 @@ OBJS = [
  ('VOICE', '', 'T_VOICE', 5, OBJ), ('CHIPI', '', 'T_CHIP', 3, OBJ), ('CORE', '', 'T_CORE', 5, OBJ), ('CONSENT', '', 'T_CONSENT', 7, OBJ), ('RELIC', '', 'T_RELIC', 6, OBJ),
  ('LETTER', 'letter', '0', 6, OBJ),
  # the toys of the side stages (video bank 1, so 8 more)
- ('JOY', '', 'T_JOY', 14, OBJ), ('PSW', '', 'T_PSW', 10, OBJ), ('BELL', '', 'T_BELL', 14, OBJ),
+ ('JOY', '', 'T_JOY', 14, OBJ), ('PSW', '', 'T_PSW', 10, OBJ), ('BELL', '', 'T_BELL', 14, OBJ), ('ODD', '', 'T_ODD', 14, OBJ),
 ]
 STAYS = [('CHEST', '', 'T_CHEST', 6, OBJ), ('SWITCH', '', 'T_SWITCH', 2, OBJ), ('LAMP', '', 'T_LAMP', 6, OBJ), ('PLATE', '', 'T_PLATE', 4, OBJ), ('REST', '', 'T_REST', 6, OBJ), ('TRAM', '', 'T_TRAM', 4, OBJ), ('GOAL', '', 'T_BLANKS', 4, OBJ)]
 ITEM0, ITEMZ = 'HEART', 'RELIC'
