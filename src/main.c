@@ -390,12 +390,13 @@ void set_cell(u8 x, u8 y, u8 m) NONBANKED {
 u8 flag(u16 f) NONBANKED { u8 n; if (f & 0x8000) { f &= 0x7FF; return !(g.flags[(u8)(f >> 3)] & bit8[(u8)f & 7]); } n = g.flags[(u8)(f >> 3)] & bit8[(u8)f & 7]; return n ? 1 : 0; }
 void flag_on(u16 f) NONBANKED { g.flags[(u8)(f >> 3)] |= bit8[(u8)f & 7]; }
 void flag_off(u16 f) NONBANKED { g.flags[(u8)(f >> 3)] &= ~bit8[(u8)f & 7]; }
-static u8 sum(void) NONBANKED { const u8 *p = (const u8 *)&g; u16 i; u8 s = 0x5A; for (i = sizeof(g)-1; i; i--) s = (u8)(s << 1 | s >> 7) ^ *p++; return s; }
+static u8 sum(u16 i) NONBANKED { const u8 *p = (const u8 *)&g; u8 s = 0x5A; for (; i; i--) s = (u8)(s << 1 | s >> 7) ^ *p++; return s; }
 #define SRAM(s) ((u8 *)0xA000+((u16)(s) << 10))
 /* every slot is kept twice, so pulling the power while saving costs nothing */
-void save_put(void) NONBANKED { g.magic = MAGIC; g.sum = sum(); ENABLE_RAM; SWITCH_RAM(0); memcpy(SRAM(slot+4), &g, sizeof(g)); memcpy(SRAM(slot), &g, sizeof(g)); DISABLE_RAM; }
+void save_put(void) NONBANKED { g.magic = MAGIC; g.sum = sum(sizeof(g)-1); ENABLE_RAM; SWITCH_RAM(0); memcpy(SRAM(slot+4), &g, sizeof(g)); memcpy(SRAM(slot), &g, sizeof(g)); DISABLE_RAM; }
 u8 save_get(u8 s) NONBANKED {
-  u8 k; for (k = 0; k < 8; k += 4) { ENABLE_RAM; SWITCH_RAM(0); memcpy(&g, SRAM(s+k), sizeof(g)); DISABLE_RAM; if (g.magic == MAGIC && g.sum == sum()) return 1; }
+  u8 k; for (k = 0; k < 8; k += 4) { ENABLE_RAM; SWITCH_RAM(0); memcpy(&g, SRAM(s+k), sizeof(g)); DISABLE_RAM; if (g.magic == MAGIC && g.sum == sum(sizeof(g)-1)) return 1;
+    if (g.magic == MAGIC1 && *(u8 *)&g.nos == sum((u16)((u8 *)&g.nos-(u8 *)&g))) { memset(&g.nos, 0, (u16)((u8 *)&g+sizeof(g)-(u8 *)&g.nos)); return 1; } }      /* a game begun in version 1 goes on */
   return 0;
 }
 void save_wipe(u8 s) NONBANKED { ENABLE_RAM; SWITCH_RAM(0); *SRAM(s) = 0; *SRAM(s+4) = 0; DISABLE_RAM; }
@@ -604,7 +605,7 @@ u8 e_rot; static u8 save_due; extern u8 lv_up;
 void world_frame(void) NONBANKED {
   u8 i; p_inv &= 0xFB; if (!p_hide) pl_draw();      /* time stands still: not in the half of a blink where Wren cannot be seen */
   for (i = 0; i < MAXE; i++) if (EN(i)->type) { e_load(i); if (E.fl & EF_BOSS) { u8 s = hitstop; hitstop = 255; if (E.ai < A_BOSS2) boss_ai(); else boss2_ai(); hitstop = s; } else e_draw(); }
-  fx_draw(); frame_end();
+  fx_draw(); juice(); frame_end();
 }
 void play_frame(void) NONBANKED {
   input();
@@ -613,7 +614,7 @@ void play_frame(void) NONBANKED {
   if (side) { sd_plats(); sd_update(); } else pl_update();
   map_tick(); if (hush) hush--;
   if (go_map != NONE) { map_enter(go_map, go_x, go_y, go_d); save_due = 1; return; }
-  pl_draw(); fx_draw(); pl_shots(); ents_update(); shots_update(); hud_update();
+  pl_draw(); fx_draw(); juice(); pl_shots(); ents_update(); shots_update(); hud_update();
   frame_end();
   if (p_st == PS_WALK || p_st == PS_CLIMB) { if (lv_up && !boss_max && (p_gnd || !side) && p_z <= 0) levelup(); pending(); }
   /* the game saves by itself in every new place and once a minute, but never in the middle of a story or a fight with a Hand */
@@ -641,6 +642,7 @@ void main(void) {
   oam_start();
   __critical { add_VBL(vbl); }
   snd_init(); LYC_REG = 200; STAT_REG = STATF_LYC; set_interrupts(VBL_IFLAG | LCD_IFLAG); enable_interrupts(); DISPLAY_ON; txt_lv = 0; pal_push(0, 0);
+  gdma(R_OBJ3_BANK, R_OBJ3, 0x8F00, 1, 16);
   gdma(R_OBJ_BANK, R_OBJ, 0x8080, 0, R_OBJ_N); gdma(R_OBJ2_BANK, R_OBJ2, 0x8B00, 0, R_OBJ2_N); gdma(R_HUD_BANK, R_HUD, 0x9580, 0, 40); far_copy(R_OPAL_BANK, R_OPAL, obp, 64);
   for (;;) { if (title()) play(); wy_n = 144; }
 }

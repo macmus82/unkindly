@@ -231,6 +231,29 @@ BAS: You were the best part. I am so sorry.
 MOTH: I am not certain how I feel. Isn't that marvellous?
 on bas2
 end''')
+script('percy', '''
+if v_no > again
+if no3 > done
+if percy1 > hint
+KID: Don't break him! That's *Percy*. He's a sentry. He throws at everybody. He's the only one who ever visits.
+KID: Want to see a trick? Stand over there, and when it's *nearly on you*, say *NO*. That's *B*. Tap it, right then.
+KID: Too early is just shouting. And holding it down doesn't count. A no that is always there doesn't mean anything.
+KID: Do three and I'll give you my second best thing.
+on percy1
+end
+:hint
+KID: Wait for it. Wait for it. *Then* B. It goes straight back where it came from. He looks so surprised.
+KID: Works when they *run* at you, too. I think it works on anybody.
+end
+:done
+KID: You DID it! Nan says nobody has said that word in a hundred years. I say it all the time.
+give CHIP BACK
+KID: See the little cup on your strip, by the heat? That's your *nerve*. Stomping fills it, and so does NO. When it blinks, your next NO is for *everybody*.
+on v_no
+end
+:again
+KID: Percy says hello. He says it at about forty miles an hour.
+end''')
 script('farmer', '''
 if cons1 > b
 MAN: They took the turnips. Who takes *turnips*? They even said thank you. That's the worst of it, the thank you.

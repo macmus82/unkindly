@@ -7,11 +7,11 @@ region(1, {
  'a': ['SWITCH @r1_g0', 'TRIG pump1 6 ?r1_g0 @t_pumpa', 'RELIC 1 @kite_got +1'], 'b': ['SWITCH @r1_k0', 'TRIG pump2 6 ?r1_k0 @t_pumpb', 'RELIC 0 @apple2 +1'],
  'e': 'REST', 'f': 'ROLLER 8 ?hunt1_on @dead_h1', 'h': 'SIGN riverman', 'i': 'NPC MAN1 farmer w', 'j': 'NPC WOM1 gossip w', 'l': 'TRAM 0', 'm': 'NPC OLDW baker', 'n': 'NPC WORK1 hunt1', 'o': 'REST',
  'x': ['RELIC 0 @apple3', 'CELL +1'], 'y': ['CHEST CHIP MAGNET', 'VOICE 2 +1'],
- (33, 26): 'RELIC 0 @apple1', (33, 34): ['TRIG mothfind 5 ?met_elder', 'MARK 1 ?!moth'], (34, 40): 'NPC OLDM oldm', (24, 43): 'NPC TAM tam w ?!tam_gone', (29, 40): 'SIGN sign_gate', (37, 14): 'SIGN sign_larder', (27, 47): 'NPC CAT cat w',
+ (33, 26): 'RELIC 0 @apple1', (18, 32): 'SENTRY 3', (24, 33): 'NPC KID1 percy', (33, 34): ['TRIG mothfind 5 ?met_elder', 'MARK 1 ?!moth'], (34, 40): 'NPC OLDM oldm', (24, 43): 'NPC TAM tam w ?!tam_gone', (29, 40): 'SIGN sign_gate', (37, 14): 'SIGN sign_larder', (27, 47): 'NPC CAT cat w',
  (29, 5): 'CHEST CELL', (56, 45): 'TIN', (12, 33): 'VOICE 1', (3, 14): 'CHEST BOLTS 8'},
  [0, 1, 2, 3, 4, 5, 6, 7, 8], ['1b', '2b', '1a', '2a', '3b', '3a'],
  [('TENDER', 12, (1, 6, 30, 18)), ('BUZZER', 7, (1, 6, 30, 18)), ('HOPPER', 5, (1, 8, 14, 18)), ('TENDER', 3, (11, 1, 19, 6)), ('SPITTER', 3, (20, 6, 28, 13)), ('ROLLER', 2, (2, 12, 13, 17))], (5, 18, 25, 28),
- bars=[(30, 36, 2, 1, 'met_elder', 'fence')])
+ bars=[(30, 36, 2, 1, 'met_elder', 'fence')], calm=[(10, 25, 36, 36)])
 houses(1, [
  ("""##########
 ###w##w###

@@ -54,7 +54,9 @@ u8 b_dying(void) BANKED {
   }
   return 1;
 }
-void b_touch(void) BANKED { u8 r = E.w+4; if (E.stun || E.z > 200) return; if (adx < r && ady < r && (side || p_z < 160)) pl_hurt(E.dmg, E.x, E.y); }
+void b_touch(void) BANKED { u8 r = E.w+4; if (E.stun || E.z > 200) return; if (adx < r && ady < r && (side || p_z < 160)) { if (p_no) { u8 d = no_boss(); if (E.pad != 1) b_harm(d); return; } pl_hurt(E.dmg, E.x, E.y); } }
+/* a glove, on its way. A no in time leaves it limp */
+static void slap(void) { if (p_no) { b_harm(no_boss()); E.st = G_LIMP; E.t = 90; E.z = 0; E.flash = 12; sfx(SFX_CRACK); } else pl_hurt(E.dmg, E.x, E.y); }
 void b_to(u16 x, u16 y, u8 s) BANKED {      /* glide toward a point */
   i16 a = (i16)(x-E.x), b = (i16)(y-E.y); while (a > 120 || a < -120 || b > 120 || b < -120) { a >>= 1; b >>= 1; }
   { u8 q = angle((i8)a, (i8)b); if ((a | b) == 0) return; E.x += (i8)((i16)COS(q)*s >> 6); E.y += (i8)((i16)SIN(q)*s >> 6); }
@@ -77,9 +79,9 @@ static void glove(void) {
     case G_FLOAT: b_to(o->x+s*560, o->y+((i16)SIN((ticks+(E.a << 4) >> 1) & 31) << 1), 28); if (E.z < 120) E.z += 8; f = 0; break;
     case G_SLAM: f = 1; E.t++; if (E.z < 640 && E.t < 60) E.z += 24; if (E.t < 46) b_to(p_x, p_y, 34); else if (E.t == 46) { sfx(SFX_CHARGE); } else if (E.t > 60) { E.z -= 72; if (E.z <= 0) { E.z = 0; E.st = G_REST; E.t = b_ph ? 50 : 70; shake = 10; sfx(SFX_BOOM); i = e_spawn(E_SHOCK, E.x, E.y, 0); if (i != NONE) EN(i)->dmg = 3+(M.lvl >> 1); if (adx < 13 && ady < 12) pl_hurt(E.dmg+1, E.x, E.y); } } break;
     case G_REST: case G_LIMP: f = E.st == G_REST ? 1 : 3; if (!--E.t) { E.st = G_FLOAT; } break;
-    case G_SWEEP: f = 0; if (E.t == 0) { E.b = p_y < home_y+400 ? 0 : 0; E.t = 1; } if (E.t == 1) { u16 gx = (u16)(R.x+2+(E.a ? R.w-5 : 0)) << 8; b_to(gx, p_y, 48); E.z = E.z > 24 ? E.z-8 : 24; if (b_near(gx, p_y)) { E.t = 2; sfx(SFX_BUZZ); } } else { if (++E.t > 24) { E.x -= s*56; if (HI(E.x) <= R.x+1 || HI(E.x) >= R.x+R.w-2) { E.st = G_REST; E.t = 50; E.z = 0; } if (adx < 12 && ady < 11 && p_z < 130) pl_hurt(E.dmg, E.x, E.y); } } break;
+    case G_SWEEP: f = 0; if (E.t == 0) { E.b = p_y < home_y+400 ? 0 : 0; E.t = 1; } if (E.t == 1) { u16 gx = (u16)(R.x+2+(E.a ? R.w-5 : 0)) << 8; b_to(gx, p_y, 48); E.z = E.z > 24 ? E.z-8 : 24; if (b_near(gx, p_y)) { E.t = 2; sfx(SFX_BUZZ); } } else { if (++E.t > 24) { E.x -= s*56; if (HI(E.x) <= R.x+1 || HI(E.x) >= R.x+R.w-2) { E.st = G_REST; E.t = 50; E.z = 0; } if (adx < 12 && ady < 11 && p_z < 130) slap(); } } break;
     case G_POINT: f = 2; E.t++; b_to(o->x+s*720, o->y+200, 30); if (E.t > 30 && !(E.t & 15)) { shot(E.x, E.y-(E.z > 0 ? E.z : 0), b_aim(), 40, 1); sfx(SFX_ESHOT); } if (E.t > (b_ph ? 110 : 80)) E.st = G_FLOAT; break;
-    case G_CLAP: f = 0; E.t++; if (E.t < 50) { b_to(p_x+s*1100, p_y, 60); E.z = E.z > 24 ? E.z-8 : 24; } else if (E.t == 50) sfx(SFX_CHARGE); else if (E.t > 62) { E.x -= s*64; if (adx < 11 && ady < 11 && p_z < 130) pl_hurt(E.dmg, E.x, E.y); if (E.t > 78) { E.st = G_REST; E.t = 50; E.z = 0; if (!E.a) { shake = 8; sfx(SFX_BOOM); } } } break;
+    case G_CLAP: f = 0; E.t++; if (E.t < 50) { b_to(p_x+s*1100, p_y, 60); E.z = E.z > 24 ? E.z-8 : 24; } else if (E.t == 50) sfx(SFX_CHARGE); else if (E.t > 62) { E.x -= s*64; if (adx < 11 && ady < 11 && p_z < 130) slap(); if (E.st == G_CLAP && E.t > 78) { E.st = G_REST; E.t = 50; E.z = 0; if (!E.a) { shake = 8; sfx(SFX_BOOM); } } } break;
     case G_GUARD: f = 0; E.t++; b_to(o->x+s*150, o->y+260, 40); E.z = 40; if (E.t > 120) E.st = G_FLOAT; break;
     case G_OFFER: f = 3; E.t++; b_to(o->x+s*400, o->y+300, 26); if (E.t == 50) { fx(FX_PUFF, E.x, E.y); e_spawn(b_gift, E.x, E.y+80, 0); sfx(SFX_CHEST); } if (E.t > 70) E.st = G_FLOAT; break;
   }

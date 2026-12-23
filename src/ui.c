@@ -21,6 +21,7 @@ void hud_update(void) BANKED {
   p = g.hp <= (g.hpmax >> 2) && (tick & 16) ? 6 : 7;
   if (bar_hp != g.hp || hud_dirty > 1) { bar_hp = g.hp; h(0, 0, T_IHEART, 7); bar(1, 0, 6, g.hp, g.hpmax, T_BAR, 7); num(7, 0, g.hp, 3); }
   if (bar_heat != p_heat || p_over || hud_dirty > 1) { bar_heat = p_heat; h(11, 0, p_over ? T_ISTEAM : T_IHEAT, 6); bar(12, 0, 5, p_heat, g.heatmax, p_over ? T_BAR : T_BAR2, 6); h(17, 0, p_cold ? T_ICOLD : T_BLANK, 6); }
+  h(10, 0, nerve >= NERVE ? ((tick & 8) ? T_BAR2+8 : T_BAR+8) : T_BAR2+nerve/3, 6);
   h(18, 0, IC_GUN+g.gun, 6); h(19, 0, g.tool == NONE ? T_BLANK : IC_TOOL+g.tool, 7);
   if (boss_max) { h(0, 1, T_IHAND, 6); bar(1, 1, 18, boss_hp, boss_max, T_BAR, 7); was_toast = 1; hud_dirty = 0; return; }
   if (!toast_t) {

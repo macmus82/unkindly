@@ -2,7 +2,7 @@
 #pragma bank 4
 #include "game.h"
 u8 s_t[MAXS], s_k[MAXS]; u16 s_x[MAXS], s_y[MAXS]; i8 s_vx[MAXS], s_vy[MAXS]; u16 boss_hp, boss_max; u8 boss_i, alert_t, lv_up, hush /* the way out stays shut until the beaten one has spoken */; static u8 start;
-static u16 tx, ty;
+static u16 tx, ty; u8 e_tr[MAXE];
 /* shot kinds */
 enum { S_ROUND, S_NEEDLE, S_GAS, S_LOB, S_FLAME, S_NOTE };
 
@@ -13,7 +13,7 @@ u8 e_spawn(u8 type, u16 x, u16 y, u8 a) BANKED {
     e->type = type; e->x = x; e->y = y; e->a = a; e->src = NONE; e->ai = t.ai; e->fl = t.fl; e->w = t.w; e->dmg = t.dmg; e->xp = t.xp; e->att = t.att; e->cool = 30+(rnd() & 63);
     hp = t.hp; if (!(t.fl & EF_OBJ)) { hp += (hp*M.lvl) >> 2; e->dmg += (u8)(M.lvl*t.dmg) >> 3; if (a & 8) { hp *= 4; e->dmg += 2; e->xp <<= 3; e->a &= 7; e->att = (e->att & 0xF8) | 2; } if (hp > 250) hp = 250; } e->hp = (u8)hp;
     if (t.sheet == NONE) e->tile = t.tile; else { u8 s = slot_tile(t.sheet); if (s & 1) { e->att |= 8; s--; } e->tile = s+(t.tile << 2); }
-    e_sx[i] = NONE; return i; }
+    e_sx[i] = NONE; e_tr[i] = 0; return i; }
   return NONE;
 }
 void drop(u16 x, u16 y) BANKED {
@@ -23,7 +23,7 @@ void drop(u16 x, u16 y) BANKED {
 }
 static u16 need(u8 lv) { return (u16)lv*lv*5+(u16)lv*12+8; }
 u16 xp_need(void) BANKED { return need(g.lv); }
-void gain_xp(u8 n) BANKED { n += n >> 2; if (CHIP(CH_SCHOLAR)) n += (n >> 1)+1; g.xp += n; if (g.lv < 30 && g.xp >= need(g.lv)) { g.xp -= need(g.lv); g.lv++; lv_up++; } hud_dirty = 1; }
+void gain_xp(u8 v) BANKED { u16 n = v; n += v >> 2; if (CHIP(CH_SCHOLAR)) n += (n >> 1)+1; g.xp += n; if (g.lv < 30 && g.xp >= need(g.lv)) { g.xp -= need(g.lv); g.lv++; lv_up++; } hud_dirty = 1; }
 
 /* ---------------------------------------------------------------- shots */
 void shot(u16 x, u16 y, u8 ang, u8 spd, u8 k) BANKED {
@@ -40,6 +40,7 @@ void shots_update(void) BANKED {
     if (k == S_GAS) { if (!(tick & 7)) { s_vx[i] = q_vx-(q_vx >> 3); s_vy[i] = q_vy-(q_vy >> 3); } }
     else if (k == S_LOB) { if (side) s_vy[i] = q_vy+2; else h = q_t < 20 ? q_t : 40-q_t; if (!q_t) { fx(FX_PUFF, q_x, q_y); for (a = 4; a < 32; a += 8) shot(q_x, q_y, a, 24, S_ROUND); sfx(SFX_HIT); } }
     else if (lw) { t = kind_at(q_x, q_y+foot); if (kfl[t] & wall) { fx(FX_SPARK, q_x, q_y); s_t[i] = 0; continue; } }
+    if (p_no && (u8)(q_sx-nx+13) < 38 && (u8)(q_sy-ny+13) < 40 && h < 12) { no_shot(i); continue; }      /* told in time */
     if ((u8)(q_sx-nx) < 12 && (u8)(q_sy-ny) < 14 && h < 8 && !jumped) {
       if (k == S_GAS) { p_slow = 60; if (!(tick & 31)) pl_hurt(1, q_x, q_y); }
       else { pl_hurt(2+(M.lvl >> 1)+(k == S_FLAME ? 1 : 0), q_x-q_vx, q_y-q_vy); s_t[i] = 0; continue; } }
@@ -56,9 +57,10 @@ void boss_hit(u8 i, u8 dmg, u8 how) BANKED;
 static void die(u8 i) {
   ent_t *e = EN(i); u8 k, t = e->type; u16 x = e->x, y = e->y, f = rec_flag(e->src); i16 z = e->z;
   if (f != NOFLAG) flag_set(f);      /* one somebody asked you to hunt */
-  fx(FX_BOOM, x, y-100-(z > 0 ? z : 0)); sfx(SFX_KILL); g.kills++; gain_xp(e->xp); sleep_dead(e->src); e->type = 0; e_sx[i] = NONE;
+  fx(FX_BOOM, x, y-100-(z > 0 ? z : 0)); sfx(SFX_KILL); g.kills++; no_kill(x, y-100, e_tr[i]); gain_xp(e->xp); sleep_dead(e->src); e->type = 0; e_sx[i] = NONE;
   if (t == E_TICK) { pl_blast(x, y-40, 20, 12); return; }
   if (t == E_DOSE) { k = e_spawn(E_DROP, x-100, y, 0); if (k != NONE) EN(k)->stun = 12; k = e_spawn(E_DROP, x+100, y, 0); if (k != NONE) EN(k)->stun = 12; return; }
+  if (e_tr[i]) { drop(x-120, y); drop(x+120, y); }
   if (t != E_DROP) drop(x, y);
 }
 void e_hit(u8 i, u8 dmg, u8 how) BANKED {
@@ -75,7 +77,8 @@ void e_hit(u8 i, u8 dmg, u8 how) BANKED {
   if ((e->fl & EF_SHIELD) && how == 0 && !e->stun) {      /* the shield covers a quarter turn */
     a = angle((i8)((i16)(p_x-e->x) >> 5), (i8)((i16)(p_y-e->y) >> 5)); a = (u8)(a-(e->dir == 3 ? 0 : e->dir == 0 ? 8 : e->dir == 2 ? 16 : 24)+5) & 31; if (a < 11) { sfx(SFX_TINK); fx(FX_SPARK, e->x, e->y-100); return; }
   }
-  if (e->fl & EF_ARMOR) { if (how == 1 || how == 2) { e->fl &= ~EF_ARMOR; e->stun = 60; sfx(SFX_CRACK); fx(FX_STAR, e->x, e->y-160); } else if (how == 0 && !e->stun) { dmg = (dmg+3) >> 2; sfx(SFX_TINK); } }
+  if (e_tr[i] == TR_WARD && how == 0 && !e->stun) { sfx(SFX_TINK); fx(FX_RING, e->x, e->y-60); return; }      /* shots do not reach this one. Anything else does */
+  if (e->fl & EF_ARMOR) { if (how == 1 || how == 2 || how == 8) { e->fl &= ~EF_ARMOR; e->stun = 60; sfx(SFX_CRACK); fx(FX_STAR, e->x, e->y-160); } else if (how == 0 && !e->stun) { dmg = (dmg+3) >> 2; sfx(SFX_TINK); } }
   if (how == 1) { if (e->kn == 77) dmg *= 3; else if (e->stun < 34) e->stun = 34; }
   if (CHIP(CH_LEECH) && how == 1 && dmg >= e->hp) pl_heal(2);
   e->flash = 8; if (dmg >= e->hp) { die(i); return; }
@@ -97,8 +100,7 @@ void look(void) BANKED { LOOK() }
 static void touch(void) {
   u8 ax, ay; if (E.fl & (EF_NOHIT | EF_ALLY) || E.stun) return;
   ax = mag(pdx); ay = mag(pdy); if (ax >= (u8)(E.w+4)) return;
-  if (side) { if (ay < 13) pl_hurt(E.dmg, E.x, E.y); }
-  else if (ay < (u8)(E.w+3) && p_z < (E.z > 0 ? E.z : 0)+120) pl_hurt(E.dmg, E.x, E.y);
+  if (side ? ay < 13 : ay < (u8)(E.w+3) && p_z < (E.z > 0 ? E.z : 0)+120) { if (p_no && no_touch()) return; pl_hurt(E.dmg, E.x, E.y); }
 }
 static u8 aim(void) { i16 a = dx, b = dy; while (a > 120 || a < -120 || b > 120 || b < -120) { a >>= 1; b >>= 1; } return angle((i8)a, (i8)b); }
 static void toward(u8 s) { u8 a = aim(); E.vx = (i8)((i16)COS(a)*s >> 6); E.vy = (i8)((i16)SIN(a)*s >> 6); }
@@ -130,7 +132,8 @@ void foe_ai(void) BANKED {
       else { if (E.z > 40) E.z -= 12; if (!--E.t) { E.st = 0; E.cool = 70+(rnd() & 63); } }
       if (side) { E.z = 0; if (E.st == 0) { E.vy = SIN((tick >> 1) & 31) >> 3; } E.y += E.vy; } e_walk(); E.dir = E.vx > 0 ? 3 : 2; anim2(2); break;
     case E_SENTRY:
-      E.fr = E.cool < 20 ? 1 : 0; if (!E.cool && dist < 110) { E.cool = 80; if (E.a == 0) fire(aim(), 26, S_ROUND); else if (E.a == 1) { a = (E.b++ & 1) ? 4 : 0; for (i = 0; i < 4; i++) { fire(a, 24, S_ROUND); a += 8; } } else for (a = 0; a < 32; a += 4) fire(a, 22, S_ROUND); } break;
+      E.fr = E.cool < 20 ? 1 : 0; if (E.a == 3) E.hp = 14;      /* Percy, who can take it */
+      if (!E.cool && dist < 110) { E.cool = 80; if (E.a == 0 || E.a == 3) fire(aim(), 26, S_ROUND); else if (E.a == 1) { a = (E.b++ & 1) ? 4 : 0; for (i = 0; i < 4; i++) { fire(a, 24, S_ROUND); a += 8; } } else for (a = 0; a < 32; a += 4) fire(a, 22, S_ROUND); } break;
     case E_USHER:
       if (side) { patrol(7); } else { if (!(tick & 31)) face(); if (E.st == 0) { toward(8); if (dist < 40 && !E.cool) { E.st = 1; E.t = 18; } } else { E.vx = E.vy = 0; if (E.t) { if (!--E.t) { E.t2 = 14; toward(40); } } else if (E.t2) { E.vx = E.a ? E.vx : E.vx; toward(38); if (!--E.t2) { E.st = 0; E.cool = 90; } } } e_walk(); }
       E.fr = E.dir == 1 ? 2 : E.dir == 0 ? 0 : 1; if (E.fr == 1 && (tick & 8)) E.fr = 3; E.att &= 0xDF; if (E.dir == 2) E.att |= 0x20; break;
@@ -200,7 +203,7 @@ void ents_update(void) BANKED {
     if (EN(i)->type) {
       e_load(i); f = E.fl;
       if (roam && E.src != NONE && !(f & EF_BOSS) && ((u8)(HI(E.x)-cx) > 24 || (u8)(HI(E.y)-cy) > 22)) { ent_doze(E.src); EN(i)->type = 0; e_sx[i] = NONE; }
-      else { if (f & EF_OBJ) obj_ai(); else if (E.ai == A_BOSS2) boss2_ai(); else if (f & EF_BOSS) boss_ai(); else foe_ai();
+      else { if (f & EF_OBJ) obj_ai(); else if (E.ai == A_BOSS2) boss2_ai(); else if (f & EF_BOSS) boss_ai(); else { foe_ai(); if (e_tr[i]) { if (e_tr[i] == TR_SWIFT && (tick & 1) && E.type) { foe_ai(); n_foes--; } if (E.type) tr_tick(i); } }
         e_draw(); e_store(i); }
     }
     if (++i == MAXE) i = 0;

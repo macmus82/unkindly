@@ -15,6 +15,7 @@ def D(n, v): H.append('#define %s %s' % (n, v))
 # ---- pictures that are always there
 a, b, tn, use = things.build(); k, p = P.add(a[128:]); D('R_OBJ_BANK', k); D('R_OBJ', '((const u8 *)0x%X)' % p); D('R_OBJ_N', 120); k, p = P.add(b); D('R_OBJ2_BANK', k); D('R_OBJ2', '((const u8 *)0x%X)' % p); D('R_OBJ2_N', 80)
 for n, v in tn.items(): D(n, v)
+a, tn3 = things.build3(); k, p = P.add(a); D('R_OBJ3_BANK', k); D('R_OBJ3', '((const u8 *)0x%X)' % p); [D(n, v) for n, v in tn3.items()]
 o, n = fonts.hud(); k, p = P.add(o); D('R_HUD_BANK', k); D('R_HUD', '((const u8 *)0x%X)' % p); [D(a, b) for a, b in n.items()]; blank = n['T_BLANK']
 k, p = P.add(bytes([blank])*576+bytes([0x87])*576); D('R_PAGE_BANK', k); D('R_PAGE', '((const u8 *)0x%X)' % p)      # an empty page of words, copied in one go
 o, n = fonts.fontblock(); k, p = P.add(o); D('R_FONT_BANK', k); D('R_FONT', '((const u8 *)0x%X)' % p); [D(a, b) for a, b in n.items()]
@@ -103,6 +104,7 @@ from fieldmap import NAMES
 trams = [places.TRAMS.get(r, (0, 0, 0)) for r in range(1, 9)]
 put('text.h', st('regions', up(NAMES[i] for i in range(1, 10)))+st('gunn', up(g[0] for g in story.GUNTXT))+st('gund', up(g[1] for g in story.GUNTXT))+st('chipn', up(c[1] for c in CHIPS))+st('chipd', up(c[3] for c in CHIPS))+'static const uint8_t chipc[] = {%s};\n' % ','.join(str(c[2]) for c in CHIPS)+st('itemn', up(story.ITEMTXT[n][0] for n in ITEMS))+st('itemd', up(story.ITEMTXT[n][1] for n in ITEMS))+st('goals', up(g for _, g in story.GOALS))+'static const uint16_t goal_f[] = {%s};\n#define N_GOALS %d\n#define N_QUESTS %d\n' % (','.join(str(world.flag(f)) for f, _ in story.GOALS), len(story.GOALS), len(scr.QUESTS))+'static const uint8_t tram_m[] = {%s}, tram_x[] = {%s}, tram_y[] = {%s};\n' % tuple(','.join(str(mids.get('r%d' % (i+1), 0) if j == 0 else t[j-1]) for i, t in enumerate(trams)) for j in range(3)))
 assert len(scr.QUESTS) <= 48; assert len(npcs.NPCS) < 64
+assert list(MAPS)[:len(world.V1['maps'])] == world.V1['maps'] and sorted(scr.QID, key=scr.QID.get)[:len(world.V1['quests'])] == world.V1['quests'], 'a saved game would lose its way'
 import json; json.dump(dict(flags=world.FL, scripts=scr.ORDER, maps=list(MAPS), quests=scr.QID, seen=places.SEEN['count']), open(OUT+'/names.json', 'w'))
 print('  banks %d (%d KB)  maps %d  tilesets %d  scripts %d  flags %d/1984  quests %d  %.1fs' % (len(sizes), sum(sizes.values())//1024, len(MAPS), len(tsl), len(scr.ORDER), len(world.FL), len(scr.QUESTS), time.time()-T0))
 if '-v' in sys.argv: print(stat, places.SEEN['count'])

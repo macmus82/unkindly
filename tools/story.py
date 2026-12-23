@@ -3,7 +3,7 @@ How a script is written:   FACE: words      ? FACE: question      | answer > lab
 ifq quest < stage > label    ifless kind n > label    pay n > label (jump when poor)    on/off flag    give KIND x    quest name stage|done    goto x    end"""
 from scr import script, quest, QUESTS
 from ents import CHIPS, TOOLS
-CFLAGS = ['kdoubt', 't_kinhalf']; CSCR = ['kin_half']
+CFLAGS = ['kdoubt', 't_kinhalf', 'no3']; CSCR = ['kin_half']
 script('rest', '''
 ? -: A warm lamp. Sit for a while?
 | Rest and save > r

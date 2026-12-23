@@ -8,7 +8,7 @@ NM = json.load(open(os.path.join(ROOT, 'build', 'gen', 'names.json')))
 SV = {}
 def _sv():
     o = 0
-    for n, z in (('magic', 1), ('map', 1), ('x', 1), ('y', 1), ('lv', 1), ('xp', 2), ('hp', 1), ('hpmax', 1), ('heatmax', 1), ('cpmax', 1), ('bolts', 2), ('tins', 1), ('tinmax', 1), ('gun', 1), ('guns', 1), ('gunlv', 6), ('tool', 1), ('tools', 1), ('keys', 10), ('big', 1), ('cores', 1), ('cells', 1), ('sparks', 1), ('voices', 1), ('consents', 1), ('chips', 5), ('chon', 5), ('q', 48), ('seen', 72), ('rooms', 72), ('trams', 1), ('cleared', 4), ('sec', 2), ('hours', 2), ('deaths', 2), ('kills', 2), ('opt', 1), ('region', 1), ('lastx', 1), ('lasty', 1), ('flags', 256), ('sum', 1)): SV[n] = (o, z); o += z
+    for n, z in (('magic', 1), ('map', 1), ('x', 1), ('y', 1), ('lv', 1), ('xp', 2), ('hp', 1), ('hpmax', 1), ('heatmax', 1), ('cpmax', 1), ('bolts', 2), ('tins', 1), ('tinmax', 1), ('gun', 1), ('guns', 1), ('gunlv', 6), ('tool', 1), ('tools', 1), ('keys', 10), ('big', 1), ('cores', 1), ('cells', 1), ('sparks', 1), ('voices', 1), ('consents', 1), ('chips', 5), ('chon', 5), ('q', 48), ('seen', 72), ('rooms', 72), ('trams', 1), ('cleared', 4), ('sec', 2), ('hours', 2), ('deaths', 2), ('kills', 2), ('opt', 1), ('region', 1), ('lastx', 1), ('lasty', 1), ('flags', 256), ('nos', 2), ('ngp', 1), ('night', 1), ('medal', 4), ('met', 4), ('more', 12), ('sum', 1)): SV[n] = (o, z); o += z
     return o
 SVN = _sv()
 class GB:

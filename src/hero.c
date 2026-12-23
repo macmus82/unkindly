@@ -26,6 +26,7 @@ void pl_draw(void) BANKED {
   if (p_fire && (p_aim == 6 || p_aim == 5 || p_aim == 7)) spr_w(x+8+gun_x[p_aim], y+13+gun_y[p_aim], T_GUN+gun_t0[p_aim], gun_a[p_aim] | 4);
   x += 8; y += 13+z;
 gun:
+  if (no_b && (no_b > 8 || (no_b & 1))) { i = no_b > 26 && no_b < 35 ? no_b-26 : 0; spr_w(x-8, y-36-z+i, T_NO, 0x0A); spr_w(x, y-36-z+i, T_NO+2, 0x0A); }
   if (z > 2 && !side) spr_w(x-4, y-10-(p_base ? 8 : 0), T_SHADOW, 6);
   if (hs) { n = 4; for (i = 1; i <= n; i++) spr_w((i16)((((p_x >> 4)*(n-i))+((hx >> 4)*i))/n-camx)-4, (i16)((((p_y >> 4)-(side ? 9 : 4))*(n-i)+(hy >> 4)*i)/n-camy)-8, i == n ? T_CLAW : T_LINK, 4); }
   if (HAS(T_GLIDE) && (joy & J_A) && (side ? (!p_gnd && p_vy > 0) : (p_vz < 0 && z > 3)) && p_st == PS_WALK) { spr_w(x-8, y-24-z, T_KITE, 1); spr_w(x, y-24-z, T_KITE, 0x21); }

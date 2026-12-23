@@ -60,7 +60,8 @@ void obj_ai(void) BANKED {
     case E_SLIDER: i = E.dir; if (i == 0) E.y += 16; else if (i == 1) E.y -= 16; else if (i == 2) E.x -= 16; else E.x += 16; if (!--E.t) { k = kind_at(E.x, E.y); if (kfl[k] & F_HOLE) { cell_break(HI(E.x), HI(E.y)); sfx(SFX_FALL); } else { set_cell(HI(E.x), HI(E.y), E.a); sfx(SFX_CLANK); } E.type = 0; } break;
     case E_PLAT: spr_w((i16)((E.x >> 4)-camx)-16, (i16)((E.y >> 4)-camy)-16+(E.st == 1 && (E.a & 2) ? tick & 1 : 0), T_PLAT, 4); if (E.fr != NONE) { spr_w((i16)((E.x >> 4)-camx)-8, (i16)((E.y >> 4)-camy)-16, T_PLAT+2, 4); spr_w((i16)((E.x >> 4)-camx), (i16)((E.y >> 4)-camy)-16, T_PLAT+2, 4); spr_w((i16)((E.x >> 4)-camx)+8, (i16)((E.y >> 4)-camy)-16, T_PLAT, 0x24); } break;
     case E_SHOCK:                    /* a ring on the ground: jump it */
-      E.fr = NONE; E.t += 2; k = E.t; for (i = (tick & 1) ? 2 : 0; i < 32; i += 4) spr_w((i16)((E.x >> 4)-camx)+(COS(i)*k >> 6)-4, (i16)((E.y >> 4)-camy)-(side ? 14 : 8)+(side ? 0 : (SIN(i)*k >> 6)), T_SPARK, 6);
+      E.fr = NONE; E.t += E.a ? 5 : 2; k = E.t; for (i = (tick & 1) ? 2 : 0; i < 32; i += 4) spr_w((i16)((E.x >> 4)-camx)+(COS(i)*k >> 6)-4, (i16)((E.y >> 4)-camy)-(side ? 14 : 8)+(side ? 0 : (SIN(i)*k >> 6)), E.a ? T_SPARKI : T_SPARK, E.a ? 4 : 6);
+      if (E.a) { if (E.t > 110) E.type = 0; break; }      /* Wren's own */
       if (side) { if (ady < 10 && adx < k && adx > k-10) pl_hurt(E.dmg, E.x, E.y); } else if (p_z < 60) { u16 d2 = (u16)adx*adx+(u16)ady*ady, r0 = k > 6 ? k-6 : 0; if (d2 < (u16)(k+4)*(k+4) && d2 > r0*r0) pl_hurt(E.dmg, E.x, E.y); }
       if (E.t > 70) E.type = 0; break;
     case E_BLADE:                    /* runs back and forth. a: 0 across, 1 up and down; b = distance in half cells */

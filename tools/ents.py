@@ -62,5 +62,6 @@ CHIPS = [
  ('BOOTSP', 'Loose Laces', 2, 'Walk and run faster.'), ('REACH', 'Long Line', 1, 'The tether reaches further.'), ('STRIDE', 'Long Stride', 1, 'The dash goes further.'), ('BLAST', 'Big Match', 2, 'Charges have a wider blast.'),
  ('LUCK', 'Four Leaf', 1, 'More hearts and bolts turn up.'), ('MAGNET', 'Magpie', 1, 'Hearts and bolts fly to you.'), ('SCHOLAR', 'Dog Ears', 2, 'Learn more from every fight.'), ('MISER', 'Penny Jar', 1, 'Bolts are worth half as much again.'),
  ('FEAST', 'Second Helping', 1, 'Tins and hearts heal more.'), ('SCOUT', 'Moth Sense', 1, 'Moth hums near hidden things.'),
+ ('BACK', 'Back Talk', 2, 'More time to say NO.'), ('VOICE', 'Raised Voice', 2, 'Every NO gives you more nerve.'),
 ]
 NCHIPS = len(CHIPS)

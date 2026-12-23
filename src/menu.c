@@ -3,7 +3,11 @@
 #include "game.h"
 #include "text.h"
 u16 xp_need(void) BANKED;
-static u8 page, sel, top; static char lb[64];
+static u8 page, sel, top;
+/* what only the menus need lives behind the map, in another bank of work memory */
+static __at(0xD000) char lb[64]; static __at(0xD040) u8 own[N_CHIPS+2]; static __at(0xD080) u8 job[48]; static __at(0xD0C0) char qb2[142];
+#define ALT SVBK_REG = 3
+#define MAP SVBK_REG = 2
 static void h(u8 x, u8 y, u8 t, u8 p) { vq(0x9C00 | ((u16)y << 5) | x, t, 0x80 | p); }
 static void blank(u8 y0, u8 y1) { u8 x, y; for (y = y0; y < y1; y++) for (x = 0; x < 20; x++) h(x, y, T_BLANK, 7); }
 static void mframe(void) { input(); frame_end(); }
@@ -38,7 +42,7 @@ static void p_gear(void) {
   txt_pal = 6; for (i = 0; i < 8; i++) h(1+(i << 1), 17, HAS(i) ? IC_TOOL+i : T_BLANK, 7);
 }
 static void gear_txt(void) { txt_pal = 7; if (sel < 6) { if (g.guns & bit8[sel]) para(14, gund[sel], 3); else blank(14, 17); } else para(14, "HEALS 24. HOLD SELECT TO EAT ONE ANYWHERE.", 3); }
-static u8 own[N_CHIPS], n_own;
+static u8 n_own;
 static u8 used(void) { u8 i, s = 0; for (i = 0; i < N_CHIPS; i++) if (CHIP(i)) s += chipc[i]; return s; }
 static void p_chips(void) {
   u8 i, k; n_own = 0; for (i = 0; i < N_CHIPS; i++) if (g.chips[i >> 3] & bit8[i & 7]) own[n_own++] = i;
@@ -46,12 +50,11 @@ static void p_chips(void) {
   for (i = 0; i < 9; i++) { blank(4+i, 5+i); k = top+i; if (k < n_own) { k = own[k]; txt_pal = CHIP(k) ? 6 : 7; if (CHIP(k)) h(2, 4+i, T_BAR+8, 6); txt(3, 4+i, chipn[k]); num(18, 4+i, chipc[k], 1); } }
   if (!n_own) para(6, "CHIPS CHANGE HOW YOU FIGHT. FIND THEM, OR BUY THEM.", 4);
 }
-static u8 job[48], n_job;
+static u8 n_job;
 static void qtext(u8 q, u8 st) {      /* title is string 0 */
   far_t t; const u8 *p; u8 c; far_copy(BANK_TAB, &quests[q], &t, sizeof(t)); p = (const u8 *)t.p; while (st--) { do { c = far_b(t.bank, p); p++; } while (c); }
   for (c = 0; c < 63; c++) { lb[c] = far_b(t.bank, p); p++; if (!lb[c]) break; } lb[63] = 0;
 }
-static char qb2[142];
 #define JROWS 6      /* the list is short so that every word of the job fits under it */
 static void p_jobs(void) {
   u8 i, q; n_job = 0; for (i = 0; i < N_QUESTS; i++) if (g.q[i] && g.q[i] != 255) job[n_job++] = i; for (i = 0; i < N_QUESTS; i++) if (g.q[i] == 255) job[n_job++] = i;
@@ -63,7 +66,7 @@ static const char *const sysl[5] = { "SAVE", "MUSIC", "GENTLE MODE", "TITLE SCRE
 static void p_sys(void) { u8 i; for (i = 0; i < 5; i++) t7(3, 4+(i << 1), sysl[i]); t6(15, 6, (g.opt & 1) ? "ON " : "OFF"); t6(15, 8, (g.opt & 4) ? "ON " : "OFF"); t6(1, 15, "TIME"); txt_pal = 7; num(6, 15, g.hours/60, 2); t7(8, 15, ":"); num(9, 15, g.hours % 60, 2); if (g.hours % 60 < 10) h(9, 15, T_DIGIT, 7); t6(1, 16, "FALLEN"); txt_pal = 7; num(8, 16, g.deaths, 4); }
 static void build(void) { head(); switch (page) { case 0: p_map(); break; case 1: p_gear(); gear_txt(); break; case 2: p_chips(); if (n_own) { txt_pal = 7; para(14, chipd[own[sel]], 3); } break; case 3: p_jobs(); job_txt(); break; case 4: p_sys(); } vq_flush(); }
 void menu(void) BANKED {
-  u8 k, x, y, n; sfx(SFX_OK); p_fr = 0; fade_out(); wy_n = 0; bg_lv = 8; sel = top = 0; build(); frame_end(); fade_in();
+  u8 k, x, y; sfx(SFX_OK); p_fr = 0; fade_out(); ALT; wy_n = 0; bg_lv = 8; sel = top = 0; build(); frame_end(); fade_in();
   for (;;) {
     mframe(); if (joyp & (J_START | J_B)) break;
     if (joyp & (J_LEFT | J_RIGHT)) { page = joyp & J_RIGHT ? (page+1) % 5 : (page+4) % 5; sel = top = 0; sfx(SFX_MOVE); build(); continue; }
@@ -76,11 +79,11 @@ void menu(void) BANKED {
     }
   }
 out:
-  sfx(SFX_NO); fade_out(); wy_n = 128; bg_lv = dark && !lit ? 3 : 8; slots_reload(); hud_init(); pl_draw(); world_frame(); if (!quit) fade_in(); joyp = 0;
+  sfx(SFX_NO); fade_out(); MAP; wy_n = 128; bg_lv = dark && !lit ? 3 : 8; slots_reload(); hud_init(); pl_draw(); world_frame(); if (!quit) fade_in(); joyp = 0;
 }
 /* ---------------------------------------------------------------- buying things */
 void shop(u8 id) BANKED {
-  shop_t it[6]; u8 i, n; u16 pr; const char *s; fade_out(); wy_n = 0; bg_lv = 8; sel = 0; if (id != 99) far_copy(BANK_TAB, &shops[id], it, sizeof(it));
+  shop_t it[6]; u8 i, n; u16 pr; const char *s; fade_out(); ALT; wy_n = 0; bg_lv = 8; sel = 0; if (id != 99) far_copy(BANK_TAB, &shops[id], it, sizeof(it));
 again:
   PAGE_CLEAR(); t7(2, 0, id == 99 ? "WORKBENCH" : "FOR SALE"); h(12, 0, T_IBOLT, 7); num(13, 0, g.bolts, 4); for (i = 0; i < 20; i++) h(i, 1, T_LINE, 7); n = 0;
   if (id == 99) { t6(1, 12, "CORES"); txt_pal = 7; num(7, 12, g.cores, 2); for (i = 0; i < 6; i++) if (g.guns & bit8[i]) { t7(3, 3+n, gunn[i]); t6(12, 3+n, "LV"); txt_pal = 7; num(14, 3+n, g.gunlv[i], 1); own[n++] = i; } }
@@ -95,11 +98,11 @@ again:
       else if (g.bolts < it[k].p || (it[k].k == I_TIN && g.tins >= g.tinmax)) sfx(SFX_DRY);
       else { g.bolts -= it[k].p; if (it[k].f != NOFLAG) flag_on(it[k].f); switch (it[k].k) { case I_CHIP: g.chips[it[k].v >> 3] |= bit8[it[k].v & 7]; break; case I_GUN: g.guns |= bit8[it[k].v]; g.gun = it[k].v; break; case I_TIN: g.tins++; break; case I_CELL: g.cells++; if (!(g.cells & 3)) { if (g.hpmax < 240) g.hpmax += 6; g.hp = g.hpmax; } break; case I_CORE: g.cores++; break; case I_TINMAX: g.tinmax++; g.tins = g.tinmax; break; case I_KEY: g.keys[9]++; break; } sfx(SFX_GET); goto again; } } }
   }
-  sfx(SFX_NO); fade_out(); wy_n = 128; bg_lv = dark && !lit ? 3 : 8; hud_init(); world_frame(); fade_in(); joyp = 0;
+  sfx(SFX_NO); fade_out(); MAP; wy_n = 128; bg_lv = dark && !lit ? 3 : 8; hud_init(); world_frame(); fade_in(); joyp = 0;
 }
 void trams_menu(void) BANKED {
-  u8 i, n = 0; fade_out(); wy_n = 0; bg_lv = 8; sel = 0; PAGE_CLEAR(); t7(2, 0, "THE OLD TRAM"); for (i = 0; i < 20; i++) h(i, 1, T_LINE, 7);
+  u8 i, n = 0; fade_out(); ALT; wy_n = 0; bg_lv = 8; sel = 0; PAGE_CLEAR(); t7(2, 0, "THE OLD TRAM"); for (i = 0; i < 20; i++) h(i, 1, T_LINE, 7);
   for (i = 0; i < 8; i++) if (g.trams & bit8[i] && i != 7) { t7(3, 3+n, regions[i]); own[n++] = i; } if (flag(FL_TRAM8)) { t7(3, 3+n, regions[7]); own[n++] = 7; } t7(3, 3+n, "STAY"); n++; vq_flush(); frame_end(); fade_in();
   for (;;) { mframe(); cursor(12, 16+(sel << 3)); updown(n); if (joyp & J_B) { sel = n-1; break; } if (joyp & J_A) break; }
-  fade_out(); wy_n = 128; bg_lv = 8; hud_init(); if (sel < n-1) { i = own[sel]; sfx(SFX_DOOR); go(tram_m[i], tram_x[i], tram_y[i], 0); go_now(); } else { sfx(SFX_NO); world_frame(); fade_in(); } joyp = 0;
+  fade_out(); i = own[sel]; MAP; wy_n = 128; bg_lv = 8; hud_init(); if (sel < n-1) { sfx(SFX_DOOR); go(tram_m[i], tram_x[i], tram_y[i], 0); go_now(); } else { sfx(SFX_NO); world_frame(); fade_in(); } joyp = 0;
 }

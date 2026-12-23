@@ -76,10 +76,13 @@ enum { FX_NONE, FX_PUFF, FX_BOOM, FX_SPARK, FX_SPLASH, FX_STAR, FX_RING, FX_LEAF
 /* ---- the saved game */
 typedef struct {
   u8 magic, map; u8 x, y; u8 lv; u16 xp; u8 hp, hpmax, heatmax, cpmax; u16 bolts; u8 tins, tinmax, gun, guns, gunlv[6], tool, tools; u8 keys[10], big; u8 cores, cells, sparks, voices, consents;
-  u8 chips[5], chon[5]; u8 q[48]; u8 seen[9][8], rooms[9][8]; u8 trams; u16 cleared[2]; u16 sec, hours, deaths, kills; u8 opt, region, lastx, lasty; u8 flags[256]; u8 sum;
+  u8 chips[5], chon[5]; u8 q[48]; u8 seen[9][8], rooms[9][8]; u8 trams; u16 cleared[2]; u16 sec, hours, deaths, kills; u8 opt, region, lastx, lasty; u8 flags[256];
+  u16 nos; u8 ngp, night, medal[4], met[4]; u8 more[12];      /* new in version 2. What an older save holds ends here */
+  u8 sum;
 } save_t;
 extern save_t g; extern u8 slot;
-#define MAGIC 0x5C
+#define MAGIC 0x5D
+#define MAGIC1 0x5C      /* version 1 */
 /* flags >= TEMPF are forgotten when a room or map is left */
 #define TEMPF 1984
 /* ---- tools and guns */
@@ -145,10 +148,16 @@ void go(u8 map, u8 x, u8 y, u8 dir) BANKED; extern u8 go_map, go_x, go_y, go_d;
 void pl_reset(void) BANKED; void pl_update(void) BANKED; void pl_draw(void) BANKED; void pl_hurt(u8 dmg, u16 fx_, u16 fy_) BANKED; void pl_shots(void) BANKED; void pl_fire(void) BANKED; void pl_tool(void) BANKED; void pl_heal(u8 n) BANKED; void pl_recalc(void) BANKED;
 void sd_reset(void) BANKED; void pl_blast(u16 x, u16 y, u8 r, u8 dmg) BANKED; void pl_vent(void) BANKED; void sd_update(void) BANKED; void sd_plats(void) BANKED;
 extern u8 echo_x, echo_y, echo_t; extern u8 d_pow, d_guard;
+void pl_bat(u16 x, u16 y, u8 a) BANKED; extern i8 k_vx, k_vy;
+/* no.c */
+#define NERVE 24
+extern u8 p_no, no_b, nerve, chain, dim_t; void no_tick(void) BANKED; void no_shot(u8 i) BANKED; u8 no_touch(void) BANKED; u8 no_boss(void) BANKED; void no_kill(u16 x, u16 y, u8 tr) BANKED; void shards(u16 x, u16 y, u8 n, u8 pal) BANKED; void juice(void) BANKED; u8 tr_pick(u8 i) BANKED; void tr_tick(u8 i) BANKED; extern u8 tr_seed; void nerve_add(u8 n) BANKED;
 /* ents: foe.c, obj.c, boss.c */
+extern u8 e_tr[MAXE];      /* what an UPDATED machine can do */
+enum { TR_NONE, TR_SWIFT, TR_LAST, TR_HELP, TR_WARD };
 u8 e_spawn(u8 type, u16 x, u16 y, u8 a) BANKED;
 void ents_update(void) BANKED;
-void e_hit(u8 i, u8 dmg, u8 how) BANKED;     /* how: 0 shot, 1 stomp, 2 blast, 3 fire, 4 ice, 5 dash */
+void e_hit(u8 i, u8 dmg, u8 how) BANKED;     /* how: 0 shot, 1 stomp, 2 blast, 3 fire, 4 ice, 5 dash, 6 writ, 7 tether, 8 NO */
 void foe_ai(void) BANKED; void obj_ai(void) BANKED; void boss_ai(void) BANKED; void boss2_ai(void) BANKED;
 void shot(u16 x, u16 y, u8 ang, u8 spd, u8 k) BANKED;
 void shots_update(void) BANKED; void shots_clear(void) BANKED;

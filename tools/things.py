@@ -72,6 +72,14 @@ put('T_TRAM', low('...1111111111... ..133333333331.. .13311133111331. .131221312
 put('T_DOT', G('.33. 3223 3223 .33.', 8)); put('T_CURS', G('11..... 1311... 133311. 1333331 133311. 1311... 11.....', 8)); put('T_HAND', G('..11.. .1331. .1331. .1331. 133331 .1331. ..11..', 8))
 put('T_BUBBLE', G('.111111. 13333331 13133131 13133131 13333331 .113311. ...131.. ...11...', 8)); put('T_MOTH', G('.1....1. 1311.131 13313331 12333321 .133331. .131131. ..1331.. ...11...', 8), G('........ ..1111.. .133331. 13333331 12133121 .1.33.1. ..1331.. ...11...', 8))
 put('T_CLAW', G('.11..11. 13311331 131..131 13311331 .133331. ..1331.. ...11...', 8)); put('T_KITE', low('......11 ....1133 ..113333 .1333222 13322222 11111111 .1.....1 ..1....1 ...1...1 ....1..1', 8))
+# the last sixteen tiles of the second bank: what version 2 brought
+T3 = {}
+def put3(n, *fr): T3[n] = fr
+put3('T_NO', G('1111111111111111 1311311333311331 1331313111131331 1333313111131331 1313313111131331 1311313111131111 1311311333311331 1111111111111111 ......1331...... .......11.......', 16))
+put3('T_SHARD', G('.11.... 1331... 12321.. .1221.. ..11...', 8), G('..11... .1331.. .1231.. .121... ..1....', 8))
+put3('T_AMB', G('...3... ..32... ...2...', 8), G('..3.... ...23.. ...2...', 8))
+put3('T_ELITE', G('1111111 1323231 1322231 1222221 1111111', 8))
+put3('T_WAY', G('...11... ..1331.. .133331. 13333331 11133111 ..1331.. ..1331.. ..1111..', 8))
 THIN = {n for n, f in T.items() if f[0].shape[1] == 8} | {'T_RELIC', 'T_BOLT'}
 def tiles(a): return b''.join(enc(a[y:y+8, x:x+8]) for x in range(0, a.shape[1], 8) for y in (0, 8))
 def build():
@@ -85,3 +93,7 @@ def build():
     names.update({'T_LINK': names['T_PELLET'], 'T_RELIC': names['T_CORE'], 'T_BLANKS': 0, 'T_ECHOS': 0, 'T_SPLASH': names['T_PUFF'], 'T_RING': names['T_BOOM'], 'T_BOLT': names['T_ARCB']})
     use = [len(p)//16 for p in parts]; parts = [bytes(p)+bytes(size[i]*16-len(p)) for i, p in enumerate(parts)]
     return parts[0], parts[1], names, use
+def build3():
+    b = bytearray(); names = {}
+    for n, fr in T3.items(): names[n] = 240+len(b)//16; b += b''.join(tiles(f) for f in fr)
+    assert len(b) <= 256, len(b)//16; return bytes(b)+bytes(256-len(b)), names

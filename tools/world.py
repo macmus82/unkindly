@@ -3,8 +3,15 @@ import random, sys
 import numpy as np
 from tiles import Field, K, ST
 import regions, faces
-FL = {}
 FBASE = 16
+def v1():
+    o = {}; k = None
+    for l in open(__file__.rsplit('/', 1)[0]+'/v1.txt') if '/' in __file__ else open('v1.txt'):
+        l = l.strip()
+        if l in ('flags', 'maps', 'quests'): k = o[l] = []
+        elif l and l[0] != '#': k.extend(l.split())
+    return o
+V1 = v1(); FL = {n: FBASE+i for i, n in enumerate(V1['flags'])}
 def flag(name):
     """every permanent fact in the game gets a number"""
     if name not in FL: FL[name] = FBASE+len(FL)

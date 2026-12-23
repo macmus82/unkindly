@@ -1,0 +1,66 @@
+# The numbers version 1 gave to facts, maps and jobs. A saved game remembers them, so they may never move: new ones go behind these.
+flags
+i_c1_105_2 i_c1_139_2 i_c1_25_4 i_c2_118_4 i_c2_38_5 i_c2_155_6 c_c3_117_1 i_c3_22_3 i_c3_75_4 i_c3_135_4 c_c4_117_1 i_c4_20_2
+i_c4_70_2 i_c4_153_5 i_c5_39_2 i_c5_135_3 i_c5_52_4 c_c5_90_4 i_c6_40_2 i_c6_72_4 c_c6_116_6 i_c6_153_6 i_c7_151_2 c_c7_137_4
+i_c7_55_6 i_c7_102_6 i_c8_170_1 i_c8_69_3 c_c8_118_4 i_c8_40_6 i_c9_104_3 i_c9_55_5 i_c9_168_5 c_c9_135_6 i_c10_154_1 i_c10_41_2
+i_c10_85_4 c_c10_118_6 i_c11_72_2 i_c11_137_3 c_c11_87_4 i_c11_55_5 c_c12_138_3 i_c12_153_3 i_c12_38_5 i_c12_87_5 i_c13_91_2 i_c13_151_2
+i_c13_56_5 c_c13_120_5 i_c14_37_1 c_c14_103_2 i_c14_91_4 i_c14_169_4 i_c15_59_4 i_c15_164_4 i_c15_106_7 c_c15_119_7 c_c16_116_2 i_c16_102_3
+i_c16_41_4 i_c16_166_5 i_c17_85_1 i_c17_40_2 c_c17_133_3 i_c17_151_3 i_c18_107_4 c_c18_137_6 i_c18_24_7 i_c18_154_7 i_c19_149_1 c_c19_105_2
+i_c19_38_3 i_c19_88_4 i_c20_184_3 i_c20_100_4 i_c20_43_6 c_c20_167_7 c_c21_118_4 i_c21_39_5 i_c21_152_5 i_c21_90_7 i_c22_154_1 i_c22_87_2
+c_c22_121_3 i_c22_52_4 i_c23_55_5 i_c23_152_5 i_c23_88_6 c_c23_104_7 i_c24_117_3 c_c24_152_5 i_c24_185_5 i_c24_53_7 i_c25_74_1 i_c25_135_4
+c_c25_155_4 i_c25_186_4 i_c26_54_3 c_c26_122_3 i_c26_151_5 i_c26_103_7 i_c27_135_2 i_c27_71_3 i_c27_184_5 c_c27_154_7 r1_X0 r1_X1
+r1_g0 r1_k0 t_pumpa kite_got t_pumpb apple2 hunt1_on dead_h1 apple3 i_r1_3_43 c_r1_56_51 i_r1_57_51
+apple1 met_elder t_mothfind moth tam_gone c_r1_29_5 i_r1_12_33 c_r1_3_14 basc1 cons8 intro t_intro
+t_wake c_in1_21_11 in1_L_2_1 d1_L_24_49 d1_16_done c_d1_14_50 i_d1_2_51 c_d1_2_52 d1_36_done d1_46_done c_d1_42_52 d1_L_24_41
+d1_X_10_43 i_d1_3_43 d1_24_done dead_WARDEN0 i_d1_24_38 d1_K_24_25 c_d1_24_30 larder_sw c_d1_14_37 d1_45_done c_d1_44_46 c_d1_45_26
+larder_sc t_bountydoor dead_BOUNTY t_bounty1 t_bounty2 r2_g0 r2_g1 r2_k0 r2_W0 t_l2a i_r2_17_7 t_l2b
+c_r2_49_7 hunt2_on dead_h2 c_r2_52_29 walk3 bell_got walk2 walk1 t_still_in c_in2_48_6 i_in2_55_4 d2_W_24_49
+d2_L_29_51 d2_06_done c_d2_5_53 d2_36_done d2_46_done c_d2_48_42 d2_X_40_43 i_d2_34_43 d2_44_done dead_WARDEN1 i_d2_44_38 d2_W_30_35
+c_d2_34_36 d2_24_done d2_W_20_43 d2_K_24_25 d2_L_29_27 c_d2_11_30 d2_W_14_31 d2_03_done c_d2_5_30 c_d2_14_36 i_d2_14_43 c_d2_15_45
+d2_W_31_26 d2_W_37_26 d2_W_31_30 d2_W_37_30 d2_43_done c_d2_48_28 t_lulldoor dead_LULL t_lull1 t_lull2 r3_X0 r3_g0
+r3_k0 t_l3a i_r3_9_5 t_l3b c_r3_25_5 ring_got i_r3_57_5 hunt3_on dead_h3 t_works_in c_r3_56_34 c_r3_24_58
+c_in3_47_5 i_in3_52_4 c_in3_57_5 c_in3_7_13 d3_L_24_49 d3_06_done c_d3_6_53 d3_46_done c_d3_44_54 d3_45_done c_d3_44_36 d3_X_29_43
+foundry_a d3_23_done dead_WARDEN2 i_d3_24_30 d3_X_20_19 d3_X_29_19 c_d3_24_20 i_d3_14_20 i_d3_14_21 d3_X_33_18 d3_X_36_18 d3_33_done
+c_d3_35_29 d3_L_44_17 c_d3_44_10 d3_K_34_41 t_ninedoor dead_NINETY t_nine1 t_nine2 r4_g0 r4_k0 t_l4a i_r4_37_3
+t_l4b c_r4_53_3 hunt4_on dead_h4 med_got i_r4_7_3 let_got i_r4_45_21 t_ward_in c_r4_10_58 i_in4_42_4 c_in4_47_5
+d4_L_44_49 d4_W_34_49 d4_26_done d4_X_20_51 c_d4_26_53 d4_16_done i_d4_11_52 d4_35_done i_d4_35_44 d4_44_done d4_L_44_33 d4_54_done
+c_d4_56_37 d4_43_done dead_WARDEN3 i_d4_44_30 c_d4_34_28 d4_K_20_35 c_d4_21_46 c_d4_28_46 d4_23_done d4_L_20_27 c_d4_22_18 c_d4_14_18
+t_mercydoor dead_MERCY t_mercy1 t_mercy2 r5_g0 r5_k0 t_l5a i_r5_11_3 t_l5b c_r5_29_3 boat_got i_r5_59_3
+gauge_got c_r5_59_47 t_high_in hunt5_on dead_h5 c_r5_12_30 i_in5_12_12 c_in5_17_12 i_in5_26_12 d5_L_34_49 d5_16_done d5_X_14_49
+c_d5_16_53 i_d5_14_44 i_d5_17_44 d5_45_done c_d5_44_46 alm_a d5_25_done c_d5_28_46 d5_L_34_33 d5_33_done dead_WARDEN4 i_d5_34_30
+c_d5_34_20 d5_K_24_17 t_bardoor d5_14_done c_d5_15_38 d5_L_10_27 c_d5_1_28 dead_BAROM t_barom1 t_barom2 r6_g0 r6_g1
+r6_k0 r6_k1 t_l6a i_r6_7_3 t_l6b c_r6_27_3 c_r6_56_3 i_r6_57_3 box_got i_r6_33_51 t_car_in hunt6_on
+dead_h6 t_jokeq hid1 hid2 hid3 hid4 c_r6_56_22 c_r6_34_60 i_in6_52_4 c_in6_57_4 c_in6_7_12 d6_L_9_51
+d6_17_done d6_27_done c_d6_26_61 d6_14_done c_d6_16_37 i_d6_3_36 c_d6_6_36 d6_L_24_49 c_d6_35_54 d6_25_done dead_WARDEN5 i_d6_24_46
+c_d6_24_36 d6_34_done d6_23_done c_d6_24_18 d6_K_44_25 d6_44_done c_d6_45_37 t_joldoor dead_JOLLY t_jolly1 t_jolly2 r7_g0
+r7_k0 t_l7a i_r7_9_3 t_l7b c_r7_37_3 c_r7_52_3 i_r7_53_3 card_got i_r7_25_27 t_stack_in hunt7_on dead_h7
+pg1 pg2 pg3 c_r7_54_58 i_in7_37_5 c_in7_43_4 c_in7_56_4 d7_47_done d7_L_54_49 d7_36_done c_d7_36_53 d7_W_51_34
+d7_W_56_34 i_d7_52_35 c_d7_57_35 d7_X_40_43 i_d7_34_44 d7_44_done dead_WARDEN6 i_d7_44_38 c_d7_44_28 c_d7_55_28 d7_34_done c_d7_35_37
+d7_L_24_25 arc_sw c_d7_24_10 d7_K_10_27 t_curdoor dead_CURATOR t_cur1 t_cur2 r8_Z0 r8_Z1 r8_g0 r8_g1
+r8_k0 t_l8a i_r8_29_3 t_l8b c_r8_47_3 gav_got i_r8_9_3 shoe_got i_r8_37_55 t_court_in hunt8_on dead_h8
+c_r8_4_36 c_r8_56_58 t_bunq i_in8_42_4 c_in8_47_4 c_in8_6_12 d8_L_14_49 d8_06_done c_d8_6_53 d8_26_done d8_36_done c_d8_34_54
+d8_X_33_34 d8_X_36_34 d8_Z_24_33 c_d8_24_36 c_d8_24_37 d8_14_done dead_WARDEN7 i_d8_14_38 d8_Z_10_27 d8_Z_19_27 c_d8_14_28 i_d8_2_28
+c_d8_5_28 d8_L_29_27 ass_a d8_33_done d8_Z_33_27 d8_Z_36_27 d8_K_49_27 d8_44_done c_d8_45_37 d8_L_34_17 c_d8_31_10 d8_X_33_10
+d8_Z_35_11 t_evendoor dead_EVEN t_even1 t_even2 r9_g0 r9_k0 t_l9a c_r9_17_17 t_l9b i_r9_49_17 i_r9_16_45
+c_r9_17_45 i_r9_48_45 i_r9_49_45 t_crown_in c_r9_42_56 i_in9_6_4 src_a d9_L_10_51 d9_W_31_50 d9_W_36_50 d9_W_31_52 d9_46_done
+c_d9_45_53 d9_X_49_43 c_d9_44_44 i_d9_53_44 c_d9_56_44 src_b d9_14_done d9_04_done dead_WARDEN8 i_d9_4_38 c_d9_5_27 d9_Z_33_34
+d9_Z_36_34 d9_44_done c_d9_46_37 c_d9_34_26 d9_K_24_17 d9_L_20_19 i_d9_13_20 c_d9_16_20 d9_42_done d9_W_46_10 c_d9_48_10 d9_Z_41_11
+t_kindoor dead_KINDLY t_kin1 t_kin2 has_echo told1 cons1 cons4 kite_done mum_told juno1 met_juno
+cons3 cons7 bas1 bas2 cons2 v4 v8 v16 v24 v32 cons5 post_nod
+tam_home met_vesper c2_thanks s2woke met_prue str1 str2 str3 str4 juno_mum met_anselm med_done
+met_gale cons6 met_tilly joke3 joke2 joke1 pz1 pz2 pz3 pz4 pz5 pz6
+met_ines wed_done met_portia bun_done kdoubt the_end tram8 t_kinhalf s0_luck s0_boots s0_cell s0_key
+s1_reach s1_vent s1_cell s1_bag s2_gun s2_plate s2_quick s2_cell s3_miser s3_core s3_cell s3_bag
+s4_core s4_cell s4_bag s5_core s5_core2 s5_cell s6_core s6_cell s6_cell2 s6_bag s7_core s7_core2
+s7_cell
+maps
+c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 c12
+c13 c14 c15 c16 c17 c18 c19 c20 c21 c22 c23 c24
+c25 c26 c27 r1 in1 d1 b1 r2 in2 d2 b2 r3
+in3 d3 b3 r4 in4 d4 b4 r5 in5 d5 b5 r6
+in6 d6 b6 r7 in7 d7 b7 r8 in8 d8 b8 r9
+in9 d9 b9
+quests
+KITE PIE HUNT1 POST TAM WALK BELL HUNT2 STRIKE MUM RING HUNT3
+MEDIC TREAT LETTER HUNT4 STORM BOAT HUNT5 JOKE HIDE TUNE HUNT6 PAGES
+CARD HUNT7 SHOE HAMMER BUN HUNT8

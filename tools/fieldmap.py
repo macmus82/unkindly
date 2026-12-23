@@ -9,7 +9,7 @@ RG = {}
 NAMES = {1: 'The Orchard', 2: 'Stillwater', 3: 'The Works', 4: 'White Ward', 5: 'High Weather', 6: 'Carousel', 7: 'The Stacks', 8: 'The Court', 9: 'The Crown'}
 SONG = {1: 'ORCHARD', 2: 'STILL', 3: 'WORKS', 4: 'WARD', 5: 'HIGH', 6: 'CAROUSEL', 7: 'STACKS', 8: 'COURT', 9: 'CROWN'}
 LVL = {1: 0, 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 7: 6, 8: 7, 9: 9}
-def region(n, at, houses, caves, foes, town, extra=(), bars=()):
+def region(n, at, houses, caves, foes, town, extra=(), bars=(), calm=()):
     """at: letter -> what stands there (text or list). houses: rooms of in{n} by door order (None = shut). caves: conduit ends by order ('3a' = left end of conduit 3, '3b' right end, 'in2 4' = a grotto room)
     foes: [(type, how many, letters rect or None)]; town: rect in letters kept free of machines"""
     r = Region(n); RG[n] = r; f = r.f; M = Map('r%d' % n, 'FIELD', f, r.m, n, SONG[n], NAMES[n], lvl=LVL[n]); r.map = M; R = random.Random(n*77)
@@ -49,6 +49,7 @@ def region(n, at, houses, caves, foes, town, extra=(), bars=()):
     used = [(e[0], e[1]) for e in M.ents]+[(x, y+2) for x, y in r.houses]+[(x, y+1) for x, y in r.caves]; free = []
     for y in range(3, 61):
         for x in range(3, 61):
+            if any(a <= x < c and b <= y < d for a, b, c, d in calm): continue      # cells where nobody else should turn up
             if town and town[0]*2 <= x < town[2]*2 and town[1]*2 <= y < town[3]*2: continue
             if r.occ[y-1:y+2, x-1:x+2].any() or r.T[y][x] not in '.:': continue
             if any(abs(x-a) < 4 and abs(y-b) < 4 for a, b in used): continue

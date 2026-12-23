@@ -7,7 +7,7 @@ u8 b_t[MAXB], b_dmg[MAXB], b_k[MAXB], b_hit[MAXB]; u16 b_x[MAXB], b_y[MAXB]; i8 
 u8 echo_x, echo_y, echo_t, d_pow, d_guard; static u8 cd, heat_d, push_t, wt, sel_t, low_t; u8 dash_n, dash_in, tcd, fr_now = NONE, hs; static i8 hk; u16 hx, hy; static u8 hd, he; i8 k_vx, k_vy;
 static u8 fz_n[6], fz_x[6], fz_y[6], fz_m[6]; static u8 jbuf;
 /* bullet kinds */
-enum { B_NAIL, B_PELLET, B_STITCH, B_LANCE, B_LOB, B_ARC, B_FLARE, B_CRYO, B_WRIT };
+enum { B_NAIL, B_PELLET, B_STITCH, B_LANCE, B_LOB, B_ARC, B_FLARE, B_CRYO, B_WRIT, B_NO };
 typedef struct { u8 rate, heat, dmg, spd, life, sfx; } gun_t;
 static const gun_t guns[6] = { { 13, 3, 4, 66, 30, SFX_NAIL }, { 28, 8, 3, 62, 13, SFX_SCAT }, { 6, 2, 2, 74, 24, SFX_STITCH }, { 36, 11, 13, 116, 22, SFX_LANCE }, { 38, 9, 11, 44, 34, SFX_LOB }, { 17, 5, 4, 56, 34, SFX_ARC } };
 static const u8 dir_of[16] = { NONE, 0, 4, NONE, 6, 7, 5, 6, 2, 1, 3, 2, NONE, 0, 4, NONE };       /* pad bits: right 1, left 2, up 4, down 8 -> 0 east .. 2 south .. 6 north */
@@ -27,11 +27,11 @@ void pl_hurt(u8 dmg, u16 fx_, u16 fy_) BANKED {
     if (CHIP(CH_SECOND) && !(p_hold & 128)) { p_hold |= 128; g.hp = 1; dmg = 0; toast("SECOND WIND!"); }
     else { g.hp = 0; p_st = PS_DEAD; p_t = 0; sfx(SFX_DIE); music(0); hud_dirty = 1; return; }
   } else g.hp -= dmg;
-  sfx(SFX_HURT); shake = 8; hitstop = 3; p_inv = CHIP(CH_CALM) ? 110 : 64; hud_dirty = 1; hs = 0;
+  nerve >>= 1; sfx(SFX_HURT); shake = 8; hitstop = 3; p_inv = CHIP(CH_CALM) ? 110 : 64; hud_dirty = 1; hs = 0;
   a = angle((i8)((i16)(p_x-fx_) >> 5), (i8)((i16)(p_y-fy_) >> 5)); k_vx = COS(a) >> 1; k_vy = SIN(a) >> 1; p_st = PS_HURT; p_t = side ? 14 : 9; if (side) { p_vy = -34; p_gnd = 0; }
   pl_recalc();
 }
-static void vent(void) { p_heat = 0; p_over = 0; p_cold = CHIP(CH_COLD) ? 5 : 3; hud_dirty = 1; }
+static void vent(void) { p_heat = 0; p_over = 0; p_cold = CHIP(CH_COLD) ? 5 : 3; nerve_add(2); }
 
 /* ---------------------------------------------------------------- walls */
 static u8 stop(u16 x, u16 y) {
@@ -77,6 +77,11 @@ static void bullet(u8 k, u8 ang, u8 spd, u8 dmg, u8 life) {
   u8 i; for (i = 0; i < MAXB; i++) if (!b_t[i]) {
     b_k[i] = k; b_t[i] = life; b_dmg[i] = dmg; b_hit[i] = NONE; b_vx[i] = (i8)((i16)COS(ang)*spd >> 6); b_vy[i] = (i8)((i16)SIN(ang)*spd >> 6);
     b_x[i] = p_x+(COS(ang) << 1); b_y[i] = p_y-(side ? 144 : 72)+(SIN(ang) << 1)-(p_z > 0 ? p_z : 0); b_vz[i] = 20; b_z[i] = 0; return; }
+}
+/* a shot of theirs that was sent back */
+void pl_bat(u16 x, u16 y, u8 a) BANKED {
+  u8 i, j = 0; for (i = 0; i < MAXB; i++) if (!b_t[i]) { j = i; break; }
+  b_k[j] = B_NO; b_t[j] = 60; b_dmg[j] = (u8)((u16)12*d_pow >> 3); b_hit[j] = NONE; b_vx[j] = (i8)((i16)COS(a)*84 >> 6); b_vy[j] = (i8)((i16)SIN(a)*84 >> 6); b_x[j] = x; b_y[j] = y; b_vz[j] = 0; b_z[j] = 0;
 }
 void pl_fire(void) BANKED {
   const gun_t *q = &guns[g.gun]; u8 a, d, lv = g.gunlv[g.gun], h; i8 k;
@@ -124,7 +129,7 @@ static u8 hit_cell(u8 i, u8 k) {
   if (k == K_CRATE || (k == K_GRASS && b != B_CRYO && b != B_WRIT)) { cell_break(cx, cy); fx(k == K_GRASS ? FX_LEAF : FX_PUFF, b_x[i], b_y[i]); sfx(SFX_BREAK); if ((rnd() & 3) == 0 || (CHIP(CH_LUCK) && (rnd() & 1))) drop(((u16)cx << 8)+128, ((u16)cy << 8)+160); return k == K_CRATE; }
   return (f & F_SHOT) || (side && (f & F_SIDE));
 }
-static const u8 b_tile[9] = { T_NAIL, T_PELLET, T_PELLET, T_LANCE, T_LOBB, T_ARCB, T_FIRE, T_ICEB, T_WRITB }, b_att[9] = { 6, 6, 6, 4, 3, 5, 6, 4, 6 };
+static const u8 b_tile[10] = { T_NAIL, T_PELLET, T_PELLET, T_LANCE, T_LOBB, T_ARCB, T_FIRE, T_ICEB, T_WRITB, T_SHOT }, b_att[10] = { 6, 6, 6, 4, 3, 5, 6, 4, 6, 4 };
 /* moves, collides and draws every shot of the player's */
 void pl_shots(void) BANKED {
   static u8 i, j, k, x, y, n, foot, id[MAXE], wd[MAXE], ht[MAXE]; u8 r, t, a; ent_t *e;
@@ -141,20 +146,20 @@ void pl_shots(void) BANKED {
     x = q_sx-8; y = q_sy-8;
     if (side && k == B_CRYO) skim(i);
     r = kind_at(q_x, q_y+foot); if (r && hit_cell(i, r)) { b_t[i] = 0; if (k == B_LOB) pl_blast(q_x, q_y, 22, b_dmg[i]); else fx(FX_SPARK, q_x, q_y); continue; }
-    if (k == B_ARC && !(q_t & 3)) { u8 bd = 90, d, m = NONE; for (e = en, j = 0; j < MAXE; j++, e++) if (e_sx[j] != NONE && e->type && (!(e->fl & (EF_OBJ | EF_ALLY)) || (e->type == E_SWITCH && !e->st)) && b_hit[i] != j) { d = (e_sx[j] > x ? e_sx[j]-x : x-e_sx[j]); if (d < bd) { u8 d2 = e_sy[j] > y ? e_sy[j]-y : y-e_sy[j]; if (d2+d < bd) { bd = d+d2; m = j; } } } if (m != NONE) { a = angle((i8)((i16)(e_sx[m]-x) >> 1), (i8)((i16)(e_sy[m]-6-y) >> 1)); b_vx[i] = (b_vx[i]+(COS(a) >> 1)) >> 1; b_vy[i] = (b_vy[i]+(SIN(a) >> 1)) >> 1; if (bd > 60) { b_vx[i] += b_vx[i] >> 1; b_vy[i] += b_vy[i] >> 1; } } }
+    if ((k == B_ARC || k == B_NO) && !(q_t & 3)) { u8 bd = 90, d, m = NONE; for (e = en, j = 0; j < MAXE; j++, e++) if (e_sx[j] != NONE && e->type && (!(e->fl & (EF_OBJ | EF_ALLY)) || (e->type == E_SWITCH && !e->st)) && b_hit[i] != j) { d = (e_sx[j] > x ? e_sx[j]-x : x-e_sx[j]); if (d < bd) { u8 d2 = e_sy[j] > y ? e_sy[j]-y : y-e_sy[j]; if (d2+d < bd) { bd = d+d2; m = j; } } } if (m != NONE) { a = angle((i8)((i16)(e_sx[m]-x) >> 1), (i8)((i16)(e_sy[m]-6-y) >> 1)); b_vx[i] = (b_vx[i]+(COS(a) >> 1)) >> 1; b_vy[i] = (b_vy[i]+(SIN(a) >> 1)) >> 1; if (bd > 60) { b_vx[i] += b_vx[i] >> 1; b_vy[i] += b_vy[i] >> 1; } } }
     for (r = 0; r != n; r++) {
       j = id[r]; a = wd[r]; if ((u8)(e_sx[j]-x+a) > (u8)(a << 1)) continue;
       a = ht[r]; if ((u8)(e_sy[j]-6-y+a) > (u8)(a << 1)) continue;
       if (b_hit[i] == j || !EN(j)->type) continue;
       if (k == B_LOB) { b_t[i] = 1; break; }
-      if (k == B_CRYO) e_hit(j, 2, 4); else if (k == B_FLARE) e_hit(j, 6+(g.lv >> 2), 3); else if (k == B_WRIT) e_hit(j, 0, 6); else e_hit(j, b_dmg[i], 0);
+      if (k == B_CRYO) e_hit(j, 2, 4); else if (k == B_FLARE) e_hit(j, 6+(g.lv >> 2), 3); else if (k == B_WRIT) e_hit(j, 0, 6); else e_hit(j, b_dmg[i], k == B_NO ? 8 : 0);
       if (k == B_LANCE || k == B_ARC || (CHIP(CH_PIERCE) && k <= B_STITCH)) { b_hit[i] = j; if (k == B_ARC) { b_dmg[i] = b_dmg[i]-(b_dmg[i] >> 2); } } else b_t[i] = 0;
       break;
     }
     if (!b_t[i]) continue;
     t = b_tile[k]; a = b_att[k];
     if (k == B_NAIL || k == B_LANCE) { u8 ax = q_vx < 0 ? -q_vx : q_vx, ay = q_vy < 0 ? -q_vy : q_vy; if (ay > (u8)(ax << 1)) t += 4; else if (ax <= (u8)(ay << 1)) { t += 2; if ((q_vx ^ q_vy) & 0x80) a |= 0x40; } }
-    else if ((k == B_ARC || k == B_FLARE) && (q_t & 4)) t += 2;      /* these two have a second picture */
+    else if ((k == B_ARC || k == B_FLARE || k == B_NO) && (q_t & 4)) t += 2;      /* these two have a second picture */
     put1(q_sx-4, k == B_LOB ? q_sy-b_z[i] : q_sy, t, a);
   }
 }
@@ -207,6 +212,7 @@ static void hook(void) {
 }
 void pl_common(void) BANKED {      /* timers every view shares; runs first */
   u8 i;
+  no_tick();
   if (p_inv) p_inv--; if (cd) cd--; if (tcd) tcd--; if (p_fire && !(joy & J_B)) p_fire--; if (echo_t) echo_t--; if (toast_t) { if (!--toast_t) hud_dirty = 2; }
   if (p_slow) p_slow--;
   if (lit > 1 && lit < 250 && !(tick & 1)) { if (!--lit) lit = 0; } else if (lit == 1) lit = 0;
