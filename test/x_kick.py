@@ -51,6 +51,13 @@ open_field(); t = []; b0 = g.sv('bolts')
 for i in range(8):
     put('USHER', 0, 0, hp=250, stun=200); g.w16('p_z', 240); g.w16('p_vz', 65536-6); g.w('p_inv', 0); g.run(1, ''); g.run(6, ''); t.append(g.g('hop_n')); g.w16('p_z', 300)
 ims.append(g.shot()); ok('eight stomps without landing', t == [1, 2, 3, 4, 5, 6, 7, 8] and g.sv('tins') == 1, t, g.sv('tins'), g.sv('bolts')-b0); g.w16('p_z', 1); g.w16('p_vz', 65535); empty(); g.run(6, ''); ok('landing ends it', g.g('hop_n') == 0)
+# ---- down on one that already sees stars: with a direction held it goes there, without one it is only another stomp
+def drop_on(keys, stun=200, ty='USHER'):
+    open_field(); put(ty, 0, 0, hp=90, stun=stun); g.w16('p_z', 300); g.w16('p_vz', 65536-6); k = 0
+    for i in range(18): g.run(1, keys if i < 10 else ''); k = max(k, kn()); 
+    return k == 88, where()[0]-g.g16('p_x')/16, where()[1]-g.g16('p_y')/16, life(), g.g('hop_n')
+r = drop_on('r'); ok('a second stomp to the right sends it right', r[0] and r[1] > 6, r); r = drop_on('u'); ok('and up', r[0] and r[2] < -6, r); r = drop_on(''); ok('no direction: only a stomp', not r[0] and r[3] < 90, r)
+r = drop_on('r', stun=0); ok('the first stomp only makes it see stars', not r[0] and r[3] < 90, r)
 # ---- into a hole
 g.goto('r1', 22, 50, 0); g.run(30, ''); hole = None; W = [[g.kind(x, y) for x in range(64)] for y in range(64)]
 for y in range(4, 60):

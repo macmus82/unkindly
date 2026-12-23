@@ -10,14 +10,14 @@ script('first', '''
 -: Hold *B* to shoot. The gun keeps pointing where you looked when you pressed, so you can walk one way and shoot another. *Those bushes are in your way.*''')
 script('first2', '''
 -: They carry things. They would like to carry *you*.
--: *A* is for jumping. Come down *on top of one*: that hurts it more than a shot, and it cools your gun.''')
+-: *A* is for jumping. Come down *on top of one*, and it will see stars. Then *walk into it*. You'll see.''')
 script('first3', '''
 -: A ditch. *A* again. Hold it, and you jump further.''')
 script('first4', '''
 -: That one throws things. It will keep on throwing them until somebody tells it not to.
 -: Wait until a shot is *about to touch you*, and tap *B* at that moment. That is how you say *NO*. It goes back where it came from.''')
 script('first5', '''
--: There are more of them. There are a *lot* more of them.''')
+-: There are more of them. There are a *lot* more of them. They're standing very close together.''')
 script('first6', '''
 music TITLE
 KIND: Good evening! I do not think we have met. You are not on my list. *Everybody* is on my list.
@@ -47,12 +47,12 @@ R.room(0, 3, '''
 R.room(0, 2, '''
 ####DD####
 ####::####
+#..a::b..#
 #...::...#
-#.a.::.b.#
-#...::...#
+#...d:...#
 #...c:...#
 #...::...#
-####::####''', a='TENDER', b='TENDER', c='TRIG first2 3', lock=1, kill=1)
+####::####''', a='TENDER', b='TENDER', d='TENDER', c='TRIG first2 3', lock=1, kill=1)      # one in front, two behind: whoever jumps on the first one and keeps walking has gone bowling
 R.room(0, 1, '''
 ####DD####
 ####::####
@@ -65,12 +65,12 @@ R.room(0, 1, '''
 R.room(0, 0, '''
 ##########
 ####..####
-#.a....b.#
-#........#
-#...cd...#
+#..afb...#
+#...c..g.#
+#....d...#
 #...::...#
 #...e:...#
-####DD####''', a='TENDER', b='TENDER', c='BUZZER', d='+TRIG first6 31', e='TRIG first5 3', kill=1, lock=1)
+####DD####''', a='TENDER', b='TENDER', f='TENDER', g='BUZZER', c='TENDER', d='+TRIG first6 31', e='TRIG first5 3', kill=1, lock=1)
 M = R.done(); M.start = (4, 29)
 for x, y in ((1, 26), (7, 26), (1, 29), (7, 28)):
     for j, r in enumerate(t.tree()):

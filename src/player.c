@@ -243,7 +243,7 @@ static void stomps(void) {
     dx = e_sx[i] > p_sx ? e_sx[i]-p_sx : p_sx-e_sx[i]; dy = (u8)(p_sy+(EN(i)->z > 0 ? 0 : 0)); { u8 ey = (u8)((EN(i)->y >> 4)-camy); dy = ey > p_sy ? ey-p_sy : p_sy-ey; }
     if (dx > EN(i)->w+6 || dy > EN(i)->w+5 || p_z > (EN(i)->z > 0 ? EN(i)->z : 0)+230) continue;
     if (EN(i)->fl & EF_NOSTOMP) { pl_hurt(EN(i)->dmg, EN(i)->x, EN(i)->y); return; }
-    dx = 3+(g.lv >> 2)+(CHIP(CH_BOOTS) ? 4 : 0); if (nk[NK_BOOT]) dx <<= nk[NK_BOOT]; e_hit(i, dx, 1); p_vz = (joy & J_A) ? 38 : 28; if (HAT(H_PAPER)) p_vz += 9; vent(); hitstop = 4; hopped(p_x, p_y-(u16)p_z-160); fx(FX_STAR, p_x, p_y-(u16)p_z); if (CHIP(CH_QUAKE)) pl_blast(p_x, p_y, 26, 4+(g.lv >> 1)); return;
+    dx = 3+(g.lv >> 2)+(CHIP(CH_BOOTS) ? 4 : 0); if (nk[NK_BOOT]) dx <<= nk[NK_BOOT]; if (!boot(i)) e_hit(i, dx, 1); p_vz = (joy & J_A) ? 38 : 28; if (HAT(H_PAPER)) p_vz += 9; vent(); hitstop = 4; hopped(p_x, p_y-(u16)p_z-160); fx(FX_STAR, p_x, p_y-(u16)p_z); if (CHIP(CH_QUAKE)) pl_blast(p_x, p_y, 26, 4+(g.lv >> 1)); return;
   }
 }
 void pl_update(void) BANKED {

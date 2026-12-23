@@ -26,6 +26,11 @@ static void kick(u8 a) {
 }
 /* E is stunned and Wren is pushing: 1 = off it goes */
 u8 kicked(void) BANKED { u8 a = kick_dir(); if (a == NONE || !kickable()) return 0; kick(a); return 1; }
+/* coming down on one that already sees stars, and holding a direction: that is where it goes */
+u8 boot(u8 i) BANKED {
+  i8 x, y; x = joy & J_RIGHT ? 32 : joy & J_LEFT ? -32 : 0; y = side ? 0 : joy & J_DOWN ? 32 : joy & J_UP ? -32 : 0; if (!(x | y) || !EN(i)->stun) return 0;
+  e_load(i); if (!kickable()) return 0; kick(angle(x, y)); e_store(i); return 1;
+}
 /* does it bounce off this? Grass, crates and bricks only slow it down for as long as it takes to break them */
 static u8 bounces(u16 x, u16 y) {
   u8 k, f, cx = HI(x), cy = HI(y); if (M.nr && (cx < R.x || cy < R.y || cx >= R.x+R.w || cy >= R.y+R.h)) return 1;
@@ -52,7 +57,7 @@ void slide(void) BANKED {
     n = (u16)(E.w+e->w+2) << 4; x = (i16)(e->x-E.x); y = (i16)(e->y-E.y); if (x < 0) x = -x; if (y < 0) y = -y; if ((u16)x > n || (u16)y > (side ? 250 : n)) continue;
     if (e->type == E_SWITCH) { e_hit(j, 1, 0); continue; }
     if (e->pad && !(e->fl & EF_BOSS)) { E.vx = -E.vx; E.vy = -E.vy; E.x += E.vx; if (!side) E.y += E.vy; e_hit(j, 0, 9); E.cool++; continue; }
-    h = d_pow+g.lv; if (E.kn == KN_ICED) h += h >> 1; r = e->fl & EF_BOSS; n = e->y; w = e->x; E.t2++; e_hit(j, h, 9); combo_up(w, n-240, E.t2); hitstop = 3; shake = 4;
+    h = d_pow+g.lv; if (E.kn == KN_ICED) h += h >> 1; r = e->fl & EF_BOSS; n = e->y; w = e->x; E.t2++; e_hit(j, h, 9); combo_up(w, n-240, E.t2); if (E.t2 == 3) { toast("STRIKE!"); sfx(SFX_TADA); coins_add(10); } hitstop = 3; shake = 4;
     if (r || E.type == E_TICK) { foe_gone(); return; }      /* it does not survive one of the Hands */
     if (e->type) { if (e->stun < 60) e->stun = 60; if (e->kn == KN_FROZEN) e->stun = 1; } w = (u16)E.w << 4;
   }

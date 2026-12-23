@@ -15,7 +15,8 @@ void pop_draw(void) BANKED {
 }
 /* the n-th in a row, without a pause: worth more every time, and the eighth is worth a tin */
 void combo_up(u16 x, u16 y, u8 n) BANKED {
-  static const u8 pay[8] = { 0, 2, 5, 10, 20, 30, 50, 50 }; if (n > 8) n = 8; if (!n) return;
+  static const u8 pay[8] = { 0, 2, 5, 10, 20, 30, 50, 50 }; if (!n) return;
+  if (n > 8) { sfx(SFX_N0+7); pop(x, y, POP_10); coins_add(10); return; }      /* the eighth pays, the ones after it are only for joy */
   sfx(SFX_N0+n-1); if (n < 2) return; pop(x, y, n-2);
   if (HAT(H_PARTY)) { coins_add(pay[n-1]); shards(x, y, 4, 2+(tick & 3)); shards(x, y, 2, 6); }
   if (n == 8) { if (g.tins < g.tinmax) g.tins++; else coins_add(50); sfx(SFX_ONEUP); hud_dirty |= 1; return; }

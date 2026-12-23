@@ -43,7 +43,7 @@ static void stomps(void) {
     dx = e_sx[i] > p_sx ? e_sx[i]-p_sx : p_sx-e_sx[i]; if (dx > EN(i)->w+6) continue;
     dy = (i16)(EN(i)->y-p_y); if (EN(i)->fl & EF_BOSS) dy -= (i16)EN(i)->w << 4; if (dy < 60 || dy > 290) continue;
     if (EN(i)->fl & EF_NOSTOMP) { pl_hurt(EN(i)->dmg, EN(i)->x, EN(i)->y); return; }
-    e_hit(i, 4+(g.lv >> 2)+(CHIP(CH_BOOTS) ? 4 : 0), 1); p_vy = (joy & J_A) ? -PH_JUMP : -48; if (HAT(H_PAPER)) p_vy -= 22; pl_vent(); hitstop = 3; hopped(p_x, p_y-320); fx(FX_STAR, p_x, p_y); if (CHIP(CH_QUAKE)) pl_blast(p_x, p_y, 24, 4+(g.lv >> 1)); return;
+    if (!boot(i)) e_hit(i, 4+(g.lv >> 2)+(CHIP(CH_BOOTS) ? 4 : 0), 1); p_vy = (joy & J_A) ? -PH_JUMP : -48; if (HAT(H_PAPER)) p_vy -= 22; pl_vent(); hitstop = 3; hopped(p_x, p_y-320); fx(FX_STAR, p_x, p_y); if (CHIP(CH_QUAKE)) pl_blast(p_x, p_y, 24, 4+(g.lv >> 1)); return;
   }
 }
 static void head(u16 y) {      /* something overhead was hit */

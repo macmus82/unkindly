@@ -120,7 +120,7 @@ void strip_col(u16 tx) NONBANKED; void strip_row(u16 ty) NONBANKED; void redraw(
 extern volatile u8 col_on, row_on;
 u8 flag(u16 f) NONBANKED; void flag_on(u16 f) NONBANKED; void flag_off(u16 f) NONBANKED;
 void save_put(void) NONBANKED; u8 save_get(u8 s) NONBANKED; void save_wipe(u8 s) NONBANKED;
-void e_load(u8 i) NONBANKED; void e_store(u8 i) NONBANKED;
+u8 boot(u8 i) BANKED; void e_load(u8 i) NONBANKED; void e_store(u8 i) NONBANKED;
 extern const i8 sn32[40];
 #define COS(a) sn32[(u8)((a)+8)]
 #define SIN(a) sn32[a]
