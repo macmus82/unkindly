@@ -23,8 +23,11 @@ void pl_hurt(u8 dmg, u16 fx_, u16 fy_) BANKED {
   if (d_guard && dmg > 1) dmg -= (dmg+2) >> 2;
   if (CHIP(CH_GLASS)) dmg <<= 1;
   if (g.opt & 4) dmg = (dmg+1) >> 1;
+  if (nk[NK_COAT]) dmg = dmg > nk[NK_COAT] ? dmg-nk[NK_COAT] : 1;
+  if (nk[NK_SPITE]) nq = 1;
   if (dmg >= g.hp) {
     if (CHIP(CH_SECOND) && !(p_hold & 128)) { p_hold |= 128; g.hp = 1; dmg = 0; toast("SECOND WIND!"); }
+    else if (nk[NK_LAST]) { nk[NK_LAST]--; g.hp = g.hpmax >> 1; dmg = 0; nerve = NERVE; toast("NOT YET."); sfx(SFX_GET); }
     else { g.hp = 0; p_st = PS_DEAD; p_t = 0; sfx(SFX_DIE); music(0); hud_dirty = 1; return; }
   } else g.hp -= dmg;
   if (!CHIP(CH_STEADY)) nerve >>= 1; sfx(SFX_HURT); shake = 8; hitstop = 3; p_inv = CHIP(CH_CALM) ? 110 : 64; hud_dirty = 1; hs = 0;
@@ -87,14 +90,15 @@ void pl_fire(void) BANKED {
   const gun_t *q = &guns[g.gun]; u8 a, d, lv = g.gunlv[g.gun], h; i8 k;
   if (cd) return;
   if (p_over) { if (joyp & J_B) sfx(SFX_DRY); return; }
-  cd = q->rate; if (CHIP(CH_QUICK) && cd > 4) cd -= cd >> 2;
-  d = (u8)((u16)q->dmg*d_pow >> 3); if (lv > 1) d += (d >> 2)+1; if (lv > 2) d += (d >> 2)+1; if (CHIP(CH_GLASS)) d <<= 1;
-  if (p_cold) { d <<= 1; p_cold--; h = 0; } else { h = q->heat; if (lv > 2) h -= h >> 2; if (CHIP(CH_VENT)) h -= (h+2) >> 2; }
+  cd = q->rate; if (CHIP(CH_QUICK) && cd > 4) cd -= cd >> 2; for (h = nk[NK_FAST]; h; h--) if (cd > 4) cd -= cd >> 2;
+  d = (u8)((u16)q->dmg*d_pow >> 3); if (lv > 1) d += (d >> 2)+1; if (lv > 2) d += (d >> 2)+1; if (CHIP(CH_GLASS)) d <<= 1; for (h = nk[NK_HOT]; h; h--) d += (d >> 2)+1;
+  if (p_cold) { d <<= 1; p_cold--; h = 0; } else { h = q->heat; if (lv > 2) h -= h >> 2; if (CHIP(CH_VENT)) h -= (h+2) >> 2; if (nk[NK_COLD]) h -= nk[NK_COLD] > 1 ? h >> 1 : (h+1) >> 2; }
   p_heat += h; heat_d = 36; if (p_heat >= g.heatmax) { p_heat = g.heatmax; p_over = CHIP(CH_COOL) ? 60 : 100; sfx(SFX_STEAM); fx(FX_PUFF, p_x, p_y-200); if (CHIP(CH_BURST)) { for (k = 0; k < 8; k++) bullet(B_PELLET, k << 2, 60, d+2, 12); } }
   p_fire = 22; hud_dirty = 1; a = snap(p_aim << 2, p_sx, p_sy); sfx(q->sfx);
   if (g.gun == 1) { bullet(B_PELLET, a, q->spd, d, q->life); bullet(B_PELLET, (a+2) & 31, q->spd, d, q->life); bullet(B_PELLET, (a+30) & 31, q->spd, d, q->life); if (lv > 1) { bullet(B_PELLET, (a+4) & 31, q->spd-8, d, q->life); bullet(B_PELLET, (a+28) & 31, q->spd-8, d, q->life); } }
   else if (g.gun == 2) bullet(B_STITCH, (a+(rnd() & 1)+31+(rnd() & 1)) & 31, q->spd, d, q->life);
   else bullet(g.gun, a, q->spd, d, q->life);
+  if (nk[NK_BACK] || CHIP(CH_BEHIND)) { bullet(B_PELLET, (a+16) & 31, 62, (d+1) >> 1, 12); if (nk[NK_BACK] > 1) { bullet(B_PELLET, (a+8) & 31, 62, (d+1) >> 1, 12); bullet(B_PELLET, (a+24) & 31, 62, (d+1) >> 1, 12); } }
   if (!side && !(p_z > 0)) { if (d8x[p_aim]) k_vx = -d8x[p_aim]*((g.gun & 1) ? 10 : 4); if (d8y[p_aim]) k_vy = -d8y[p_aim]*((g.gun & 1) ? 10 : 4); }
 }
 static void blast(u16 x, u16 y, u8 r, u8 dmg) {
@@ -235,7 +239,7 @@ static void stomps(void) {
     dx = e_sx[i] > p_sx ? e_sx[i]-p_sx : p_sx-e_sx[i]; dy = (u8)(p_sy+(EN(i)->z > 0 ? 0 : 0)); { u8 ey = (u8)((EN(i)->y >> 4)-camy); dy = ey > p_sy ? ey-p_sy : p_sy-ey; }
     if (dx > EN(i)->w+6 || dy > EN(i)->w+5 || p_z > (EN(i)->z > 0 ? EN(i)->z : 0)+230) continue;
     if (EN(i)->fl & EF_NOSTOMP) { pl_hurt(EN(i)->dmg, EN(i)->x, EN(i)->y); return; }
-    e_hit(i, 3+(g.lv >> 2)+(CHIP(CH_BOOTS) ? 4 : 0), 1); p_vz = (joy & J_A) ? 38 : 28; vent(); hitstop = 4; sfx(SFX_STOMP); fx(FX_STAR, p_x, p_y-(u16)p_z); if (CHIP(CH_QUAKE)) pl_blast(p_x, p_y, 26, 4+(g.lv >> 1)); return;
+    dx = 3+(g.lv >> 2)+(CHIP(CH_BOOTS) ? 4 : 0); if (nk[NK_BOOT]) dx <<= nk[NK_BOOT]; e_hit(i, dx, 1); p_vz = (joy & J_A) ? 38 : 28; vent(); hitstop = 4; sfx(SFX_STOMP); fx(FX_STAR, p_x, p_y-(u16)p_z); if (CHIP(CH_QUAKE)) pl_blast(p_x, p_y, 26, 4+(g.lv >> 1)); return;
   }
 }
 void pl_update(void) BANKED {

@@ -27,7 +27,7 @@ void hud_update(void) BANKED {
   if (boss_max) { h(0, 1, T_IHAND, 6); bar(1, 1, 18, boss_hp, boss_max, T_BAR, 7); was_toast = 1; hud_dirty = 0; return; }
   if (!toast_t) {
     if (was_toast) { u8 i; for (i = 0; i < 20; i++) h(i, 1, T_BLANK, 7); was_toast = 0; }
-    h(0, 1, T_ILV, 6); num(1, 1, g.lv, 2); h(4, 1, T_IBOLT, 7); num(5, 1, FLYING ? fl_n : g.bolts, 4); h(10, 1, T_ITIN, 6); num(11, 1, g.tins, 1); v = g.keys[M.dng == NONE ? 9 : M.dng]; h(13, 1, v ? T_IKEY : T_BLANK, 7); if (v) num(14, 1, v, 1); else h(14, 1, T_BLANK, 7); h(16, 1, T_ISPARK, 6); num(17, 1, g.sparks, 3); }
+    h(0, 1, T_ILV, 6); num(1, 1, g.lv, 2); h(4, 1, T_IBOLT, 7); num(5, 1, FLYING ? fl_n : g.bolts, 4); h(10, 1, T_ITIN, 6); num(11, 1, g.tins, 1); v = g.keys[M.dng == NONE ? 9 : M.dng]; h(13, 1, v ? T_IKEY : T_BLANK, 7); if (v) num(14, 1, v, 1); else h(14, 1, T_BLANK, 7); h(16, 1, NIGHT ? T_IHAND : T_ISPARK, 6); num(17, 1, NIGHT ? nw+1 : g.sparks, 3); }
   hud_dirty = 0;
 }
 /* hold SELECT: time stops, pick with left and right. The tin at the end is for eating */
@@ -63,9 +63,10 @@ u8 title(void) BANKED {
     vq_flush(); fade_in();
     for (;;) { input(); if (joyp & J_DOWN) { s = s == 2 ? 0 : s+1; sfx(SFX_MOVE); } if (joyp & J_UP) { s = s ? s-1 : 2; sfx(SFX_MOVE); } spr(12, 108+(s << 3), T_CURS, 6); frame_end(); if (joyp & (J_A | J_START)) break; }
     sfx(SFX_OK); slot = s; if (!ok[s]) { new_game(); break; }
-    blank(0, 5); txt(3, 1, "CARRY ON"); txt(3, 2, "START AGAIN"); txt(3, 3, "BACK"); vq_flush(); r = 0;
-    for (;;) { input(); if (joyp & J_DOWN) { r = r == 2 ? 0 : r+1; sfx(SFX_MOVE); } if (joyp & J_UP) { r = r ? r-1 : 2; sfx(SFX_MOVE); } spr(12, 108+(r << 3), T_CURS, 6); frame_end(); if (joyp & (J_A | J_START)) break; if (joyp & J_B) { r = 2; break; } }
-    sfx(SFX_OK); if (r == 2) continue; if (r == 0) { save_get(s); break; }
+    save_get(s); y = (g.opt & 0x70) ? 1 : 0;      /* whoever has seen an ending may begin again with everything Wren has learnt */
+    blank(0, 5); txt(3, 1, "CARRY ON"); if (y) { txt_pal = 6; txt(3, 2, "SAY IT AGAIN"); num(16, 2, g.ngp+2, 1); txt_pal = 7; } txt(3, 2+y, "START AGAIN"); txt(3, 3+y, "BACK"); vq_flush(); r = 0;
+    for (;;) { input(); if (joyp & J_DOWN) { r = r == 2+y ? 0 : r+1; sfx(SFX_MOVE); } if (joyp & J_UP) { r = r ? r-1 : 2+y; sfx(SFX_MOVE); } spr(12, 108+(r << 3), T_CURS, 6); frame_end(); if (joyp & (J_A | J_START)) break; if (joyp & J_B) { r = 2+y; break; } }
+    sfx(SFX_OK); if (r == 2+y) continue; if (r == 0) break; if (y && r == 1) { ng_plus(); break; }
     blank(0, 5); txt(3, 1, "ARE YOU SURE?"); txt(3, 2, "NO"); txt(3, 3, "YES, FORGET IT"); vq_flush(); r = 0;
     for (;;) { input(); if (joyp & (J_DOWN | J_UP)) { r ^= 1; sfx(SFX_MOVE); } spr(12, 116+(r << 3), T_CURS, 6); frame_end(); if (joyp & (J_A | J_START)) break; if (joyp & J_B) { r = 0; break; } }
     sfx(SFX_OK); if (!r) continue; new_game(); break;

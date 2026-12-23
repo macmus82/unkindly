@@ -152,9 +152,13 @@ void pl_bat(u16 x, u16 y, u8 a) BANKED; extern i8 k_vx, k_vy;
 /* fly.c */
 extern u16 fl_x; extern u8 fl_n, fl_bg; void fly_reset(void) BANKED; void fly_update(void) BANKED; void sky_ai(void) BANKED;
 #define FLYING (M.dk & 64)
+/* night.c */
+#define NIGHT (!side && (M.dk & 2))
+enum { NK_HOT, NK_FAST, NK_BACK, NK_BURST, NK_BOOT, NK_RING, NK_COAT, NK_SUPPER, NK_LOUD, NK_COLD, NK_FRIEND, NK_SPITE, NK_SLOW, NK_LAST, N_NK };      /* what Wren has picked up tonight */
+extern u8 nk[N_NK], nw, nq; void night_go(u8 deep) BANKED; void night_in(void) BANKED; void night_step(void) BANKED; void night_fall(void) BANKED; u8 night_floors(void) BANKED; void ng_plus(void) BANKED;
 /* no.c */
 #define NERVE 24
-extern u8 p_no, no_b, nerve, chain, dim_t; void no_tick(void) BANKED; void no_shot(u8 i) BANKED; u8 no_touch(void) BANKED; u8 no_boss(void) BANKED; void no_kill(u16 x, u16 y, u8 tr) BANKED; void shards(u16 x, u16 y, u8 n, u8 pal) BANKED; void juice(void) BANKED; u8 tr_pick(u8 i) BANKED; void tr_tick(u8 i) BANKED; extern u8 tr_seed; void nerve_add(u8 n) BANKED;
+extern u8 p_no, no_b, nerve, chain, dim_t; void no_tick(void) BANKED; void no_shot(u8 i) BANKED; u8 no_touch(void) BANKED; u8 no_boss(void) BANKED; void no_kill(u16 x, u16 y, u8 tr) BANKED; void shards(u16 x, u16 y, u8 n, u8 pal) BANKED; void juice(void) BANKED; u8 tr_pick(u8 i) BANKED; void tr_tick(u8 i) BANKED; extern u8 tr_seed; void tr_put(u8 i, u8 k) BANKED; void nerve_add(u8 n) BANKED;
 /* ents: foe.c, obj.c, boss.c */
 extern u8 e_tr[MAXE];      /* what an UPDATED machine can do */
 enum { TR_NONE, TR_SWIFT, TR_LAST, TR_HELP, TR_WARD };

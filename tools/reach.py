@@ -77,6 +77,7 @@ class W:
                     v = 255 if r[1] == 'done' else int(r[1])
                     if v > s.q.get(r[0], 0): s.q[r[0]] = v; s.ch = True; s.mark('quest', r[0], v); s.log.append(('quest %s %s' % (r[0], r[1]), why))
                 elif c == 'warp': s.spawn(r[0], int(r[1]), int(r[2]), n)
+                elif c == 'night': [s.spawn('n%d' % k, *MAPS['n%d' % k].start, n) for k in range(1, 9)]
                 elif c == 'ending': s.mark('ending', int(r[0])); s.log.append(('ENDING '+r[0], n)); s.ends = getattr(s, 'ends', set()) | {r[0]}
                 elif c == 'shop' and int(r[0]) < len(story.SHOPS):
                     for it in story.SHOPS[int(r[0])]:

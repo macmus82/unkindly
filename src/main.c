@@ -617,6 +617,7 @@ void play_frame(void) NONBANKED {
   pl_draw(); fx_draw(); juice(); pl_shots(); ents_update(); shots_update(); hud_update();
   frame_end();
   if (p_st == PS_WALK || p_st == PS_CLIMB) { if (lv_up && !boss_max && (p_gnd || !side) && p_z <= 0) levelup(); pending(); }
+  if (NIGHT) night_step();
   /* the game saves by itself in every new place and once a minute, but never in the middle of a story or a fight with a Hand */
   if (save_due && p_st == PS_WALK && go_map == NONE && !boss_max && !alert_t && !quit) { save_due = 0; save_put(); }
   if (++e_rot == 60) { e_rot = 0; if (++g.sec == 60) { g.sec = 0; g.hours++; save_due = 1; } }   /* g.hours: minutes played, really */
@@ -628,7 +629,7 @@ static void play(void) NONBANKED {
   quit = 0; p_hide = 0; hud_init(); pl_recalc(); map_enter(g.map, g.x, g.y, 0);
   while (!quit) {
     play_frame();
-    if (p_st == PS_DEAD && p_t > 90) { g.deaths++; gameover(); if (!quit) { g.hp = g.hpmax; pl_reset(); map_enter(g.map, g.x, g.y, 0); } }
+    if (p_st == PS_DEAD && p_t > 90) { if (NIGHT) { night_fall(); continue; } g.deaths++; gameover(); if (!quit) { g.hp = g.hpmax; pl_reset(); map_enter(g.map, g.x, g.y, 0); } }
   }
   fade_out(); music(0);
 }

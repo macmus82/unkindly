@@ -46,7 +46,7 @@ static u8 ask(void) {
   while (joy & (J_A | J_B)) { input(); world_frame(); }
   return s;
 }
-static u8 many(u8 k) { switch (k) { case 0: return g.voices; case 1: return g.sparks; case 2: return g.cores; case 3: return g.consents; case 4: return g.cells; case 5: return g.lv; case 6: return g.tins; case 8: return HAS(T_GLIDE) ? 1 : 0; case 9: case 10: case 11: case 12: return g.medal[k-9]; default: return g.keys[9]; } }
+static u8 many(u8 k) { switch (k) { case 0: return g.voices; case 1: return g.sparks; case 2: return g.cores; case 3: return g.consents; case 4: return g.cells; case 5: return g.lv; case 6: return g.tins; case 8: return HAS(T_GLIDE) ? 1 : 0; case 9: case 10: case 11: case 12: return g.medal[k-9]; case 13: return night_floors(); case 14: return g.ngp; case 15: return g.more[1]; default: return g.keys[9]; } }
 void item_get(u8 k, u8 v) BANKED;
 void script_run(u16 id) BANKED {
   far_t t; u8 op, a, b; u16 f, n; const u8 *q, *r; u8 osb = sb; const u8 *opc = pc; u8 was = box_on;
@@ -90,6 +90,7 @@ void script_run(u16 id) BANKED {
       case 32: g.bolts += rd16(); if (g.bolts > 9999) g.bolts = 9999; hud_dirty = 1; sfx(SFX_COIN); break;
       case 33: gain_xp(rd()); break;
       case 34: box_close(); break;
+      case 35: a = rd(); if (box_on) box_close(); night_go(a); break;
     }
   }
 }
@@ -108,7 +109,7 @@ void item_get(u8 k, u8 v) BANKED {
     case I_BIGKEY: if (M.dng < 8) g.big |= bit8[M.dng]; else g.trams |= 128; s = SCR_I_BIGKEY; break;
     case I_SPARK: g.sparks += v; sfx(SFX_SPARK); return;
     case I_CONSENT: g.consents++; s = SCR_I_CONSENT0+v; break;
-    case I_TINMAX: g.tinmax++; g.tins = g.tinmax; s = SCR_I_TINMAX; break;
+    case I_TINMAX: if (g.tinmax < 9) g.tinmax++; g.tins = g.tinmax; s = SCR_I_TINMAX; break;
     case I_RELIC: s = SCR_I_RELIC0+v; break;
   }
   sfx(big ? SFX_GET : SFX_ITEM); p_fr = HF_HOLD; hud_dirty = 2; for (i = 0; i < 20; i++) world_frame(); if (s) script_run(s); p_fr = 0;

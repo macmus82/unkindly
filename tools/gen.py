@@ -98,7 +98,7 @@ put('res.h', '\n'.join(res)+'\n')
 IDX = {n: i for i, n in enumerate(ITEMS)}
 def shop(s): return '{'+','.join('{%d,%d,%d,%d}' % (IDX[k], scr.val(k, v) if k in ('CHIP', 'GUN') else 0, p, NOFLAG if f is None else world.flag(f)) for k, v, p, f in s)+('' if len(s) == 6 else ','+','.join(['{0,0,0,0}']*(6-len(s))))+'}'
 put('tables.c', '#pragma bank 15\n#include "game.h"\nconst map_t maps[] = {\n'+',\n'.join(maprec)+'};\nconst sheet_t sheets[] = {'+','.join('{%d,%d,%d}' % SH[n][1:] for n in allsheets)+'};\nconst tset_t tsets[] = {'+','.join(tsrec)+'};\nconst etype_t etab[] = {\n'+',\n'.join(et)+'};\nconst far_t scripts[] = {'+','.join(scrrec)+'};\nconst far_t quests[] = {'+','.join(qrec)+'};\nconst shop_t shops[][6] = {'+',\n'.join(shop(s) for s in story.SHOPS)+'};\nconst sheet_t pics[] = {'+','.join(prec)+'};\n')
-put('bosspal.h', bosses.header())
+put('bosspal.h', bosses.header()); put('night.h', places.night.header(mids, SH))
 put('npctab.c', '#include "game.h"\nconst npc_t npcs[] = {'+','.join('{%d,%d}' % (SH[s][0], p) for s, p in npcs.NPCS.values())+'};\n')
 st = lambda n, l: 'static const char *const %s[] = {%s};\n' % (n, ','.join('"%s"' % s for s in l)); up = lambda l: [s.upper().replace('"', "'") for s in l]
 from fieldmap import NAMES

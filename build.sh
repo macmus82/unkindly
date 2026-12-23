@@ -13,7 +13,7 @@ CF="-Wa-l -Wl-m -Wl-j -Isrc -Ibuild/gen -Wf--max-allocs-per-node$N -Wf--opt-code
 pids=(); for f in src/*.c build/gen/*.c; do o=build/obj/$(basename "${f%.c}").o; b=$(basename "$f"); new=0
   if [ ! -f "$o" ] || [ "$f" -nt "$o" ]; then new=1; fi
   case "$b" in bank*) [ "${f%.c}.bin" -nt "$o" ] && new=1;; *) for h in src/*.h build/gen/res.h build/gen/names_snd.h; do [ "$h" -nt "$o" ] && new=1; done;; esac
-  [ "$b" = sound.c ] && [ build/gen/music.h -nt "$o" ] && new=1; [ "$b" = boss.c ] && [ build/gen/bosspal.h -nt "$o" ] && new=1; [ "$b" = menu.c ] && [ build/gen/text.h -nt "$o" ] && new=1
+  [ "$b" = sound.c ] && [ build/gen/music.h -nt "$o" ] && new=1; [ "$b" = boss.c ] && [ build/gen/bosspal.h -nt "$o" ] && new=1; [ "$b" = night.c ] && [ build/gen/night.h -nt "$o" ] && new=1; [ "$b" = menu.c ] && [ build/gen/text.h -nt "$o" ] && new=1
   if [ $new = 1 ]; then { $LCC $CF -c -o "$o" "$f" 2>&1 | tee "${o%.o}.log"; [ ${PIPESTATUS[0]} = 0 ] || exit 1      # a function used without its BANKED would be called in the wrong bank
     if grep -q 'implicit declaration' "${o%.o}.log"; then echo "STOP: $f calls something nobody declared"; rm -f "$o"; exit 1; fi; } & pids+=($!); fi; done
 for p in "${pids[@]}"; do wait $p || exit 1; done

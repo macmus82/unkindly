@@ -4,8 +4,9 @@
 #include "game.h"
 u8 p_no, no_cd, no_b, no_big, nerve, chain, chain_t, dim_t; static u16 chain_b;
 void no_press(void) BANKED { if (!no_cd && p_st != PS_DEAD && p_st != PS_FALL) p_no = CHIP(CH_BACK) ? 13 : 9; no_cd = 20; }
-void nerve_add(u8 n) BANKED { nerve += n; if (nerve > NERVE) nerve = NERVE; hud_dirty |= 1; }
+void nerve_add(u8 n) BANKED { if (nk[NK_LOUD]) n <<= 1; nerve += n; if (nerve > NERVE) nerve = NERVE; hud_dirty |= 1; }
 static void said(void) {
+  u8 i; if (nk[NK_RING]) { i = e_spawn(E_SHOCK, p_x, p_y, 1); if (i != NONE) EN(i)->t = 4; } if (CHIP(CH_OWL)) pl_heal(1);
   no_b = 34; if (p_no < 5) p_no = 5; if (p_inv < 14) p_inv = 14; hitstop = 5; p_heat = p_heat > 8 ? p_heat-8 : 0; if (p_over > 20) p_over = 20; if (g.nos < 9999) g.nos++; if (g.nos == 3) flag_set(FL_NO3); hud_dirty |= 1;
   if (nerve >= NERVE) { nerve = 0; no_big = 1; } else { nerve_add(CHIP(CH_VOICE) ? 6 : 4); sfx(SFX_REFUSE); }
 }
@@ -32,14 +33,16 @@ static void refuse(void) {
   for (i = 0; i < MAXE; i++) if (EN(i)->type && e_sx[i] != NONE && !(EN(i)->fl & (EF_OBJ | EF_ALLY))) { e_hit(i, 14+g.lv+(g.lv >> 1), 8); if (EN(i)->type && !(EN(i)->fl & EF_BOSS) && EN(i)->stun < 90) EN(i)->stun = 90; }
   i = e_spawn(E_SHOCK, p_x, p_y, 1); if (i != NONE) EN(i)->t = 4; shake = 18; hitstop = 9; no_b = 60; p_inv = 50; sfx(SFX_NOBIG); dim_t = 16; pal_push(2, 8);
 }
+static u8 bu_t[3]; static u16 bu_x[3], bu_y[3];      /* what is about to go off, one after the other: a blast inside a blast inside a blast would be too much for the stack */
 /* once a frame, from both views */
 void no_tick(void) BANKED {
   if (p_no) p_no--; if (no_cd) no_cd--; if (no_b) no_b--;
   if (joyp & J_B) no_press();
+  { u8 i; for (i = 0; i < 3; i++) if (bu_t[i] && !--bu_t[i]) { pl_blast(bu_x[i], bu_y[i], 24, 5+(g.lv >> 1)+(nk[NK_BURST] << 2)); break; } }
   if (no_big) refuse();
   if (dim_t && !--dim_t) pal_push(bg_lv, 8);
   if (nerve >= NERVE && !(tick & 7)) hud_dirty |= 1;
-  if (chain_t && !--chain_t) { if (chain >= 4) { static char m[] = "00 IN A ROW! +000"; u8 b; u16 v = (u16)chain*(3+M.lvl); if (v > 999) v = 999; g.bolts += v; if (g.bolts > 9999) g.bolts = 9999; b = chain > 99 ? 99 : chain; m[0] = b > 9 ? '0'+b/10 : ' '; m[1] = '0'+b % 10; m[14] = '0'+v/100; v %= 100; m[15] = '0'+v/10; m[16] = '0'+v % 10; toast(m); sfx(SFX_COIN); } chain = 0; }
+  if (chain_t && !--chain_t) { if (chain >= 4) { static char m[] = "00 IN A ROW! +000"; u8 b; u16 v = (u16)chain*(NIGHT ? 3 : 3+M.lvl); if (v > 999) v = 999; g.bolts += v; if (g.bolts > 9999) g.bolts = 9999; b = chain > 99 ? 99 : chain; m[0] = b > 9 ? '0'+b/10 : ' '; m[1] = '0'+b % 10; m[14] = '0'+v/100; v %= 100; m[15] = '0'+v/10; m[16] = '0'+v % 10; toast(m); sfx(SFX_COIN); } chain = 0; }
 }
 /* ---------------------------------------------------------------- bits that fly off */
 #define MAXD 6
@@ -56,18 +59,22 @@ void juice(void) BANKED {
 }
 /* one more machine is down */
 void no_kill(u16 x, u16 y, u8 tr) BANKED {
-  u8 a; nerve_add(1); if (chain < 250) chain++; chain_t = 170; if (hitstop < 2) hitstop = 2; shards(x, y, tr ? 6 : 3, tr ? 6 : 4);
+  u8 a; if (nk[NK_BURST] || CHIP(CH_SPLINT)) for (a = 0; a < 3; a++) if (!bu_t[a]) { bu_t[a] = 5+(a << 1); bu_x[a] = x; bu_y[a] = y+40; break; }
+  nerve_add(1); if (chain < 250) chain++; chain_t = 170; if (hitstop < 2) hitstop = 2; shards(x, y, tr ? 6 : 3, tr ? 6 : 4);
   if (!tr) return;
   hitstop = 6; toast("UPDATE REJECTED"); nerve_add(5);
   if (tr == TR_LAST) { for (a = 0; a < 32; a += 4) shot(x, y, a, 26, 0); sfx(SFX_BOOM); }
 }
 /* ---------------------------------------------------------------- UPDATED machines: one in eleven has had the newest version put in, and wants you to know */
 u8 tr_seed;
+void tr_put(u8 i, u8 k) BANKED {
+  ent_t *e = EN(i); if ((e->fl & (EF_OBJ | EF_BOSS | EF_ALLY)) || e->type == E_PISTON || e->type == E_DROP || e->type == E_CANNON || e->type == E_LEAPER) return;
+  if (k == TR_WARD && ((e->fl & EF_NOSTOMP) || side)) k = TR_SWIFT;
+  e->hp = e->hp > 160 ? 250 : e->hp+(e->hp >> 1); e->xp = e->xp > 50 ? 200 : e->xp << 2; e_tr[i] = k;
+}
 u8 tr_pick(u8 i) BANKED {      /* i: the slot of one that has just woken. The same one on the same visit gets the same answer */
-  ent_t *e = EN(i); u8 r = (u8)(e->src*37)+tr_seed, k;
-  if (M.lvl < 1 || (e->fl & (EF_OBJ | EF_BOSS | EF_ALLY)) || e->type == E_PISTON || e->type == E_DROP || e->type == E_CANNON || e->type == E_LEAPER || r % 11 != 3) return TR_NONE;
-  k = 1+((r >> 4) & 3); if (k == TR_WARD && ((e->fl & EF_NOSTOMP) || side)) k = TR_SWIFT;
-  e->hp = e->hp > 160 ? 250 : e->hp+(e->hp >> 1); e->xp = e->xp > 50 ? 200 : e->xp << 2; return k;
+  static const u8 one_in[4] = { 11, 8, 5, 4 }; u8 r = (u8)(EN(i)->src*37)+tr_seed; e_tr[i] = TR_NONE; if (M.lvl < 1 || r % one_in[g.ngp & 3] != 3) return TR_NONE;      /* the second time round there are many more of them */
+  tr_put(i, 1+((r >> 4) & 3)); return e_tr[i];
 }
 /* the mark over its head, and helping the others. E is the one being worked on */
 void tr_tick(u8 i) BANKED {

@@ -139,10 +139,10 @@ void map_enter(u8 id, u8 x, u8 y, u8 dir) BANKED {
   for (n = 0; n < M.np; n++) { patch_get(n); if (!(pt.flag & 0x4000) && flag(pt.flag)) *(u8 *)(((u16)row_hi[pt.y] << 8) | (u8)(row_lo[pt.y]+pt.x)) = pt.m; }
   p_x = ((u16)x << 8)+128; p_y = ((u16)y << 8)+(side ? 255 : 192); p_dir = dir; pl_reset(); sd_reset(); if (FLYING) fly_reset(); safe_x = p_x; safe_y = p_y;
   if (M.nr) { room_no = room_find(x, y); if (room_no == NONE) room_no = 0; } else { room_no = NONE; R.x = R.y = 0; R.w = M.w; R.h = M.h; R.cond = R.fl = 0; R.flag = NOFLAG; }
-  g.region = M.region; if (M.mode != M_SIDE) { g.map = id; g.x = x; g.y = y; }
+  g.region = M.region; if (M.mode != M_SIDE && !NIGHT) { g.map = id; g.x = x; g.y = y; }
   in_x = x; anim_f = 0; anim_dma(T.bank, (const u8 *)T.anim, 0x9780, 8);
   px_want = 0; if (side) { px_s = 255; cam_want(); CAM_SET(want_x, want_y) px_ask(); px_want = 0; gdma(px_bank, (const u8 *)(((u16)px_sh << 8) | px_sl), 0x8800, 1, 64); }
-  cam_snap(); room_in(); bg_lv = dark ? 3 : 8; hud_init(); wy_n = 128;
+  M.lvl += g.ngp*6; night_in(); cam_snap(); room_in(); bg_lv = dark ? 3 : 8; hud_init(); wy_n = 128;
   music(M.mus); pl_draw(); frame_end(); fade_in();
   if (first || old_r != M.region || M.mode >= M_DUNGEON || (M.mode != old_mode && M.mode != M_FIELD)) name_card();
   if (M.script) { m = 0; script_run(M.script); }

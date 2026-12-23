@@ -1,6 +1,9 @@
 """Underleaf and the Orchard."""
 from scr import script, quest
 script('intro', '''
+ifless again 1 > first
+-: You have had this dream before. You remember how it ends. *You remember how to say it, too.*
+:first
 music MOTH
 hide 1
 pic 1

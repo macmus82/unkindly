@@ -70,5 +70,6 @@ CHIPS = [
  ('FEAST', 'Second Helping', 1, 'Tins and hearts heal more.'), ('SCOUT', 'Moth Sense', 1, 'Moth hums near hidden things.'),
  ('BACK', 'Back Talk', 2, 'More time to say NO.'), ('VOICE', 'Raised Voice', 2, 'Every NO gives you more nerve.'),
  ('GRAZE', 'Close Shave', 1, 'Shots that only just miss you give you nerve.'), ('STEADY', 'Thick Skin', 2, 'Being hurt no longer costs you nerve.'),
+ ('BEHIND', 'Second Thought', 3, 'Your gun fires backwards, too.'), ('SPLINT', 'Short Fuse', 3, 'Beaten machines go off like fireworks.'), ('OWL', 'Night Owl', 2, 'Every NO heals you a little.'),
 ]
 NCHIPS = len(CHIPS)

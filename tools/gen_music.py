@@ -109,6 +109,12 @@ def build():
       ['@hero b4 - - - e5 - - - g#5 - - - f#5 - e5 - f#5 - - - - - d#5 - b4 - - - - - - - g#5 - - - e5 - - - c#5 - - - e5 - g#5 - f#5 - e5 - c#5 - e5 - - - - - - - - -', '@hero b5 - - - g#5 - e5 - g#5 - b5 - c#6 - b5 - a5 - g#5 - f#5 - - - d#5 - f#5 - - - - - g#5 - - - e5 - c#5 - e5 - g#5 - b5 - a5 - a5 - g#5 - e5 - c#5 - e5 - - - - - - -', '@lead c#5 - e5 - a5 - - - g#5 - a5 - b5 - - - a5 - - - f#5 - - - d#5 - f#5 - b5 - - - b5 - g#5 - d#5 - - - g#5 - b5 - d#6 - - - c#6 - b5 - g#5 - e5 - c#5 - e5 - g#5 - - -'],
       [bl(['e1', 'b1', 'c#2', 'a1'], 'r.r.o.r.r.r.o.f.', 'bass'), bl(['e1', 'b1', 'c#2', 'a1'], 'r.rro.r.r.rro.f.', 'bass'), bl(['a1', 'b1', 'g#1', 'c#2'], 'r..r..o.r..r..f.', 'bass2')],
       [d(*['k.h.s.h.k.k.s.hh']*4), d(*['k.hhs.hkk.hhs.sh']*4), d(*['k..h..s.k..h..s.']*4)])
+    # NIGHT: the lift goes down, E minor, with a grin
+    ch = [('e3', m), ('e3', m), ('c4', M), ('b3', M)]; c2 = [('a3', m), ('e3', m), ('c4', M), ('b3', M)]
+    S('NIGHT', 5, [st(ch, '..x..x..x..x..x.'), st(ch, 'x..x..x...x.x.x.'), rl(c2, '0212021202120212', 'pluck', 12)],
+      ['@lead2 b4 - - e5 - - b4 - g4 - - - a4 - bb4 - b4 - - - - - - - . . . . e4 - g4 - c5 - - e5 - - c5 - g4 - - - a4 - g4 - f#4 - - - - - b4 - d#5 - - - f#5 - - -', '@lead e5 . e5 . g5 - e5 - b4 . b4 . d5 - b4 - e5 . e5 . g5 - a5 - bb5 - b5 - - - . . c6 - b5 - g5 - e5 - g5 - e5 - c5 - e5 - d#5 - - - f#5 - - - b5 - a5 - f#5 - d#5 -', '@hero a4 - - - c5 - - - e5 - - - g5 - - - f#5 - e5 - - - - - b4 - - - - - - - c5 - - - e5 - - - g5 - - - b5 - - - a5 - g5 - f#5 - e5 - d#5 - - - f#5 - - -'],
+      [bl(['e1', 'e1', 'c2', 'b1'], 'r.rr.r.of.r.r.o.', 'bass'), bl(['e1', 'e1', 'c2', 'b1'], 'r.rrorr.r.rrorof', 'bass'), bl(['a1', 'e1', 'c2', 'b1'], 'r..r..o.r..r..f.', 'growl')],
+      [d(*['k.h.s.hkk.h.s.h.']*4), d(*['k.hhs.hkk.hhs.sh']*4), d(*['k..hs..hk.khs..h']*4)])
     # MOTH: the small lamp, A minor
     ch = [('a3', m), ('e3', m), ('f3', M), ('c4', M)]
     S('MOTH', 10, [rl(ch, '0...1...2...1...', 'pluck', 12)]*2, ['@soft '+Z(4), '@soft e5 - - - - - d5 - c5 - - - - - - - b4 - - - - - c5 - g4 - - - - - - - a4 - - - - - b4 - c5 - - - f5 - - - e5 - - - - - - - - - - - . . . .'],

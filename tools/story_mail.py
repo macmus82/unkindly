@@ -38,3 +38,31 @@ end''' % (k, k, best, again, first, k))
 script('fly1', '-: The letters are down, a little crumpled. *Bronze.* Somebody is already reading one out loud to the whole street.')
 script('fly2', '-: You land in a cloud of paper. *Silver!* People run out of their houses. Running. Nobody told them to.')
 script('fly3', '-: Not a corner bent. *GOLD!* A whole town stands about reading, and laughing, and writing back.')
+# ---- the night shift, under Underleaf
+script('night', '''
+if night_met > again
+WORK: You're the one who goes about saying *no* to things. Good. I'm *Hobb*. I run the lift.
+WORK: They're *down there*, you know. The Hands. KINDLY mends them every night, out of habit, and every night somebody has to go down and unmend them. It used to take twelve of us. Now it's me, and I've got a knee.
+WORK: *Three rounds to a floor*, and then the Hand. After every round you may keep one good thing. *None of it comes home with you.* You come home. That's the main thing.
+on night_met
+:again
+ifless deeper 1 > plain
+? WORK: The lift goes as deep as you have been. *Where to?*
+| From the top > top
+| As deep as I got > deep
+| Bed > no
+:plain
+? WORK: The lift goes as deep as you have been. *Going down?*
+| Going down > top
+| Going to bed > no
+:top
+WORK: Mind your head. Mind everything.
+night 0
+end
+:deep
+WORK: Straight to the deep end, and with empty pockets. I like you.
+night 1
+end
+:no
+WORK: Somebody should.
+end''')

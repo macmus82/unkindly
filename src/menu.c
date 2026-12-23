@@ -96,7 +96,7 @@ again:
       if (sel == n-1) break; { u8 k = own[sel];
       if (id == 99) { pr = g.gunlv[k] == 1 ? 150 : 400; if (g.gunlv[k] < 3 && g.bolts >= pr && g.cores >= g.gunlv[k]) { g.bolts -= pr; g.cores -= g.gunlv[k]; g.gunlv[k]++; sfx(SFX_GET); goto again; } sfx(SFX_DRY); }
       else if (g.bolts < it[k].p || (it[k].k == I_TIN && g.tins >= g.tinmax)) sfx(SFX_DRY);
-      else { g.bolts -= it[k].p; if (it[k].f != NOFLAG) flag_on(it[k].f); switch (it[k].k) { case I_CHIP: g.chips[it[k].v >> 3] |= bit8[it[k].v & 7]; break; case I_GUN: g.guns |= bit8[it[k].v]; g.gun = it[k].v; break; case I_TIN: g.tins++; break; case I_CELL: g.cells++; if (!(g.cells & 3)) { if (g.hpmax < 240) g.hpmax += 6; g.hp = g.hpmax; } break; case I_CORE: g.cores++; break; case I_TINMAX: g.tinmax++; g.tins = g.tinmax; break; case I_KEY: g.keys[9]++; break; } sfx(SFX_GET); goto again; } } }
+      else { g.bolts -= it[k].p; if (it[k].f != NOFLAG) flag_on(it[k].f); switch (it[k].k) { case I_CHIP: g.chips[it[k].v >> 3] |= bit8[it[k].v & 7]; break; case I_GUN: g.guns |= bit8[it[k].v]; g.gun = it[k].v; break; case I_TIN: g.tins++; break; case I_CELL: g.cells++; if (!(g.cells & 3)) { if (g.hpmax < 240) g.hpmax += 6; g.hp = g.hpmax; } break; case I_CORE: g.cores++; break; case I_TINMAX: if (g.tinmax < 9) g.tinmax++; g.tins = g.tinmax; break; case I_KEY: g.keys[9]++; break; } sfx(SFX_GET); goto again; } } }
   }
   sfx(SFX_NO); fade_out(); MAP; wy_n = 128; bg_lv = dark && !lit ? 3 : 8; hud_init(); world_frame(); fade_in(); joyp = 0;
 }

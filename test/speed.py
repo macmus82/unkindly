@@ -29,7 +29,8 @@ else:
         if m[0] == 'r': at = [(x, y) for y in (12, 32, 50) for x in (12, 32, 50)]
         elif m[0] == 'd': at = [(q[0]+4, q[1]+4) for q in M.rooms if q[4] == 1][:5]
         elif m[0] == 'c': at = [(20, 6), (100, 6)]
+        elif m[0] == 'n': at = [(10, 12)]
         else: continue
         for x, y in at:
-            g.gear(6); g.goto(m, x, y, 0); g.run(30, ''); a, w = rate(g, 200, walk); r.append((a, w, m, x, y))
+            g.gear(6); g.goto(m, x, y, 0); g.run(30, ''); m[0] == 'n' and ([g.w('nk', 2, i) for i in range(14)], g.run(260, '')); a, w = rate(g, 200, walk); r.append((a, w, m, x, y))
     r.sort(); print(len(r), 'places, average %.1f%%' % (100*sum(v[0] for v in r)/len(r)), 'below 95%:', sum(v[0] < .95 for v in r)); [print('%s %d,%d  %3.0f%%  worst half second %3.0f%%' % (m, x, y, 100*a, 100*w)) for a, w, m, x, y in r[:30]]

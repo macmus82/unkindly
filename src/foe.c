@@ -27,7 +27,7 @@ void gain_xp(u8 v) BANKED { u16 n = v; n += v >> 2; if (CHIP(CH_SCHOLAR)) n += (
 
 /* ---------------------------------------------------------------- shots */
 void shot(u16 x, u16 y, u8 ang, u8 spd, u8 k) BANKED {
-  u8 i; ang &= 31; for (i = 0; i < MAXS; i++) if (!s_t[i]) { s_t[i] = k == S_GAS ? 150 : k == S_FLAME ? 16 : k == S_LOB ? 40 : 200; s_k[i] = k; s_x[i] = x; s_y[i] = y; s_vx[i] = (i8)((i16)COS(ang)*spd >> 6); s_vy[i] = (i8)((i16)SIN(ang)*spd >> 6); return; }
+  u8 i; ang &= 31; for (i = nk[NK_SLOW]; i; i--) spd -= spd >> 2; for (i = 0; i < MAXS; i++) if (!s_t[i]) { s_t[i] = k == S_GAS ? 150 : k == S_FLAME ? 16 : k == S_LOB ? 40 : 200; s_k[i] = k; s_x[i] = x; s_y[i] = y; s_vx[i] = (i8)((i16)COS(ang)*spd >> 6); s_vy[i] = (i8)((i16)SIN(ang)*spd >> 6); return; }
 }
 void shots_clear(void) BANKED { u8 i; for (i = 0; i < MAXS; i++) s_t[i] = 0; }
 static const u8 s_tile[6] = { T_SHOT, T_NEEDLE, T_GAS, T_LOBB, T_FIRE, T_NOTE }, s_att[6] = { 2, 2, 5, 3, 6, 5 };
