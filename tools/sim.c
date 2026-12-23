@@ -1,7 +1,8 @@
 /* Proves that a side stage can be crossed. Plays the real movement rules (src/side.c, numbers from src/phys.h) through every
    sensible sequence of button presses and reports what can be touched. Input on stdin:
      W H tools dk  /  H rows of kind letters  /  n platforms: x y kind arg  /  n targets: x y (cells)  /  start x y dir
-   Output: one line per target: 1 or 0, the frames needed; with -p N the button list for target N.
+   Output: one line per target: 1 or 0, the frames needed; with -p N the button list for target N. TRACE=1: also where Wren is
+   every five frames on the way to each target, x y (1/16 pixel) and 1 on the ground, 0 in the air, 2 on a ladder or a line (tools/coins.py).
    LIVE=1 (test/play.py): platforms are x y kind arg phase and the start is x y dir vx vy gnd run st hold coy clock tool-wait, all in the game's own
    units; HOR=n: standing safely n columns further on will do. */
 #include <stdio.h>
@@ -11,7 +12,7 @@
 #include "../src/phys.h"
 typedef uint8_t u8; typedef int8_t i8; typedef uint16_t u16; typedef int16_t i16; typedef int32_t i32; typedef uint64_t u64;
 #define MW 256
-static char map[24][MW+1]; static int W, H, tools, dk; static struct { int x, y, k, a, ph; } pl[40]; static int np, nt; static struct { int x, y, got; } tg[64];
+static char map[24][MW+1]; static int W, H, tools, dk; static struct { int x, y, k, a, ph; } pl[40]; static int np, nt; static struct { int x, y, got; } tg[200];
 enum { T_TETHER = 1, T_GLIDE = 16, T_DASH = 64, T_CRYO = 8 };
 enum { A_ = 1, R_ = 2, L_ = 4, U_ = 8, D_ = 16, S_ = 32 };
 typedef struct { i32 x, y; i16 vx, vy; u8 run, gnd, coy, st, t, air, hold, cd, in; i8 ride, dir; u16 tm; i16 hx, hy; } S;      /* st: 0 walk 2 hook-pull 3 dash 4 climb */
@@ -112,6 +113,7 @@ static int run(FILE *in, FILE *out, int show, int live, int hor, int win) {
       if (!bad_) put(&s, i, j);
     } }
   if (live) { int n = 0, z = hg; if (z < 0) z = tg[0].got; fprintf(out, "%d\n", z >= 0); if (z >= 0) { for (j = z; q[j].par >= 0; j = q[j].par) path[n++] = j; while (n--) fprintf(out, "%d %d %d %d\n", q[path[n]].act, q[path[n]].s.x, q[path[n]].s.y, q[path[n]].s.st); } return 0; }
+  if (getenv("TRACE")) for (i = 0; i < nt; i++) { int z = tg[i].got, n = 0; if (z < 0) continue; for (j = z; j >= 0; j = q[j].par) { path[n++] = j; if (q[j].par < 0) break; } fprintf(out, "T %d", i); while (n--) { S *a = &q[path[n]].s; fprintf(out, " %d %d %d", a->x, a->y, a->gnd ? 1 : a->st ? 2 : 0); } fprintf(out, "\n"); }
   for (i = 0; i < nt; i++) { int z = tg[i].got, n = 0; if (z >= 0) for (j = z; q[j].par >= 0; j = q[j].par) n++; fprintf(out, "%d %d\n", z >= 0, n*5); if (i == show && z >= 0) { n = 0; for (j = z; q[j].par >= 0; j = q[j].par) path[n++] = q[j].act; fprintf(out, "P"); while (n--) fprintf(out, " %d", path[n]); fprintf(out, "\n"); } }
   if (!left) return 0; { i32 best = 0; for (i = 0; i < qn; i++) if (q[i].s.x > best) best = q[i].s.x; fprintf(stderr, "states %d, furthest column %d%s\n", qn, best >> 8, qn >= CAP ? " (gave up)" : ""); } return 1;
 }

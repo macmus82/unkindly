@@ -46,6 +46,7 @@ class Map:
         elif ty in ('REST', 'GOAL', 'MARK'): tt = E[ty]; a = int(r[0]) if r else 0
         elif ty == 'TRAM': tt = E[ty]; a = int(r[0])
         elif ty == 'LETTER': tt = E[ty]; s.need('letter')
+        elif ty in ('JOY', 'PSW', 'BELL'): tt = E[ty]
         else: raise SystemExit('%s: what is %s' % (s.name, spec))
         s.ents.append([x, y, tt, a, NOFLAG if fl is None else fl, arg, cond]); SEEN['count'][ty] = SEEN['count'].get(ty, 0)+1
     def scr(s, n):
@@ -197,17 +198,27 @@ class House(Rooms):
         return M
 
 # ================================================================ conduits
+def coin(f):
+    """a coin turning round: 0 from the front, 1 and 3 half turned, 2 from the side"""
+    c = Cv(16, 16, 4, 1); r = (5.6, 4.2, 1.6, 4.2)[f]; c.disc(7.5, 7.5, r, 6.4, 2, 3)
+    if f == 2: c.rect(7, 3, 1, 9, 0)
+    else: c.rect(7 if f == 0 else 6 if f == 1 else 8, 4, 2, 8, 3); c.rect((4, 5, 0, 5)[f], 4, 1, 6, 0); f == 0 and c.dots([(5, 3), (6, 3)], 0)
+    return c.a.astype(np.int8)
+def brick():
+    c = Cv(16, 16, 4, 2); c.rect(0, 0, 16, 1, 0); c.rect(0, 8, 16, 1, 0); c.rect(0, 7, 16, 1, 3); c.rect(0, 15, 16, 1, 3); c.rect(7, 0, 1, 8, 3); c.rect(3, 8, 1, 8, 3); c.rect(11, 8, 1, 8, 3); return c.a.astype(np.int8)
 class Side(TS):
-    room = 120
+    room = 112
     def __init__(s, n):
         a = ST[n]; hx = lambda h, k: ''.join('%02x' % max(0, min(255, int(int(h[i:i+2], 16)*k))) for i in (0, 2, 4)); g = a['pals']; air = {1: '183848', 2: '181838', 3: '381c20', 4: '386078', 5: '5888c0', 6: '482058', 7: '483020', 8: '283058', 9: '0c1028'}[n]; s.n = n; s.air = air
         body = {1: ('a0d850', '806038', '302018'), 2: ('98a8d8', '485890', '10143c'), 3: ('e8a860', '885038', '200c10'), 4: ('f8f8f8', '88b0c8', '204058'), 5: ('c0e890', '907860', '302838'), 6: ('f8d858', 'c84878', '300c38'), 7: ('f0d8a0', '906038', '201008'), 8: ('f8f0d0', '7880b0', '14183c'), 9: ('70f0e0', '384880', '04081c')}[n]
-        TS.__init__(s, 'side%d' % n, [list(back.PALS[n]), [body[0], air, body[1], body[2]], [g[2][0], air, g[2][2], g[2][3]], ['f8e8b8', air, 'b87840', '381c10'], ['f8f0a0', 'e0a030', '985018', '281008'], ['f8f8f8', air, '98a0b8', '202038']])
+        TS.__init__(s, 'side%d' % n, [list(back.PALS[n]), [body[0], air, body[1], body[2]], [g[2][0], air, g[2][2], g[2][3]], ['f8e8b8', air, 'b87840', '381c10'], ['f8f0a0', air, 'e8a830', '602808'], ['f8f8f8', air, '98a0b8', '202038']])
         for f in range(4):
             l = liqf(a['liq'] if a['liq'] in ('lava', 'water', 'ink') else 'water', f)
             for i in range(4): s.anim[i][f] = l[(i >> 1)*8:(i >> 1)*8+8, (i & 1)*8:(i & 1)*8+8]; s.anim[4+i][f] = beltf(f, i)
         for i in range(16): s.raw([s.far(i & 3, i >> 2, q) for q in range(4)], 'FLOOR')      # cells 0-15: the picture behind, by place. A hole in the map is filled the same way (set_cell)
-        s.plain = 0; s.lava = a['liq'] == 'lava'
+        co = [coin(f) for f in range(4)]; br = brick(); cut = lambda a, i: a[(i >> 1)*8:(i >> 1)*8+8, (i & 1)*8:(i & 1)*8+8]
+        s.gold = [[cut(co[f], i) for f in range(4)] for i in range(4)]+[[cut(br, i)]*4+[cut(co[f], i) for f in range(4)] for i in range(4)]
+        s.plain = 0; s.lava = a['liq'] == 'lava'; assert s.raw([(-9-i, 4) for i in range(4)], 'COIN', 0) == 16 and s.raw([(-13-i, 4) for i in range(4)], 'BRICK', 0) == 17      # the engine knows these two by number
         s.body = {1: 'dirt', 2: 'tile', 3: 'brick', 4: 'tile', 5: 'rock', 6: 'check', 7: 'book', 8: 'tile', 9: 'wire'}[n]
     @staticmethod
     def far(cx, cy, q): return -100-((cx*2+(q & 1))*8+cy*2+(q >> 1)), 0
@@ -241,9 +252,13 @@ class Side(TS):
                 for j in range(9): w = 1+j*3//8; c.rect(x+4-w, 7+j, 2*w, 1, 2); c.dot(x+4-w, 7+j, 0); c.dot(x+3+w, 7+j, 3)
             return s.cell(a, 5, 'SPIKE')
         if k == 'spiked': b = s.ml[s.spec('spike')]; q = [(b[2][0], b[2][1] ^ 0x40), (b[3][0], b[3][1] ^ 0x40), (b[0][0], b[0][1] ^ 0x40), (b[1][0], b[1][1] ^ 0x40)]; return s.raw(q, 'SPIKE')
-        if k == 'brick': c.p[:] = 4; c.rect(0, 0, 16, 16, 1); c.rect(0, 0, 16, 1, 0); c.rect(0, 7, 16, 1, 3); c.rect(0, 15, 16, 1, 3); c.rect(7, 0, 1, 7, 3); c.rect(3, 8, 1, 7, 3); c.rect(11, 8, 1, 7, 3); c.rect(0, 8, 16, 1, 2); return s.cell(a, 4, 'BRICK', u)
+        if k == 'brick': return 17
+        if k == 'pole': c.rect(7, 0, 3, 16, 2); c.rect(7, 0, 1, 16, 0); c.rect(9, 0, 1, 16, 3); return s.cell(a, 5)
+        if k == 'polet': c.rect(7, 5, 3, 11, 2); c.rect(7, 5, 1, 11, 0); c.rect(9, 5, 1, 11, 3); c.disc(8, 3, 2.6, 2.6, 0, 3); c.rect(0, 8, 7, 2, 2); c.rect(0, 10, 7, 1, 3); return s.cell(a, 5)
+        if k in ('poletr', 'armr'): b = s.ml[s.spec('polet' if k == 'poletr' else 'arml')]; return s.raw([(b[i][0], b[i][1] ^ 0x20) for i in (1, 0, 3, 2)], 'FLOOR')
+        if k == 'arml': c.rect(6, 8, 10, 2, 2); c.rect(6, 10, 10, 1, 3); c.rect(7, 11, 2, 5, 3); return s.cell(a, 5)
         if k == 'used': c.box(0, 0, 16, 16, 3, 2); c.dots([(2, 2), (13, 2), (2, 13), (13, 13)], 3); return s.cell(a, 5, 'WALL')
-        if k == 'qblock': c.box(0, 0, 16, 16, 3, 1); c.rect(1, 1, 14, 1, 0); c.rect(1, 1, 1, 14, 0); c.art(4, 3, '.3333.. 33..33. 33..33. ...33.. ..33... ....... ..33... ..33...'); return s.cell(a, 4, 'QBLOCK', s.spec('used'))
+        if k == 'qblock': c.box(0, 0, 16, 16, 3, 2); c.rect(1, 1, 14, 1, 0); c.rect(1, 1, 1, 14, 0); c.art(4, 3, '.3333.. 33..33. 33..33. ...33.. ..33... ....... ..33... ..33...'); return s.cell(a, 4, 'QBLOCK', s.spec('used'))
         if k == 'spring': c.rect(1, 3, 14, 3, 0); c.rect(1, 6, 14, 1, 3); [c.line(3, y, 12, y+2, 2) for y in (7, 10)]; [c.line(12, y, 3, y+2, 3) for y in (8, 11)]; c.rect(0, 14, 16, 2, 3); return s.cell(a, 5, 'SPRING')
         if k == 'ice': c.rect(0, 0, 16, 16, 2); c.rect(0, 0, 16, 3, 0); c.line(3, 12, 9, 6, 0); c.line(8, 13, 12, 9, 0); c.rect(0, 15, 16, 1, 3); return s.cell(a, 2, 'ICE')
         if k == 'crate': c.box(0, 0, 16, 16, 3, 2); c.rect(1, 1, 14, 2, 0); c.line(3, 4, 12, 12, 0); c.line(12, 4, 3, 12, 0); return s.cell(a, 3, 'CRATE', u)
@@ -253,15 +268,15 @@ class Side(TS):
             for i in range(16): c.dots([(i, i), (15-i, i), (i, 7), (7, i)], 0)
             c.box(2, 2, 12, 12, 0); c.box(5, 5, 6, 6, 0); return s.cell(a, 5, 'WEB', u)
         if k == 'post': c.disc(7.5, 7.5, 6, 6, 2, 3); c.disc(7.5, 7.5, 3, 3, 0, 3); c.rect(7, 0, 2, 3, 3); return s.cell(a, 5, 'POST')
-        if k == 'lock': c.box(0, 0, 16, 16, 3, 1); c.rect(1, 1, 14, 1, 0); c.box(4, 6, 8, 7, 3, 0); c.rect(7, 8, 2, 3, 3); c.box(5, 3, 6, 4, 3); return s.cell(a, 4, 'LOCK', u)
+        if k == 'lock': c.box(0, 0, 16, 16, 3, 2); c.rect(1, 1, 14, 1, 0); c.box(4, 6, 8, 7, 3, 0); c.rect(7, 8, 2, 3, 3); c.box(5, 3, 6, 4, 3); return s.cell(a, 4, 'LOCK', u)
         if k in ('beltl', 'beltr'): fl = 0x20 if k == 'beltl' else 0; return s.raw([(-5, 5 | fl), (-5, 5 | fl), s.tq(np.full((8, 8), 3, np.int8), 5), s.tq(np.full((8, 8), 3, np.int8), 5)], 'CONVL' if fl else 'CONVR')
         if k == 'door': c.rect(0, 0, 16, 16, 3); c.rect(3, 0, 1, 16, 2); c.rect(12, 0, 1, 16, 2); return s.cell(a, 5, 'WARP')
         if k == 'arrow': c.rect(2, 6, 7, 4, 0); [c.rect(9+i, 3+i, 1, 10-2*i, 0) for i in range(5)]; return s.cell(a, 5)
         raise KeyError(k)
     def tq(s, a, p): t, f = s.tile(a); return (t, p | f)
-    def raw(s, q, kind):
-        key = (tuple(q), kind, None)
-        if key not in s.m: s.m[key] = len(s.ml); s.ml.append(q); s.kind.append(K[kind]); s.und.append(s.m[key])
+    def raw(s, q, kind, under=None):
+        key = (tuple(q), kind, under)
+        if key not in s.m: s.m[key] = len(s.ml); s.ml.append(q); s.kind.append(K[kind]); s.und.append(s.m[key] if under is None else under)
         return s.m[key]
     def water(s, top):
         a = liqf('water', 0)
@@ -274,6 +289,16 @@ def sset(n):
 SK = {'=': 'thru', '^': 'spike', 'w': 'spiked', 'B': 'brick', '?': 'qblock', 'S': 'spring', 'i': 'ice', 'C': 'crate', 'Y': 'glass', 'X': 'crack', 'W': 'web', 'Q': 'post', 'L': 'lock', '<': 'beltl', '>': 'beltr', 'A': 'arrow'}
 SE = {'*': 'SPARK', 'm': 'PLAT 0 64', 'M': 'PLAT 0 96', 'v': 'PLAT 1 56', 'f': 'PLAT 2', 'b': 'BLADE 0 6', 'd': 'BLADE 1 6', 'j': 'JET 0 0', 'J': 'JET 1 4', 'o': 'COIN', 'h': 'HEART', 'k': 'KEY',
       't': 'TENDER', 'z': 'BUZZER', 's': 'SENTRY', 'u': 'USHER', 'r': 'ROLLER', 'p': 'SPITTER', 'x': 'TICK', 'l': 'LULLER', 'e': 'WELDER', 'n': 'NURSE', 'g': 'DOSE', 'c': 'BOLTER', 'y': 'JACK', 'q': 'INDEXER', 'G': 'GAVEL', 'a': 'BAILIFF', 'E': 'GAZE', 'H': None, 'N': 'HOPPER', 'P': 'PRICKLE', '(': 'CANNON 0', ')': 'CANNON 1', 'T': 'PISTON', 'F': 'LEAPER'}
+def toys(cid, joy=False, button=None):
+    """coins along the proved way through (tools/coins.py), a bell at both ends, maybe the star, maybe the button that turns bricks into coins"""
+    import coins
+    rows, tools, dk, ends = CONDS[cid]; M = MAPS['c%d' % cid]; r = coins.of(cid, rows, tools, dk, ends, joy)
+    for x, y in r['coins']: assert rows[y][x] == '.'; M.m[y, x] = 16
+    for (x, y), d in zip(ends, (1, -1)):
+        for i in range(5): M.m[y-i, x+3*d] = M.ts.place(M.ts.spec('pole' if i < 4 else 'polet' if d < 0 else 'poletr'), x+3*d, y-i)
+        M.m[y-4, x+4*d] = M.ts.place(M.ts.spec('arml' if d < 0 else 'armr'), x+4*d, y-4); M.ent(x+4*d, y-3, 'BELL')
+    if r['joy']: M.ent(*r['joy'], 'JOY')
+    if button: assert rows[button[1]][button[0]] == '.' and rows[button[1]+1][button[0]] in '#=', (cid, button); M.m[button[1], button[0]] = M.ts.bg(*button, 0); M.ent(*button, 'PSW')
 CONDS = {}      # id -> (rows, tools Wren has by then, wind and dark bits, ends), for tools/prove.py
 TOOLS_AT = {1: 0, 2: 1, 3: 3, 4: 7, 5: 15, 6: 31, 7: 63, 8: 127, 9: 255}
 def conduit(cid, n, rows, dk=0, lvl=0, tools=None, mus='CONDUIT', title='', chest=None):

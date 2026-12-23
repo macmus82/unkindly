@@ -35,3 +35,18 @@ c(24, 'Loophole', 'a_low~ d_two g_tower~ a_leap d_vault~ a_spikes~ q_shaft d_gap
 c(25, 'Root Access', 'd_glass a_spiketop g_wide a_ladders~ d_leap x_floor~ a_jets~ q_chasm g_drop d_two a_hatch a_blades', prize='CORE')
 c(26, 'Cold Start', 'c_river a_high c_pool d_gap a_stack g_spikes q_shaft~ a_lift d_vault a_ice~ c_pond', prize='CORE', dk=8)
 c(27, 'Last Mile', 'a_piston g_far~ d_glass~ a_saw q_ravine~ w_floor d_leap~ a_tower g_tower a_cannons~ d_vault~ a_gauntlet', prize='CELL', dk=1)
+# ---- what makes them fun: coins along the way that works, a bell at the end, the star, and the button in the places that have enough bricks
+import coins
+from build import CONDS, toys
+JOY = (1, 7, 13, 17, 22, 27); 
+def button(i):
+    """a few steps before the bricks, where there is room to jump on it"""
+    rows = CONDS[i][0]; b = [(x, y) for y, r in enumerate(rows) for x, c in enumerate(r) if c == 'B']
+    if len(b) < 12: return None
+    m = min(x for x, y in b if sum(abs(x-u) < 9 for u, v in b) > 9)
+    for d in range(3, 12):
+        for y in range(9, 4, -1):
+            if rows[y+1][m-d] == '#' and all(rows[y-k][m-d+j] == '.' for k in range(4) for j in (-1, 0, 1)): return m-d, y
+    raise SystemExit('c%d: no room for the button' % i)
+coins.warm([(i, *CONDS[i], i in JOY) for i in CONDS])
+for i in CONDS: toys(i, i in JOY, button(i))

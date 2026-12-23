@@ -14,7 +14,7 @@ const u8 kfl[N_KINDS] = {
   /* FLOOR */ 0, /* WALL */ F_SOLID | F_SHOT | F_SIDE, /* LOW */ F_LOW | F_SIDE, /* PIT */ F_HOLE, /* WATER */ F_HOLE, /* HAZ */ 0, /* GRASS */ F_BREAK | F_LOW, /* LEDGE */ F_LOW, /* POST */ F_LOW,
   /* CRACK */ F_SOLID | F_SHOT | F_SIDE | F_BREAK, /* WEB */ F_SOLID | F_SHOT | F_SIDE | F_BREAK, /* GLASS */ F_SOLID | F_SHOT | F_SIDE, /* ICE */ F_SIDE, /* CONVL..D */ F_SIDE, F_SIDE, 0, 0,
   /* WARP */ 0, /* LOCK */ F_SOLID | F_SHOT | F_SIDE, /* BIGLOCK */ F_SOLID | F_SHOT | F_SIDE, /* SHUT */ F_SOLID | F_SHOT | F_SIDE, /* PLATE */ 0, /* FROZEN */ F_SIDE, /* CRATE */ F_LOW | F_SIDE | F_BREAK,
-  /* LADDER */ 0, /* THRU */ 0, /* SPIKE */ 0, /* BRICK */ F_SOLID | F_SHOT | F_SIDE | F_BREAK, /* QBLOCK */ F_SOLID | F_SHOT | F_SIDE, /* SPRING */ F_SIDE, /* STAIR */ 0, /* SCAN */ F_SOLID | F_SHOT | F_SIDE, /* BLOCK */ F_SOLID | F_SHOT | F_SIDE };
+  /* LADDER */ 0, /* THRU */ 0, /* SPIKE */ 0, /* BRICK */ F_SOLID | F_SHOT | F_SIDE | F_BREAK, /* QBLOCK */ F_SOLID | F_SHOT | F_SIDE, /* SPRING */ F_SIDE, /* STAIR */ 0, /* SCAN */ F_SOLID | F_SHOT | F_SIDE, /* BLOCK */ F_SOLID | F_SHOT | F_SIDE, /* COIN */ 0 };
 
 /* ---------------------------------------------------------------- vblank */
 /* 20 cells down a column of the background map: source in DE, address in BC */
@@ -114,6 +114,7 @@ static void bar_isr(void) NONBANKED __naked {
 }
 ISR_VECTOR(0x48, bar_isr)
 #define FOUR(i, h, l) HDMA1_REG = HI(px_src[i]); HDMA2_REG = (u8)px_src[i]; HDMA3_REG = h; HDMA4_REG = l; HDMA5_REG = 3;
+volatile u8 pj_n; u16 pj[4];
 static void vbl(void) NONBANKED {
   u8 vb = VBK_REG; gd_t *j;
   LCDC_REG |= LCDCF_OBJON; vbl_n++; VBK_REG = 0;
@@ -126,6 +127,7 @@ static void vbl(void) NONBANKED {
   rROMB0 = _current_bank;
   put_q();
   if (v_pal) { pal_copy(); v_pal = 0; }
+  else if (pj_n) { const u8 *p = (const u8 *)pj; u8 i; OCPS_REG = 0x80 | (u8)((u8)(pj_n-1) << 3); for (i = 8; i; i--) OCPD_REG = *p++; pj_n = 0; }
   if (px_go && px_4) { if ((u8)(LY_REG-144) < 8) { rROMB0 = px_bank; VBK_REG = 1; FOUR(0, 0x96, 0x80) FOUR(1, 0x96, 0xC0) FOUR(2, 0x97, 0x00) FOUR(3, 0x97, 0x40) px_go = px_want = 0; rROMB0 = _current_bank; } }
   else if (px_go && (u8)(LY_REG-144) < 5) { rROMB0 = px_bank; VBK_REG = 1; HDMA1_REG = px_sh; HDMA2_REG = px_sl; HDMA3_REG = 0x88; HDMA4_REG = 0; HDMA5_REG = 63; px_go = px_want = 0; px_n++; rROMB0 = _current_bank; }
   VBK_REG = vb;
@@ -617,7 +619,7 @@ void play_frame(void) NONBANKED {
   if (!side) pl_update(); else if (FLYING) fly_update(); else { sd_plats(); sd_update(); }
   map_tick(); if (hush) hush--;
   if (go_map != NONE) { map_enter(go_map, go_x, go_y, go_d); save_due = 1; return; }
-  pl_draw(); fx_draw(); juice(); pop_draw(); pl_shots(); ents_update(); shots_update(); hud_update(); air_tick(); way_tick();
+  toys_tick(); pl_draw(); fx_draw(); juice(); pop_draw(); pl_shots(); ents_update(); shots_update(); hud_update(); air_tick(); way_tick();
   frame_end();
   if (p_st == PS_WALK || p_st == PS_CLIMB) { if (lv_up && !boss_max && (p_gnd || !side) && p_z <= 0) levelup(); pending(); }
   if (NIGHT) night_step();

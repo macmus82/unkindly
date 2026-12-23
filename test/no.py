@@ -76,7 +76,9 @@ def way(tr):      # how long until it has come 40 pixels nearer
         g.run(1, ''); x = (g.pb.memory[a+2] | g.pb.memory[a+3] << 8)/16; y = (g.pb.memory[a+4] | g.pb.memory[a+5] << 8)/16
         if math.hypot(x-px, y-py) < 12: return t
     return t
-s0, s1 = way(0), way(1); ok('SWIFT gets there sooner', s1 < s0*.85, s0, s1, 'frames')
+s0, s1 = 0, 0
+for _ in range(4): s0 += way(0); s1 += way(1)      # four of each: a machine that has just been thinking starts late
+ok('SWIFT gets there sooner', s1 < s0*.85, s0, s1, 'frames')
 seen = {}
 for sd in range(40):
     g.w('tr_seed', 0); g.goto('r2', *[(20, 24), (34, 22), (12, 40), (44, 40)][sd % 4], 0)

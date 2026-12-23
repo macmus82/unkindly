@@ -19,7 +19,7 @@ extern __at(0xC200) u8 row_lo[64]; extern __at(0xC240) u8 row_hi[64]; extern __a
 
 /* ---- what a cell is */
 enum { K_FLOOR, K_WALL, K_LOW, K_PIT, K_WATER, K_HAZ, K_GRASS, K_LEDGE, K_POST, K_CRACK, K_WEB, K_GLASS, K_ICE, K_CONVL, K_CONVR, K_CONVU, K_CONVD,
-       K_WARP, K_LOCK, K_BIGLOCK, K_SHUT, K_PLATE, K_FROZEN, K_CRATE, K_LADDER, K_THRU, K_SPIKE, K_BRICK, K_QBLOCK, K_SPRING, K_STAIR, K_SCAN, K_BLOCK, N_KINDS };
+       K_WARP, K_LOCK, K_BIGLOCK, K_SHUT, K_PLATE, K_FROZEN, K_CRATE, K_LADDER, K_THRU, K_SPIKE, K_BRICK, K_QBLOCK, K_SPRING, K_STAIR, K_SCAN, K_BLOCK, K_COIN, N_KINDS };
 #define F_SOLID 1      /* stops walkers */
 #define F_SHOT 2       /* stops shots */
 #define F_LOW 4        /* can be jumped on */
@@ -187,6 +187,10 @@ extern u16 boss_hp, boss_max; extern u8 boss_i, alert_t, hush;
 #define KN_ICED 89
 #define SLIDES(k) ((k) == KN_SLIDE || (k) == KN_ICED)
 extern u8 hop_n; void combo_up(u16 x, u16 y, u8 n) BANKED; void pop(u16 x, u16 y, u8 k) BANKED; void pop_draw(void) BANKED; void hopped(u16 x, u16 y) BANKED; void coins_add(u16 n) BANKED;
+extern u8 in_x, coin_n, coin_all; extern u16 joy_t, psw_t; void toys_in(void) BANKED; void toys_tick(void) BANKED; void toy_ai(void) BANKED;      /* coins, the star, the button and the bell of the side stages */
+#define C_COIN 16        /* these two cells are the same in every side set */
+#define C_BRICK 17
+extern volatile u8 pj_n; extern u16 pj[4];      /* one sprite palette, sent in the next vblank: number+1 */
 enum { POP_2, POP_5, POP_10, POP_20, POP_30, POP_50, POP_UP, POP_OK };
 /* ui.c, menu.c, script.c */
 void hud_init(void) BANKED; void hud_update(void) BANKED; void toast(const char *s) NONBANKED; extern u8 hud_dirty, toast_t; extern char toast_b[21];

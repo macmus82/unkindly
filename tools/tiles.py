@@ -11,7 +11,7 @@ yy16, xx16 = np.mgrid[0:16, 0:16]
 class TS:
     room = 216       # 224-255 belong to the sprites
     def __init__(s, name, pals):
-        s.name = name; s.pals = pals; s.t = {}; s.tl = []; s.m = {}; s.ml = []; s.kind = []; s.und = []; s.anim = [np.zeros((4, 8, 8), np.int8) for _ in range(8)]; s.stamps = {}; s.sky = None
+        s.name = name; s.pals = pals; s.t = {}; s.tl = []; s.m = {}; s.ml = []; s.kind = []; s.und = []; s.anim = [np.zeros((4, 8, 8), np.int8) for _ in range(8)]; s.stamps = {}; s.sky = None; s.gold = None
     def tile(s, a):
         a = np.clip(a, 0, 3).astype(np.int8)
         for f, b in ((0, a), (0x20, a[:, ::-1]), (0x40, a[::-1]), (0x60, a[::-1, ::-1])):
@@ -33,16 +33,18 @@ class TS:
         return len(s.tl), len(s.ml)
     def pack(s):
         assert len(s.ml) <= 256, (s.name, 'cells', len(s.ml)); assert len(s.tl) <= s.room-(16 if s.sky else 0), (s.name, 'tiles', len(s.tl))
-        ix = lambda t: 28-t if t <= -100 else 119-t if t < 0 else t if t < 120 else t+8       # -1..-8 -> 120..127, -100..-163 -> 128..191 (what slides behind a side stage)
+        ix = lambda t: 28-t if t <= -100 else 103-t if t < -8 else 119-t if t < 0 else t if t < 120 else t+8       # -1..-8 -> 120..127, -100..-163 -> 128..191 (what slides behind a side stage), -9..-16 -> 112..119 (a coin, a brick)
         if s.sky: ix = lambda t: -96-t if t <= -200 else 119-t if t < 0 else t if t < 104 else t+24      # 104-119 are the sky far below
         n = max([ix(t) for t in range(len(s.tl))]+[127])+1; n = (n+15)//16*16; b = bytearray(n*16)
         for i, a in enumerate(s.tl): j = ix(i)*16; b[j:j+16] = enc(a)
         for i in range(8): j = (120+i)*16; b[j:j+16] = enc(s.anim[i][0])
+        if s.gold: b[112*16:120*16] = b''.join(enc(t[0]) for t in s.gold)
         mt = bytearray(2048)
         for i, q in enumerate(s.ml):
             for j, (t, at) in enumerate(q): mt[j*256+i] = ix(t); mt[(j+4)*256+i] = at | 8
         kinds = bytes(s.kind)+bytes(256-len(s.kind)); und = bytes(s.und)+bytes(256-len(s.und))
         an = b''.join(enc(s.anim[i][f]) for f in range(4) for i in range(8))
+        if s.gold: an = b''.join(enc(t[f+(4 if btn and 3 < i < 8 else 0)]) for btn in (0, 1) for f in range(4) for i, t in enumerate(s.gold+s.anim))      # pressing the button turns every brick into a coin: that is the second half
         pal = b''.join(bytes([rgb(h) & 255, rgb(h) >> 8]) for p in s.pals for h in p)
         return bytes(b), n//16, bytes(mt), kinds, und, pal, an
 

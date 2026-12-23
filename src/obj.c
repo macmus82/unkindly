@@ -75,6 +75,7 @@ void obj_ai(void) BANKED {
     case E_JET:                      /* a flame that comes and goes. a = direction 0-3 (S N W E), b = phase */
       E.fr = NONE; k = (u8)(ticks+(E.b << 4)) & 127; if (k < 56 && !(k & 3)) shot(E.x, E.y-100, E.a == 0 ? 8 : E.a == 1 ? 24 : E.a == 2 ? 16 : 0, 44, 4); break;
     case E_MARK: E.fr = (tick & 8) ? 1 : 0; if (E.a) { E.tile = T_MOTH; E.att = 6; } break;
+    case E_JOY: case E_PSW: case E_BELL: toy_ai(); break;
     case E_GOAL: E.fr = NONE; break;
     case E_DOOR: E.fr = NONE; break;
   }

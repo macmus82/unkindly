@@ -43,7 +43,7 @@ for t in tsl:
     if n: print('  %s: %d tiles given back' % (t.name, n))
 tsrec = []; stat = []
 for t in tsl:
-    tl, nt, mt, kinds, und, pal, an = t.pack(); body = tl+mt+an+kinds+und+pal; k, p = P.add(body, t.name); q = p+len(tl); tsrec.append('{%d,%d,%d,%d,%d,%d,%d,%d,%d}' % (k, p, nt, q, q+2048+512, q+2048+512+256, q+2048+512+512, q+2048, {None: 0, 'cloud': 58, 'void': 60}[t.sky])); stat.append((t.name, len(t.tl), len(t.ml)))
+    tl, nt, mt, kinds, und, pal, an = t.pack(); body = tl+mt+an+kinds+und+pal; k, p = P.add(body, t.name); q = p+len(tl); tsrec.append('{%d,%d,%d,%d,%d,%d,%d,%d,%d}' % (k, p, nt, q, q+2048+len(an), q+2048+len(an)+256, q+2048+len(an)+512, q+2048, {None: 0, 'cloud': 58, 'void': 60}[t.sky])); stat.append((t.name, len(t.tl), len(t.ml)))
 maprec = []; w16 = lambda v: bytes([v & 255, v >> 8])
 for M in MAPS.values():
     h, w = M.m.shape; cells = bytes(int(v) for v in M.m.ravel()); en = b''.join(bytes((e[0], e[1], e[2], e[3]))+w16(e[4])+w16(e[5])+w16(e[6]) for e in M.ents); ro = b''.join(bytes(r[:6])+w16(r[6]) for r in M.rooms)
@@ -100,6 +100,7 @@ for n, f in (('CHIP0', 'i_chip0'), ('VOICE0', 'i_voice0'), ('GUN0', 'i_gun0'), (
 D('FL_MOTH', world.flag('moth')); D('FL_TRAM8', world.flag('tram8'))
 for n in story.CFLAGS: D('FL_'+n.upper(), world.flag(n))
 for n in story.CSCR: D('SCR_'+n.upper(), sid(n))
+STARS = [world.flag('star%d' % i) for i in range(1, 28)]; assert STARS == list(range(STARS[0], STARS[0]+27)); D('FL_STAR1', STARS[0])
 D('CREDITS', ','.join('"%s"' % s for s in story.CREDITS)+',0')
 res = ['#ifndef RES_H', '#define RES_H', '#include "fmt.h"', '#include "names_snd.h"', '#define BANK_TAB 15', 'extern const map_t maps[]; extern const sheet_t sheets[], pics[]; extern const tset_t tsets[]; extern const etype_t etab[]; extern const far_t scripts[], quests[], files[]; extern const shop_t shops[][6]; extern const npc_t npcs[];']+H+['#endif']
 def put(fn, s):

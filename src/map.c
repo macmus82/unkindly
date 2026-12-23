@@ -2,7 +2,7 @@
 #pragma bank 1
 #include "game.h"
 u16 camx, camy, cam4x, cam4y; u8 mapid = NONE, side, dark, lit, shake, hitstop, room_no, room_state, n_need, n_on; u8 go_map, go_x, go_y, go_d;
-u8 room_t0; static u8 tset_now = NONE, slot_now[16], mus_now, anim_f, scan_i; static tset_t T; static u8 awake[32], gone[32]; static u16 c_tx, c_ty; static u8 in_x;
+u8 room_t0; static u8 tset_now = NONE, slot_now[16], mus_now, anim_f, scan_i; static tset_t T; static u8 awake[32], gone[32]; static u16 c_tx, c_ty; u8 in_x;      /* in_x: the column where Wren came in */
 static rec_t rc; static patch_t pt; static exit_t ex;
 static const u8 *const D0 = (const u8 *)0;
 #define FAR(off, i, sz) ((const u8 *)(off)+(u16)(i)*(sz))
@@ -147,7 +147,7 @@ void map_enter(u8 id, u8 x, u8 y, u8 dir) BANKED {
   p_x = ((u16)x << 8)+128; p_y = ((u16)y << 8)+(side ? 255 : 192); p_dir = dir; pl_reset(); sd_reset(); if (FLYING) fly_reset(); safe_x = p_x; safe_y = p_y;
   if (M.nr) { room_no = room_find(x, y); if (room_no == NONE) room_no = 0; } else { room_no = NONE; R.x = R.y = 0; R.w = M.w; R.h = M.h; R.cond = R.fl = 0; R.flag = NOFLAG; }
   g.region = M.region; if (M.mode != M_SIDE && !NIGHT) { g.map = id; g.x = x; g.y = y; }
-  in_x = x; anim_f = 0; anim_dma(T.bank, (const u8 *)T.anim, 0x9780, 8);
+  in_x = x; anim_f = 0; toys_in(); if (!side) anim_dma(T.bank, (const u8 *)T.anim, 0x9780, 8);
   px_want = 0; if (side) { px_s = 255; cam_want(); CAM_SET(want_x, want_y) px_ask(); px_want = 0; gdma(px_bank, (const u8 *)(((u16)px_sh << 8) | px_sl), 0x8800, 1, 64); } else if (T.sky) { px_s = 255; cam_want(); CAM_SET(want_x, want_y) sky_ask(); px_want = 0; for (i = 0; i < 4; i++) gdma(px_bank, (const u8 *)px_src[i], 0x9680+((u16)i << 6), 1, 4); }
   px_4 = !side;
   M.lvl += g.ngp*6; night_in(); air_in(); cam_snap(); room_in(); bg_lv = dark ? 3 : 8; hud_init(); wy_n = 128;
@@ -161,13 +161,13 @@ void go_now(void) BANKED { if (go_map != NONE) map_enter(go_map, go_x, go_y, go_
 void pal_day(u16 *p) BANKED { far_copy(T.bank, (const u8 *)T.pals, p, 48); }
 /* ---------------------------------------------------------------- every frame */
 static void exits(u8 cx, u8 cy) {
-  u8 i; for (i = 0; i < M.nx; i++) { far_copy(M.bank, FAR(M.exits, i, 8), &ex, 8); if (cx >= ex.x && cy >= ex.y && cx < ex.x+ex.w && cy < ex.y+ex.h) { sfx(SFX_STEP); go(ex.map, ex.tx, ex.ty, ex.dir & 3); if (side && M.cond != NONE && (u8)(cx > in_x ? cx-in_x : in_x-cx) > 20) g.cleared[M.cond >> 4] |= (u16)1 << (M.cond & 15); return; } }
+  u8 i; for (i = 0; i < M.nx; i++) { far_copy(M.bank, FAR(M.exits, i, 8), &ex, 8); if (cx >= ex.x && cy >= ex.y && cx < ex.x+ex.w && cy < ex.y+ex.h) { sfx(SFX_STEP); go(ex.map, ex.tx, ex.ty, ex.dir & 3); if (side && M.cond < 32 && (u8)(cx > in_x ? cx-in_x : in_x-cx) > 20) g.cleared[M.cond >> 4] |= (u16)1 << (M.cond & 15); return; } }
 }
 void map_tick(void) BANKED {
   u8 k, cx = HI(p_x), cy = HI(p_y);
   if (M.nr && (cx < R.x || cy < R.y || cx >= R.x+R.w || cy >= R.y+R.h) && p_st != PS_DEAD) room_pan();
   cam_want(); cam_to(ease(camx, want_x, 6), ease(camy, want_y, 6));
-  if (!(tick & 7) && !col_on && !row_on) { anim_f = (anim_f+1) & 3; anim_dma(T.bank, (const u8 *)T.anim+((u16)anim_f << 7), 0x9780, 8); }
+  if (!(tick & 7) && !col_on && !row_on) { anim_f = (anim_f+1) & 3; if (side) anim_dma(T.bank, (const u8 *)T.anim+((u16)(psw_t ? anim_f+4 : anim_f) << 8), 0x9700, 16); else anim_dma(T.bank, (const u8 *)T.anim+((u16)anim_f << 7), 0x9780, 8); }
   if (M.mode == M_FIELD) { if (!(tick & 31)) { g.lastx = cx; g.lasty = cy; k = (cy & 0x38) | (cx >> 3); g.seen[M.region][k >> 3] |= bit8[k & 7]; } }
   if (tick & 1) { if (!M.nr) ents_wake(0); } else dark_set();
   /* a dash or a knock must not carry Wren over the way out and off the map */

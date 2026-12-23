@@ -23,9 +23,13 @@ for _ in range(200):
     if g.g('box_on'): g.tap('a', 5)
     elif g.g16('boss_max'): break
     else: g.run(8, 'u')
-b = next(e for e in g.ents() if TY[e['type']].startswith('B_')); a = at(b['i']); g.run(60, ''); hp0 = g.g16('boss_hp'); n0 = g.sv('nos'); h0 = g.sv('hp'); g.w('p_inv', 0); g.w('no_cd', 0)
-for i in range(40):
-    M8[a+16] = 0; M8[a+31] = 0; w16(a+6, 0); g.w16('p_x', r16(a+2)+32); g.w16('p_y', r16(a+4)+32); [g.w('s_t', 0, q) for q in range(14)]; g.run(1, 'b' if i < 2 else '')
+b = next(e for e in g.ents() if TY[e['type']].startswith('B_')); a = at(b['i'])
+for go in range(4):      # in the middle of some of its moves nothing can touch it: then once more, a little later
+    g.run(60+go*37, ''); hp0 = g.g16('boss_hp'); n0 = g.sv('nos'); h0 = g.sv('hp'); g.w('p_inv', 3); g.w('no_cd', 0)      # the button counts from the next frame on
+    for i in range(40):
+        M8[a+16] = 0; M8[a+31] = 0; w16(a+6, 0); g.w16('p_x', r16(a+2)+32); g.w16('p_y', r16(a+4)+32); [g.w('s_t', 0, q) for q in range(14)]; g.run(1, 'b' if i < 2 else '')
+    if g.sv('nos') != n0: break
+    g.svw('hp', 60); g.w('p_st', 0); g.run(80, '')
 d = 5+(g.sv('lv') >> 1); ok('a Hand is told once', g.sv('nos') == n0+1 and hp0-g.g16('boss_hp') in (0, d), 'said', g.sv('nos')-n0, 'harm', hp0-g.g16('boss_hp'), 'of', d); ok('and does not hurt meanwhile', g.sv('hp') == h0, h0, g.sv('hp'))
 # ---- the rings of the night
 def night(**k):
