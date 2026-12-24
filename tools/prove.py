@@ -5,7 +5,8 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); SIM = os.
 PRIZE = '*$k'; PL = {'m': (0, 64), 'M': (0, 96), 'v': (1, 56), 'f': (2, 0)}
 def compile():
     src = os.path.join(ROOT, 'tools', 'sim.c')
-    if not os.path.exists(SIM) or os.path.getmtime(SIM) < max(os.path.getmtime(src), os.path.getmtime(os.path.join(ROOT, 'src', 'phys.h'))): subprocess.check_call(['cc', '-O2', '-Wno-unused-result', '-o', SIM, src])
+    for exe, how in ((SIM, []), (SIM+'_clumsy', ['-DCLUMSY'])):
+        if not os.path.exists(exe) or os.path.getmtime(exe) < max(os.path.getmtime(src), os.path.getmtime(os.path.join(ROOT, 'src', 'phys.h'))): subprocess.check_call(['cc', '-O2', '-Wno-unused-result', *how, '-o', exe, src])
 def ask(rows, tools, dk, start, targets, path=None, win='0'):
     W, H = len(rows[0]), len(rows); keep = '#=^wB?SiCYXWQL<>H~'; g = [''.join(c if c in keep else '.' for c in r) for r in rows]; g = [r.replace('B', '#' if 0 else 'B') for r in g]
     p = [(x, y)+PL[c] for y, r in enumerate(rows) for x, c in enumerate(r) if c in PL]
@@ -63,4 +64,5 @@ def pieces():
     bad = [(c, o) for c, t, o in res if o]
     for c, o in bad: print(c, '; '.join(o))
     print(len(res)-len(bad), 'of', len(res), 'pieces pass'); return len(bad)
+if 'clumsy' in sys.argv: compile(); SIM += '_clumsy'; sys.argv.remove('clumsy')      # what asks for more than a person should need
 if __name__ == '__main__': sys.exit(pieces() if sys.argv[1:] == ['pieces'] else main([int(x) for x in sys.argv[1:]]))

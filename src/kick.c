@@ -63,4 +63,26 @@ void slide(void) BANKED {
   }
   if (!--E.t || E.cool > 5) { E.kn = E.kn == KN_ICED ? KN_FROZEN : 0; E.stun = 50; E.vx = E.vy = 0; E.cool = 60; E.t = E.t2 = 0; }
 }
-
+/* The tether in the side view. Whatever is in line is taken as it always was. But a throw in the air (or upwards) that would miss
+   goes to the nearest ring on the side Wren is heading for: hitting a single cell on an exact diagonal in mid-jump is no fun. */
+extern i8 hvx, hvy; extern u16 hx, hy;
+u8 tugged;
+u8 hook_aim(void) BANKED {
+  static u8 n, k, x, y, x1, y1, ox, oy, lx, ly; static i16 dx, dy, a, b, far_, best; static u16 qx, qy; static i8 r;
+  qx = p_x; qy = p_y-144; ox = HI(qx); oy = HI(qy);
+  for (n = CHIP(CH_REACH) ? 30 : 22; n; n--) { qx += hvx; qy += hvy; k = kind_at(qx, qy); if (k == K_POST && !(HI(qx) == ox && HI(qy) == oy)) return 0; if (kfl[k] & F_SIDE) break; }
+  if (p_gnd && !(joy & J_UP)) return 0;
+  lx = tugged ? HI(hx) : NONE; ly = HI(hy);      /* the ring she has just come from: only if there is no other */
+  r = CHIP(CH_REACH) ? 6 : 5; far_ = CHIP(CH_REACH) ? 1650 : 1260; best = 9999;
+  y = oy > 5 ? oy-5 : 0; y1 = oy+3; x1 = ox+r+1; ox = ox > r ? ox-r : 0;
+  for (; y != y1; y++) for (x = ox; x != x1; x++) {
+    if (kind_at((u16)x << 8, (u16)y << 8) != K_POST) continue;
+    dx = (i16)(((u16)x << 8)+128-p_x); dy = (i16)(((u16)y << 8)+272-p_y); a = dx < 0 ? -dx : dx; b = dy < 0 ? -dy : dy;
+    if (a > far_ || b > far_) continue;
+    if (a < 200 && b < 200) { if (x == lx && y == ly) continue; hx = ((u16)x << 8)+128; hy = ((u16)y << 8)+128; return 1; }
+    if (joy & J_RIGHT) { if (dx < 100) continue; } else if (joy & J_LEFT) { if (dx > -100) continue; } else if (joy & J_UP) { if (a > 400) continue; } else if (p_dir == 3 ? dx < 100 : dx > -100) continue;
+    k = (u8)((a > b ? a : b)/56)+1; a += b; if (x == lx && y == ly) a += 3000;
+    if (a < best) { best = a; hvx = (i8)(dx/(i16)k); hvy = (i8)(dy/(i16)k); }
+  }
+  return 0;
+}

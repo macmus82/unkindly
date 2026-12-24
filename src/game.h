@@ -114,6 +114,7 @@ extern u8 *oam_p; extern u8 oam_n;
 void pal_push(u8 bg, u8 ob) NONBANKED;
 void fade_out(void) NONBANKED; void fade_in(void) NONBANKED; extern u8 bg_lv; extern u16 bgp[32], obp[32];
 u8 kind_at(u16 x, u16 y) NONBANKED;
+u8 hook_aim(void) BANKED; extern u8 tugged;      /* side view: a tether that would miss goes to the nearest ring ahead. 1 = already in Wren's hand. tugged: this jump has used a ring */
 u8 cell_at(u8 x, u8 y) NONBANKED;
 void set_cell(u8 x, u8 y, u8 m) NONBANKED;
 void strip_col(u16 tx) NONBANKED; void strip_row(u16 ty) NONBANKED; void redraw(void) NONBANKED;

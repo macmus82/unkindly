@@ -24,14 +24,24 @@ void obj_more(void) BANKED {
   else if (E.type == E_ODD) odd_more();
   else if (E.type == E_NPC && (E.a & 63) == NPC_DOT) { y -= 29; x += 8; spr_w(x, y, E.tile+12, (E.att & 8) | 4); spr_w(x+8, y, E.tile+14, (E.att & 8) | 4); }
 }
+/* somebody (or a sign, a chest, a bench) is where this one is strolling to */
+static u8 crowd(void) {
+  static u8 i, k; static i16 a, b;
+  for (i = 0; i != MAXE; i++) {
+    if (i == cur_e) continue; k = EN(i)->type; if (k != E_NPC && k != E_SIGN && k != E_CHEST && k != E_REST && k != E_TRAM) continue;
+    a = (i16)(EN(i)->x-E.x); b = (i16)(EN(i)->y-E.y); if (a > 270 || a < -270 || b > 240 || b < -240) continue;
+    if (E.vx > 0 ? a > 0 : E.vx < 0 ? a < 0 : E.vy > 0 ? b > 0 : b < 0) return 1;
+  }
+  return 0;
+}
 void obj_ai(void) BANKED {
   u8 i, k; u16 f;
   look_me();      /* the echo fools machines; plates, people and chests know Wren herself */
   switch (E.type) {
     case E_NPC:                      /* a = who (sheet number << 1 | walks about), b c = script */
-      if (!E.st) { E.st = 1; i = slot_tile(npcs[E.a & 63].sheet); E.att = npcs[E.a & 63].pal; if (i & 1) { E.att |= 8; i--; } E.tile = i; E.dir = 0; E.kn = HI(E.x); E.cool = 60; }
+      if (!E.st) { E.st = 1; i = slot_tile(npcs[E.a & 63].sheet); E.att = npcs[E.a & 63].pal; if (i & 1) { E.att |= 8; i--; } E.tile = i; E.dir = 0; E.kn = HI(E.x); E.xp = HI(E.y); E.cool = 60; }
       if (asked(22)) { if (!side) { if (adx > ady) E.dir = dx > 0 ? 3 : 2; else E.dir = dy > 0 ? 0 : 1; } else E.dir = dx > 0 ? 3 : 2; pend_scr = E.b | ((u16)E.c << 8); E.cool = 100; }
-      if ((E.a & 64) && dist > 24) { if (E.t) { E.t--; k = E.c; e_walk(); E.c = k; } else if (!E.cool) { i = rnd() & 3; E.dir = i; E.t = 24; E.vx = i == 3 ? 7 : i == 2 ? -7 : 0; E.vy = i == 0 ? 7 : i == 1 ? -7 : 0; if (E.vx > 0 && HI(E.x) > E.kn+1) E.vx = -7, E.dir = 2; if (E.vx < 0 && HI(E.x) < E.kn-1) E.vx = 7, E.dir = 3; E.cool = 60+(rnd() & 63); } }
+      if ((E.a & 64) && dist > 24) { if (E.t) { E.t--; if ((E.t & 3) == 3 && crowd()) E.t = 0; else { k = E.c; e_walk(); E.c = k; } } else if (!E.cool) { i = rnd() & 3; E.dir = i; E.t = 24; E.vx = i == 3 ? 7 : i == 2 ? -7 : 0; E.vy = i == 0 ? 7 : i == 1 ? -7 : 0; if (E.vx > 0 && HI(E.x) > E.kn+1) E.vx = -7, E.dir = 2; if (E.vx < 0 && HI(E.x) < E.kn-1) E.vx = 7, E.dir = 3; if (E.vy > 0 && HI(E.y) > E.xp) E.vy = -7, E.dir = 1; if (E.vy < 0 && HI(E.y) < E.xp) E.vy = 7, E.dir = 0; E.cool = 60+(rnd() & 63); } }
       if (E.cool) { if (!--E.cool && !(E.a & 64)) E.dir = 0; }
       E.fr = E.dir == 1 ? 3 : E.dir == 0 ? ((ticks+(E.kn << 4)) & 32 ? 1 : 0) : 2; if (E.dir == 2) E.att |= 0x20; else E.att &= 0xDF; body();
       if ((E.a & 63) == NPC_DOT) { if (E.fr == 3) E.fr = 0; if (dist < 200) obj_more(); }

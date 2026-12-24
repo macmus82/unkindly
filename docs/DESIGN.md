@@ -90,6 +90,14 @@ than a minute to understand, or need a menu. Wherever it can be found by walking
 - **The kick** (`src/kick.c`). A stomp, a NO, the tether or the cold leaves a machine seeing stars. Walk into it, or come down on it again with a direction held, and it
   skates: it bends a little towards the others, breaks grass and crates, bounces off walls, falls into water, and comes back at Wren. That gives a dull group
   of weak machines a reason to stand close together. The last room of the first night is a bowling lane.
+- **The swing** (`hook_aim` in `src/kick.c`). A tether thrown in mid-jump that would miss goes to the nearest ring ahead, and whoever keeps holding a direction flies off the
+  ring at a run. Before this, a ring had to be hit on an exact line and every hop began from a standstill: the solver could cross everything, but of the 46 ways over and up
+  the rings, 32 asked for more than a person has, and eight could not be done at all without a trick. `test/x_rings.py` now plays each one with ordinary timing.
+- **Room for mistakes.** `tools/prove.py clumsy` crosses every stage with a Wren who is 7% slower, has a third less to stand on and hardly any grace behind an edge. Seven stages
+  failed that at first, the very first one among them: a spring too far from its wall, a gap too wide on the way back, three platforms in chalk. They are all closer now.
+- **People come first.** Only fourteen things can be awake at once. With a crowd of machines behind her, Wren used to arrive in a village where somebody she needed was simply
+  missing. Now a machine out of sight gives up its place (`make_room` in `src/map.c`). And whoever strolls about stops before they walk into somebody (`crowd` in `src/obj.c`):
+  the village cat used to sit down on the baker and answer in their place.
 - **The ladder of notes** (`src/toys.c`). Hops without landing and hits by one kicked machine count up: a scale, with 2, 5, 10, 20, 30, 50 coins and then a tin. After the
   eighth it pays 10, so nobody can get rich on one patient machine.
 - **Courses.** Coins lie along jumps that a solver has really made (`tools/coins.py` records its flight), so they are also the best teacher of the stage. The bell counts

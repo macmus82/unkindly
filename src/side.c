@@ -123,7 +123,7 @@ void sd_update(void) BANKED {
     if (HAS(T_GLIDE) && (joy & J_A) && p_vy > PH_GLIDE) p_vy = PH_GLIDE;
     if (p_vy > 6) stomps();
     if (p_vy >= 0 && p_vy < 1) p_vy = 1;
-    if (fall_step()) { if (p_vy > 30) fx(FX_PUFF, p_x, p_y-20); p_vy = 0; p_gnd = 1; hop_n = 0; } else p_gnd = 0;
+    if (fall_step()) { if (p_vy > 30) fx(FX_PUFF, p_x, p_y-20); p_vy = 0; p_gnd = 1; hop_n = tugged = 0; } else p_gnd = 0;
   }
   k = kind_at(p_x, p_y-64); if (k == K_SPIKE || k == K_HAZ) pl_hurt(4, p_x+p_vx, p_y); else if (k == K_WATER && p_y > 256) { sfx(SFX_SPLASH); fx(FX_SPLASH, p_x, p_y-80); hurt_fall(); }
   if (kind_at(p_x, p_y-200) == K_SPIKE) pl_hurt(4, p_x, p_y);

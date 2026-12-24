@@ -44,7 +44,7 @@ GUNTXT = [('Nailer', 'Quick and honest. Easy on the heat.'), ('Scatter', 'Three 
 GT = ['', '*The Scatter.* Three short shots at once. Get close.', '*The Stitcher.* A stream of tiny needles. It gets hot fast, so mind your stomps.', '*The Lance.* One slow, bright line that goes through everything in its way.', '*The Lobber.* Shells that land and burst, over walls and heads.', '*The Arc.* Crooked lightning. It bends toward machines, then looks for another.']
 for i in range(6): script('i_gun%d' % i, '-: %s Pick a gun on the GEAR page.' % (GT[i] or '*The Nailer.*'))
 TT = {
- 'TETHER': ['*The Tether!* A claw on a long wire.', 'Press SELECT to throw it straight ahead. It pulls you to *posts*, and it pulls small machines and lost things to you. It also takes shields away.'],
+ 'TETHER': ['*The Tether!* A claw on a long wire.', 'Press SELECT to throw it straight ahead. It pulls you to *posts*, and it pulls small machines and lost things to you. It also takes shields away.', 'In the middle of a *jump* it finds the nearest post by itself. Keep holding the way you are going, and you keep the swing.'],
  'FLARE': ['*The Flare!* A little fire that goes where you point.', 'It burns *webs*, lights lamps, and shows the way in the dark.'],
  'CHARGE': ['*The Charge!* It is exactly what it looks like.', 'SELECT puts one down. Then be somewhere else. It opens *cracked walls* and cracks armour.'],
  'CRYO': ['*The Cryo!* Winter in a tube.', 'Freeze *water* and walk on it, for a while. Freeze machines, and then stomp on them.'],

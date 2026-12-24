@@ -4,7 +4,7 @@
 #include "phys.h"
 u16 p_x, p_y, safe_x, safe_y; i16 p_z, p_vz; i8 p_vx, p_vy; u8 p_dir, p_aim, p_st, p_t, p_inv, p_base, p_fr, p_walk, p_fire, p_cold, p_over, p_near, p_sx, p_sy, p_hold, p_gnd, p_hide, p_heat, p_slow, god;
 u8 b_t[MAXB], b_dmg[MAXB], b_k[MAXB], b_hit[MAXB]; u16 b_x[MAXB], b_y[MAXB]; i8 b_vx[MAXB], b_vy[MAXB]; static i8 b_vz[MAXB]; static u8 b_z[MAXB];
-u8 echo_x, echo_y, echo_t, d_pow, d_guard; static u8 cd, heat_d, push_t, wt, sel_t, low_t; u8 dash_n, dash_in, tcd, fr_now = NONE, hs; static i8 hk; u16 hx, hy; static u8 hd, he; i8 k_vx, k_vy;
+extern u8 run_t; u8 echo_x, echo_y, echo_t, d_pow, d_guard; static u8 cd, heat_d, push_t, wt, sel_t, low_t; u8 dash_n, dash_in, tcd, fr_now = NONE, hs; static i8 hk; i8 hvx, hvy; u16 hx, hy; static u8 hd, he; i8 k_vx, k_vy;
 static u8 fz_n[6], fz_x[6], fz_y[6], fz_m[6]; static u8 jbuf;
 /* bullet kinds */
 enum { B_NAIL, B_PELLET, B_STITCH, B_LANCE, B_LOB, B_ARC, B_FLARE, B_CRYO, B_WRIT, B_NO };
@@ -179,7 +179,7 @@ void pl_tool(void) BANKED {
   if (t == NONE || tcd) return;
   if (joy & 15) { i = dir_of[joy & 15]; if (i != NONE && !(joy & J_B)) { a = i << 2; p_aim = i; } }
   switch (t) {
-    case T_TETHER: if (hs) return; hs = 1; hk = 0; hd = side ? ((p_aim & 1) ? (p_aim == 5 || p_aim == 3 ? 5 : 7) : p_aim) : (p_aim & 6); if (side && p_aim == 2) hd = p_dir == 3 ? 0 : 4; hx = p_x; hy = p_y-(side ? 144 : 64); he = NONE; if (!side) { p_st = PS_HOOK; p_t = 0; } else { p_st = PS_HOOK; p_t = 0; } sfx(SFX_HOOK); tcd = 10; break;
+    case T_TETHER: if (hs) return; hs = 1; hk = 0; hd = side ? ((p_aim & 1) ? (p_aim == 5 || p_aim == 3 ? 5 : 7) : p_aim) : (p_aim & 6); if (side && p_aim == 2) hd = p_dir == 3 ? 0 : 4; hvx = d8x[hd]*56; hvy = d8y[hd]*56; tcd = 10; p_t = 0; if (side && hook_aim()) { hs = 2; p_st = PS_HOOK; sfx(SFX_CLANK); break; } hx = p_x; hy = p_y-(side ? 144 : 64); he = NONE; if (!side) { p_st = PS_HOOK; p_t = 0; } else { p_st = PS_HOOK; p_t = 0; } sfx(SFX_HOOK); tcd = 10; break;
     case T_FLARE: bullet(B_FLARE, a, 46, 6, 34); tcd = 24; p_fire = 14; sfx(SFX_FIRE); if (dark) lit = 120; break;
     case T_CHARGE: if (bombs() > 1) return; i = e_spawn(E_BOMB, p_x, side ? p_y : p_y+16, 0); if (i != NONE) { EN(i)->t = 80; EN(i)->z = p_z > 0 ? p_z : 0; if (side && (joy & J_UP)) { EN(i)->vy = -60; EN(i)->vx = p_dir == 3 ? 20 : -20; } } tcd = 20; sfx(SFX_PUSH); break;
     case T_CRYO: bullet(B_CRYO, a, 52, 2, 30); tcd = 16; p_fire = 14; sfx(SFX_ICE); break;
@@ -191,10 +191,10 @@ void pl_tool(void) BANKED {
 }
 /* the tether flies out, grabs, and pulls */
 static void hook(void) {
-  u8 i, k, n; i8 sx = d8x[hd], sy = d8y[hd]; i16 dx, dy; u8 px, py;
+  u8 i, k, n; i16 dx, dy; u8 px, py;
   if (hs == 1) {
     for (n = 0; n < 2; n++) {
-      hx += sx*56; hy += sy*56; hk++;
+      hx += hvx; hy += hvy; hk++;
       k = kind_at(hx, hy+(side ? 0 : 32));
       if (k == K_POST && !(HI(hx) == HI(p_x) && HI(hy+(side ? 0 : 32)) == HI(p_y-(side ? 144 : 32)))) { hs = 2; hx = (hx & 0xFF00)+128; hy = (hy+(side ? 0 : 32) & 0xFF00)+(side ? 128 : 96); sfx(SFX_CLANK); return; }
       if (kfl[k] & (side ? F_SIDE : F_SOLID)) { hs = 3; sfx(SFX_TINK); return; }
@@ -210,10 +210,11 @@ static void hook(void) {
   } else if (hs == 2) {
     dx = (i16)(hx-p_x); dy = (i16)(hy-(p_y-(side ? 144 : 0)));
     n = side ? 200 : 8;      /* from above Wren is carried right onto the post */
-    if (dx > -(i16)n && dx < (i16)n && dy > -(i16)n && dy < (i16)n) { hs = 0; p_st = PS_WALK; p_gnd = 0; p_vy = side ? -PH_POP : 0; p_vx = 0; if (!side) { p_z = 160; p_vz = 10; p_vy = 0; } return; }
+    if (dx > -(i16)n && dx < (i16)n && dy > -(i16)n && dy < (i16)n) { hs = 0; p_st = PS_WALK; p_gnd = 0; p_vy = side ? -PH_POP : 0; p_vx = 0; tugged = 1; if (side && (joy & (J_LEFT | J_RIGHT))) { p_vx = (joy & J_RIGHT) ? PH_RUN : -PH_RUN; run_t = PH_RUNUP; }      /* whoever keeps holding a direction keeps the swing */
+      if (!side) { p_z = 160; p_vz = 10; p_vy = 0; } return; }
     p_x += dx > 60 ? 60 : dx < -60 ? -60 : dx; p_y += dy > 60 ? 60 : dy < -60 ? -60 : dy; if (++p_t > 60) { hs = 0; p_st = PS_WALK; } p_z = side ? 0 : 32;
   } else {
-    hk -= 3; hx -= sx*150; hy -= sy*150;
+    hk -= 3; hx -= ((i16)hvx*11) >> 2; hy -= ((i16)hvy*11) >> 2;
     if (he != NONE && EN(he)->type) { EN(he)->x = hx; EN(he)->y = hy+64; }
     if (hk <= 3) { hs = 0; he = NONE; p_st = PS_WALK; }
   }

@@ -10,6 +10,19 @@
 #include <string.h>
 #include <stdint.h>
 #include "../src/phys.h"
+/* CLUMSY (tools/prove.py clumsy): Wren is a little slower than she really is, has less to stand on and hardly any grace behind an edge. What she cannot
+   do then is possible, but asks for more than a person should need. She does keep the swing of a ring, as somebody does who holds the direction. */
+#ifdef CLUMSY
+#undef PH_RUN
+#undef PH_WALK
+#define PH_RUN 28
+#define PH_WALK 19
+#define FOOT 42
+#define COY 2
+#else
+#define FOOT 64
+#define COY 6
+#endif
 typedef uint8_t u8; typedef int8_t i8; typedef uint16_t u16; typedef int16_t i16; typedef int32_t i32; typedef uint64_t u64;
 #define MW 256
 static char map[24][MW+1]; static int W, H, tools, dk; static struct { int x, y, k, a, ph; } pl[40]; static int np, nt; static struct { int x, y, got; } tg[200];
@@ -39,7 +52,7 @@ static int fall(S *s, int keys) {
       s->vy = 0; return 0; }
     s->y = ny; return 0; }
   if ((ny >> 8) >= H) return -1;
-  a = at(s->x-64, ny); b = at(s->x+64, ny); if (solid(a) || solid(b)) k = 1; else if ((a == '=' || b == '=' || (at(s->x, ny) == 'H' && at(s->x, oy-1) != 'H')) && ((oy-1) >> 8) != (ny >> 8)) k = 1;
+  a = at(s->x-FOOT, ny); b = at(s->x+FOOT, ny); if (solid(a) || solid(b)) k = 1; else if ((a == '=' || b == '=' || (at(s->x, ny) == 'H' && at(s->x, oy-1) != 'H')) && ((oy-1) >> 8) != (ny >> 8)) k = 1;
   if (k) { if (a == 'Y' && b == 'Y' && s->st == 3) { s->y = ny; return 0; } s->y = (ny & ~255)-1; s->ride = -1; if (a == 'S' || b == 'S') { s->vy = (keys & A_) ? -PH_SPRING2 : -PH_SPRING; s->gnd = 0; s->coy = 0; return 0; } return 1; }
   s->y = ny; k = under(s, oy); if (k >= 0) { i32 x, y; int dx, dy; plat(k, s->tm, &x, &y, &dx, &dy); s->ride = k; s->y = y-256; return 1; }
   return 0;
@@ -50,7 +63,11 @@ static int frame(S *s, int keys, int press) {
   int i, dx, dy, w = 0, tgt, mx; i32 x, y; char k; s->tm++;
   if (s->ride >= 0) { plat(s->ride, s->tm, &x, &y, &dx, &dy); if (dx && !wall(s, s->x+dx+(dx > 0 ? 80 : -80), s->y-100)) s->x += dx; s->y = y-256; }
   if (s->coy) s->coy--; if (s->cd) s->cd--;
-  if (s->st == 2) { dx = s->hx*16-s->x; dy = s->hy*16-(s->y-144); if (dx > -200 && dx < 200 && dy > -200 && dy < 200) { s->st = 0; s->gnd = 0; s->vy = -PH_POP; s->vx = 0; return 0; } s->x += dx > 60 ? 60 : dx < -60 ? -60 : dx; s->y += dy > 60 ? 60 : dy < -60 ? -60 : dy; return ++s->t > 60 ? -1 : 0; }
+  if (s->st == 2) { dx = s->hx*16-s->x; dy = s->hy*16-(s->y-144); if (dx > -200 && dx < 200 && dy > -200 && dy < 200) { s->st = 0; s->gnd = 0; s->vy = -PH_POP; s->vx = 0;
+#ifdef CLUMSY
+    s->vx = s->dir > 0 ? PH_RUN : -PH_RUN; s->run = PH_RUNUP;
+#endif
+    return 0; } s->x += dx > 60 ? 60 : dx < -60 ? -60 : dx; s->y += dy > 60 ? 60 : dy < -60 ? -60 : dy; return ++s->t > 60 ? -1 : 0; }
   if (s->st == 3) { s->vx = s->dir > 0 ? 72 : -72; { step_x(s, s->vx); if (at(s->x, s->y-100) == 'Y') { s->in = 1; if (!s->vx) s->dir = -s->dir; } else if (s->in) { s->in = 0; s->t = DASH_OUT; } } if (!--s->t) { if (at(s->x, s->y-100) == 'Y') s->t = 1; else { s->st = 0; s->vx = s->dir > 0 ? PH_RUN : -PH_RUN; } } return 0; }
   if (s->st == 4) {
     int v = (keys & U_) ? -16 : (keys & D_) ? 16 : 0; s->ride = -1;
@@ -70,8 +87,8 @@ static int frame(S *s, int keys, int press) {
   if (press && (s->gnd || s->coy)) { s->coy = 0; s->gnd = 0; s->ride = -1; s->vy = -PH_JUMP; }
   if (s->gnd) {
     int g = 0; if (s->ride >= 0) { plat(s->ride, s->tm, &x, &y, &dx, &dy); if (s->x-x < -310 || s->x-x > 310) s->ride = -1; else g = 1; }
-    if (!g) { char a = at(s->x-64, s->y+1), b = at(s->x+64, s->y+1); if (solid(a) || solid(b) || a == '=' || b == '=' || at(s->x, s->y+1) == 'H') g = 1; }
-    if (!g) { s->gnd = 0; s->coy = 6; s->vy = 0; } }
+    if (!g) { char a = at(s->x-FOOT, s->y+1), b = at(s->x+FOOT, s->y+1); if (solid(a) || solid(b) || a == '=' || b == '=' || at(s->x, s->y+1) == 'H') g = 1; }
+    if (!g) { s->gnd = 0; s->coy = COY; s->vy = 0; } }
   if (!s->gnd) {
     int q = s->vy < 0 ? ((keys & A_) ? PH_GUP : PH_GCUT) : PH_GDN; if ((dk & 8) && (s->tm & 1)) q >>= 1;
     if (s->vy < PH_FALL) { s->vy += q; if (s->vy > PH_FALL) s->vy = PH_FALL; } if ((tools & T_GLIDE) && (keys & A_) && s->vy > PH_GLIDE) s->vy = PH_GLIDE;
@@ -79,7 +96,12 @@ static int frame(S *s, int keys, int press) {
   return bad(s) ? -1 : 0;
 }
 /* the tether from here in one of the 8 ways: finds a post */
-static int hook(S *s, int d) { static const int X[8] = { 1, 1, 0, -1, -1, -1, 0, 1 }, Y[8] = { 0, 1, 1, 1, 0, -1, -1, -1 }; i32 x = s->x, y = s->y-144; int n; for (n = 0; n < 22; n++) { char k; x += X[d]*56; y += Y[d]*56; k = at(x, y); if (k == 'Q') { s->hx = ((x & ~255)+128) >> 4; s->hy = ((y & ~255)+128) >> 4; s->st = 2; s->t = 0; s->ride = -1; s->cd = n < 20 ? 10-n/2 : 0; return 1; } if (solid(k) || k == '=') return 0; } return 0; }
+static int hook(S *s, int d) { static const int X[8] = { 1, 1, 0, -1, -1, -1, 0, 1 }, Y[8] = { 0, 1, 1, 1, 0, -1, -1, -1 }; i32 x = s->x, y = s->y-144; int n; for (n = 0; n < 22; n++) { char k; x += X[d]*56; y += Y[d]*56; k = at(x, y); if (k == 'Q') { s->hx = ((x & ~255)+128) >> 4; s->hy = ((y & ~255)+128) >> 4; s->st = 2; s->t = 0; s->ride = -1; s->cd = n < 20 ? 10-n/2 : 0; return 1; } if (solid(k) || k == '=') break; }
+#ifdef CLUMSY
+  if (!s->gnd) { int c, r, best = 9999; for (r = 0; r < H; r++) for (c = 0; c < W; c++) if (map[r][c] == 'Q') { i32 dx = c*256+128-s->x, dy = r*256+272-s->y; int a = abs((int)dx), b = abs((int)dy); if (a > 1260 || b > 1260 || (s->dir > 0 ? dx < 100 : dx > -100) || a+b >= best) continue; best = a+b; s->hx = c*16+8; s->hy = r*16+8; }
+    if (best < 9999) { s->st = 2; s->t = 0; s->ride = -1; s->cd = 0; return 1; } }
+#endif
+  return 0; }
 #define CAP 6000000
 typedef struct { S s; int par; u8 act; } N; static N *q; static int qn; static u8 *seen; static int per = 1, useT; static u64 sn;
 static u8 tcol[MW];      /* columns where the time matters: near something that moves */

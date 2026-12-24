@@ -118,6 +118,9 @@ overrides that).
 | `test/realfight.py OUTDIR 1 2 ...` | The same with exactly what the bot had collected by then in a whole playthrough. Add `again1` to `again3` for the second to fourth time round |
 | `test/quick.sh` | Every short test, eight at a time, in about ten minutes |
 | `test/no.py`, `x_first.py`, `x_way.py`, `x_fly.py`, `x_night.py`, `x_again.py`, `x_air.py`, `x_small.py` | Saying NO, the first night, whether Moth knows the way to every goal, the mail runs, the Night Shift, beginning again, day and night and rain, and a dozen small rules that are easy to break |
+| `test/x_rings.py` | Every ring, both ways, with the timing of an ordinary person: a solver calls things possible that nobody would manage |
+| `test/x_crowd.py` | Villagers on a stroll never walk into each other and never wander off, and nobody is missing because of too many machines |
+| `tools/prove.py clumsy` | Every side stage once more, both ways, by a Wren who is slower than the real one and has less to stand on |
 | `test/x_kick.py`, `x_coins.py`, `x_chalk.py`, `x_hats.py`, `x_odds.py`, `x_post.py`, `x_swap.py`, `x_fish.py`, `x_ball.py` | Everything that is new in version 3: the kick, the courses, the chalk worlds, the hats, every Odd, every letter, the swaps, every fish, football and Moth |
 | `test/stack.py` | How much memory is left when the game is at its busiest |
 | `test/menus.py`, `death.py`, `autosave.py`, `aftertalk.py`, `afterboss.py`, `endings.py` | Menus and shops, falling, saving, the talk after each great fight, switching off right after a victory, the endings |

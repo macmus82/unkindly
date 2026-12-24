@@ -368,6 +368,7 @@ class Play(Bot):
                 if s.g('p_st') in (0, 5): break
                 s.frames(1)
             if s.g('mapid') != m or s.g('go_map') != 255: s.settle(); return 'event'
+            if s.g('p_inv') > 50 and getattr(s, 'inv_n', 0) < s.n: s.inv_n = s.n+90; k = s.map, x >> 10, sd; s.falls = getattr(s, 'falls', {}); s.falls[k] = s.falls.get(k, 0)+1      # falls and bumps, by place
             if s.g('p_gnd') and s.side_foe(sd): continue
             p = s.side_plan((tx, ty), sd, hor if d > hor+2 and same < 8 else 0, '22' if same < 4 else '40')
             if p is None:                                        # not from here in the air: come down first
@@ -805,5 +806,5 @@ def main():
         if i % 10 == 9: again()
     if last < len(ev):
         for _ in range(4): again()
-    save(g, out, min(b, len(ev)), todo); say('left undone: %s' % [(q, label(ev[q])) for q in todo]); say('notes: %s' % g.note); say('%.1f h of play in %.0f s; level %d, hp %d, bolts %d, voices %d, sparks %d' % (g.n/216000, time.time()-t0, g.sv('lv'), g.sv('hpmax'), g.sv('bolts'), g.sv('voices'), g.sv('sparks')))
+    save(g, out, min(b, len(ev)), todo); say('left undone: %s' % [(q, label(ev[q])) for q in todo]); say('hurt most often at: %s' % ', '.join('%s col %d-%d going %s: %d' % (m, x*4, x*4+3, 'right' if d > 0 else 'left', c) for (m, x, d), c in sorted(getattr(g, 'falls', {}).items(), key=lambda q: -q[1])[:14])); say('notes: %s' % g.note); say('%.1f h of play in %.0f s; level %d, hp %d, bolts %d, voices %d, sparks %d' % (g.n/216000, time.time()-t0, g.sv('lv'), g.sv('hpmax'), g.sv('bolts'), g.sv('voices'), g.sv('sparks')))
 if __name__ == '__main__': main()

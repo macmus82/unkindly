@@ -36,6 +36,17 @@ void cell_push(u8 x, u8 y, u8 dir) BANKED {
 }
 /* ---------------------------------------------------------------- waking things up */
 void sleep_dead(u8 src) BANKED { if (src != NONE) gone[src >> 3] |= bit8[src & 7]; }
+/* All places are taken: a machine out of sight (or something that was dropped) gives way to whoever and whatever belongs here. */
+static u8 make_room(void) {
+  static u8 i, seen; static ent_t *e;
+  for (seen = 0; seen != 2; seen++) for (i = 0; i != MAXE; i++) {
+    if (i == cur_e) continue; e = EN(i);
+    if ((e->type == E_COIN || e->type == E_HEART) && e->src == NONE) { if (!seen && e_sx[i] != NONE) continue; }
+    else if (e_sx[i] != NONE || (e->fl & (EF_OBJ | EF_BOSS | EF_ALLY))) continue;
+    ent_doze(e->src); e->type = 0; e_sx[i] = NONE; return 1;
+  }
+  return 0;
+}
 static void wake_one(u8 i) {
   u8 k, b = bit8[i & 7], *w = &awake[i >> 3];
   if ((*w | gone[i >> 3]) & b) return;
@@ -44,7 +55,8 @@ static void wake_one(u8 i) {
   else if (rc.x < R.x || rc.y < R.y || rc.x >= R.x+R.w || rc.y >= R.y+R.h) return;
   if (rc.cond && !flag(rc.cond)) return;
   if (rc.flag != NOFLAG && rc.type < E_STAYS && flag(rc.flag)) return;
-  k = e_spawn(rc.type, ((u16)rc.x << 8)+128, ((u16)rc.y << 8)+(side ? 255 : 208), rc.a); if (k == NONE) return;
+  k = e_spawn(rc.type, ((u16)rc.x << 8)+128, ((u16)rc.y << 8)+(side ? 255 : 208), rc.a);
+  if (k == NONE) { if (rc.type <= E_BOMB || M.mode != M_FIELD || !make_room()) return; k = e_spawn(rc.type, ((u16)rc.x << 8)+128, ((u16)rc.y << 8)+208, rc.a); if (k == NONE) return; }
   EN(k)->src = i; EN(k)->b = (u8)rc.arg; EN(k)->c = HI(rc.arg); if (rc.type >= E_STAYS && rc.flag != NOFLAG && flag(rc.flag)) EN(k)->st = 1; *w |= b; if (rc.flag == NOFLAG && rc.type < E_STAYS && !(rc.a & 8)) e_tr[k] = tr_pick(k);
 }
 void ents_wake(u8 all) BANKED {

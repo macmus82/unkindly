@@ -34,4 +34,10 @@ for c in CHIPS: fits('chip '+c[1], c[3], 3); fits('chip name', c[1], 1, 14)
 for k, v in story.ITEMTXT.items(): fits('thing '+v[0], v[1], 3); fits('thing name '+v[0], v[0], 1, 13)
 from files import FILES
 for a, b in FILES: fits('file '+a, b.upper(), 5, 140); fits('file name', a, 1, 14)
+# a ladder has to come out on top of something, not under it
+import build
+for c, (rows, *_) in build.CONDS.items():
+    for y in range(1, len(rows)):
+        for x, ch in enumerate(rows[y]):
+            if ch == 'H' and rows[y-1][x] in '#B?': print('c%d: the ladder at %d,%d ends under a block' % (c, x, y)); n += 1
 print(n, 'to fix')
